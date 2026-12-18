@@ -1,2 +1,44 @@
-# AMBER37
-Amber 37 · Virtual analog synthesizer for SMK-37 Pro, SMK-37 Elite and FM-1 · Beta 1
+# Amber 37 · Beta 1
+
+![Amber 37, ilustração conceitual do teclado branco em nogueira](web/assets/estudio.png)
+
+**Sintetizador virtual analógico para SMK-37 Pro, SMK-37 Elite e FM-1.** Projeto de Marcus Padrini. Beta privada em validação.
+
+[Site PT](web/index.html) · [English](web/en.html) · [Español](web/es.html) · [Instalador](web/install/index.html) · [Manual](web/manual/index.html) · [Mapa MIDI](web/manual/midi.html) · [Créditos](CREDITS.md)
+
+O GitHub mostra o código dos arquivos HTML. Para usar o site localmente, baixe o repositório, descompacte e abra `web/index.html`. Para Web MIDI, sirva `web` em localhost conforme [as instruções](docs/BUILD.md).
+
+## Primeira instalação
+
+**Faça backup antes. Os pacotes FACTORY substituem timbres e configurações.** Use apenas a versão original e o modelo indicados. Se você já tem Amber, SMKSYNTH ou outro firmware alternativo, pare aqui. Esta distribuição não faz atualização preservando dados.
+
+| Instrumento | Origem USB | Identificação final | M-Flasher |
+|---|---|---|---|
+| SMK-37 Pro | `SMK-37 Pro_016` | `SMK-37 Pro_19844` | [Pro R86](web/downloads/Amber37-Beta1-pro-FACTORY.fwsc) |
+| SMK-37 Elite | `SMK-37 Elite_016` | `SMK-37 Elite_19844` | [Elite R86](web/downloads/Amber37-Beta1-elite-FACTORY.fwsc) |
+| FM-1 | `FM-1_015` | `FM-1_19845` | [FM-1 F9](web/downloads/Amber37-Beta1-fm1-FACTORY.fwsc) |
+
+1. Guarde o backup e obtenha previamente o firmware de recuperação do fabricante para o modelo exato. Feche a DAW e os editores MIDI. Desligue a monitoração.
+2. Use um único instrumento, alimentação estável e cabo USB de dados. No instalador em Chrome ou Edge, permita MIDI com SysEx. **Identificar** só consulta. Compare o nome com a etiqueta do aparelho. Se divergirem, interrompa o processo.
+3. Selecione o modelo físico, confirme o backup e só então autorize a gravação. Aguarde a identificação final. Não troque de aparelho, feche a página ou desligue durante a escrita.
+4. Para M-Flasher, baixe o arquivo exato pelo link acima usando *Download raw file*. Confira [SHA-256](web/downloads/SHA256SUMS). A instalação manual não passa pelas verificações do navegador.
+5. Se houver falha, preserve a alimentação e o registro. Consulte [recuperação e limites](docs/BETA.md) antes de tentar outra operação.
+
+## Para tocar
+
+Comece em **A01 · WELCOME LADDER**. São [64 timbres de Marcus Padrini](web/manual/presets.csv) nos bancos A–D, mais 64 posições INIT em E–H. Todas as 128 posições são graváveis. Há oito favoritos independentes.
+
+- Dois osciladores com morphing, suboscilador, ruído rosa, feedback, filtro ladder, drive e dois moduladores. Em Duo, os osciladores podem seguir notas diferentes.
+- Sequências de até 64 passos por timbre, arpejador, chorus, delay analógico ou ping-pong e reverb.
+- No SMK, HOME alterna favoritos e expressão. Experimente A04, segure uma nota e varie a pressão nos pads 9 e 10. O modo controlador MIDI por USB, Bluetooth e Wi-Fi funciona separadamente da síntese.
+- No FM-1, use a interface do módulo ou um teclado externo. A pressão de canal chega por MIDI. O modo controlador do SMK é exclusivo dos teclados.
+
+No sintetizador, use CC 19 para cutoff, CC 21 para ressonância e CC 18 para drive. [Especificação em CSV](web/manual/Amber37-MIDI.csv) · [English MIDI chart](web/manual/midi-en.html) · [Mapa MIDI en español](web/manual/midi-es.html).
+
+## Projeto
+
+O Amber nasceu no KONSEQUENT DSP LAB a partir do KONSEQUENT 37 C10. Marcus conduziu o desenvolvimento musical e os testes com assistência de ChatGPT e Codex. Mais de 70 protótipos ajudaram a ajustar o instrumento por escuta e medições. O site reúne gravações de Mophotribe, Lead Duo MP e Taurjam Bass e três comparações do comportamento dos osciladores e do filtro.
+
+Projeto independente, sem vínculo, patrocínio ou endosso da Moog ou da M-VAVE. O Sub 37 foi usado como referência sonora. O desenvolvimento da síntese não envolveu engenharia reversa do circuito ou do firmware do Sub 37. As imagens são ilustrações conceituais. O firmware não muda o acabamento do aparelho.
+
+[Estado dos testes e suporte](docs/BETA.md) · [Compilação](docs/BUILD.md) · [Histórico](CHANGELOG.md) · [Licenças](LICENSING.md)

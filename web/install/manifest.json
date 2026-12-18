@@ -1,0 +1,32 @@
+[
+  {
+    "key": "pro",
+    "name": "SMK-37 Pro",
+    "file": "Amber37-Beta1-pro-FACTORY.fwsc",
+    "sha": "a3f57471ecf0ad6135b364d99d44aac371d4ac326d4a8164e98420b68622d0af",
+    "size": 652373,
+    "stock": "SMK-37 Pro_016",
+    "product": "SMK-37 Pro_19844",
+    "loader": "ota-SMK-37 Pro_900"
+  },
+  {
+    "key": "elite",
+    "name": "SMK-37 Elite",
+    "file": "Amber37-Beta1-elite-FACTORY.fwsc",
+    "sha": "8282d50025ddcb3b517dea2682c4a1183b4189276ef7b6ec07983686bce58813",
+    "size": 652377,
+    "stock": "SMK-37 Elite_016",
+    "product": "SMK-37 Elite_19844",
+    "loader": "ota-SMK-37 Elite_900"
+  },
+  {
+    "key": "fm1",
+    "name": "FM-1",
+    "file": "Amber37-Beta1-fm1-FACTORY.fwsc",
+    "sha": "814cac1532bf400310f2dd0331bff5988a830f3d6a357514b88137b8ac40a92b",
+    "size": 612267,
+    "stock": "FM-1_015",
+    "product": "FM-1_19845",
+    "loader": "ota-FM-1_900"
+  }
+]
