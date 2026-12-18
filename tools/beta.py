@@ -75,6 +75,12 @@ def link():
 # First installation owns the stock app region. Do not apply update-only layout guards.
 b.KONSEQUENT=False
 ota=b.build_loader()
+loader=(b.LDR/'loader.bin').read_bytes()
+for title in (b'AMBER 37', b'MARCUS PADRINI', b'UPDATE MODE', b'WRITING'):
+    if title+b'\0' not in loader:
+        sys.exit(f'Missing loader text {title!r}')
+if b'SMKSYNTH' in loader or b'thefirmwarehub.com' in loader:
+    sys.exit('Stale loader screen name')
 img=link()
 b.fm1pkg_make.SDK=Path(os.environ['AC79_SDK'])
 for rel,sha in b.SDK_SHA256.items():

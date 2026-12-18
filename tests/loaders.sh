@@ -2,6 +2,13 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p smk/scratch fm1/scratch
+for target in smk fm1; do
+  smk_board=0
+  if [ "$target" = smk ]; then smk_board=1; fi
+  clang -std=c11 -O2 -UNDEBUG -DBOARD_SMK37=$smk_board tests/fm_screen.c -o "$target/scratch/check-screen"
+  "$target/scratch/check-screen" > "$target/scratch/update-screen.ppm"
+done
+cmp smk/scratch/update-screen.ppm fm1/scratch/update-screen.ppm
 for model in "$@"; do
   img="../web/downloads/Amber37-Beta1-$model-FACTORY.fwsc"
   if [ "$model" = fm1 ]; then

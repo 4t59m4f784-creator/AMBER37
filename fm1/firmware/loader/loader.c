@@ -34,18 +34,20 @@
 #include "fm1_flash.h"
 #include "../src/libc.c"
 #include "../src/usb.c"
-#if !BOARD_SMK37                                /* the screen: UPDATE MODE, WRITING (ldr_screen.c, the hub's look) */
-#define fm1_irq_off() ((void)0)                 /* (lcd.c's, around port A: interrupts are off for the whole loader) */
+/* Both boards have 240 x 240 panels. lcd.c selects the correct SPI pins
+ * and initialization sequence at compile time. No pad LED frames here. */
+#define fm1_irq_off() ((void)0)
 #define fm1_irq_on() ((void)0)
 #include "fm1_lcd_hw.h"
 #include "../src/lcd.c"
+/* A stalled LCD must not hold up USB recovery. Stop drawing on SPI timeout. */
+static void loader_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint16_t colour)
+{
+    if (!fm1_lcd_timeouts) lcd_fill(x, y, w, h, colour);
+}
+#define lcd_fill loader_fill
 #include "ldr_screen.c"
-#else                                           /* (the SMK-37's loader stays dark) */
-static void ldr_screen(void) {}
-static void ldr_bar(uint32_t done, uint32_t total) { (void)done; (void)total; }
-static void ldr_failed(void) {}
-static void ldr_anim(uint32_t ms) { (void)ms; }
-#endif
+#undef lcd_fill
 
 static uint32_t ldr_ms(void)   /* monotonic ms; survives the TIMER4 wrap (178.9 s) */
 {
@@ -99,7 +101,8 @@ static void ldr_record_clear(void)
 static int ldr_flash_known(void) { return FL_JEDEC_OK(fl_jedec_ram()); }   /* as the app (project.c) */
 static void ldr_progress(uint32_t done, uint32_t total)
 {
-    ldr_bar(done, total);
+    /* Commit and verify the final data before showing 100%. */
+    ldr_bar(done < total ? done : total - 1u, total);
     ldr_poll();
 }
 #include "ldr_core.c"
@@ -127,6 +130,7 @@ void ldr_main(void)
             int rc;
             usb.ota_req = 0;
             rc = ldr_session();
+            if (rc == 0) ldr_bar(1u, 1u);
             if (rc == 0 || rc == LDR_EFLASH) {      /* done, or another flash chip: the old firmware again */
                 fm1_delay_ms(200);                  /* the "success" reply leaves */
                 usb_detach();

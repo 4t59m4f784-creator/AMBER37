@@ -26,7 +26,7 @@ Nas simulações em computador, cada imagem SMK foi confrontada com os dados de 
 ## Roteiro antes da distribuição
 
 1. Em uma unidade de cada variante, anotar o modelo físico e a identidade original. Conferir o backup e o caminho de volta ao firmware de origem.
-2. Instalar com a monitoração fechada. Confirmar o identificador final, A01 em memória limpa, 64 nomes em A–D, INIT em E–H e oito favoritos. Com permissão do proprietário, salvar um teste em uma posição livre, reiniciar e reler.
+2. Instalar com a monitoração fechada. No instalador web, verificar no visor AMBER 37, MARCUS PADRINI e a barra de progresso. Aguardar o reinício. Confirmar o identificador final, A01 em memória limpa, 64 nomes em A–D, INIT em E–H e oito favoritos. Com permissão do proprietário, salvar um teste em uma posição livre, reiniciar e reler.
 3. Tocar o início e o fim dos bancos, recarregar favoritos e testar HOME, XP e a roda no SMK. No FM-1, conferir a navegação e o aftertouch externo.
 4. Gravar áudio via USB enquanto chegam notas, CC 19, CC 21 e relógio. Testar ARP a 170 BPM e SEQ a 190 BPM, com dois osciladores e efeitos. Guardar BLOCK, PEAK, DEADLINE e INVALID. Testar também sem USB de dados.
 5. No SMK, conferir a alternância para controlador, os mapas, MIDI por USB, Bluetooth e Wi-Fi e o retorno à síntese. Registrar falhas com o modelo do [relato de teste](../.github/ISSUE_TEMPLATE/beta.md).

@@ -46,7 +46,9 @@ Abra [o site local](http://127.0.0.1:8737/) em um navegador com Web MIDI. Para o
 node tests/site.cjs
 ```
 
-Os testes abrem páginas locais, simulam as portas MIDI e silenciam o áudio. Ninguém precisa conectar um instrumento.
+O ensaio tests/loaders.sh renderiza o progresso de 0 a 100%, verifica o título e o rodapé e compara o quadro de 65% desenhado pelos dois alvos. Os arquivos update-screen.ppm ficam em smk/scratch e fm1/scratch.
+
+Os testes web abrem páginas locais, simulam as portas MIDI e silenciam o áudio. Ninguém precisa conectar um instrumento.
 
 ## GitHub Pages
 
