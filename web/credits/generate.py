@@ -210,6 +210,16 @@ def documents():
         return name+' · '+' / '.join(link('notices/'+k+'.txt',k.split('-')[-1].upper()) for k in keys)
     return '\n'.join('<li>'+doc(*item)+'</li>' for item in items)
 
+def preview(alt, prefix=''):
+    image=escape((PUBLIC_BASE or prefix)+'assets/amber37-preview.jpg')
+    return f"""<meta property="og:image" content="{image}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="{alt}">
+<meta name="twitter:image" content="{image}">
+<meta name="twitter:image:alt" content="{alt}">"""
+
 def metadata(section=''):
     root=PUBLIC_BASE+section if PUBLIC_BASE else ''
     urls=[root if root and f=='index.html' else root+f for f in pages]
@@ -227,7 +237,6 @@ def details_page(main):
     policy=t('O conjunto do firmware e as ferramentas GPL seguem a GPL-3.0-only. Cada arquivo conserva sua licença e seus avisos. Os timbres, favoritos, gravações, imagens e a marca são materiais distintos do código. Esta página não altera suas condições de uso. Os documentos abaixo preservam os textos originais.',
              'The combined firmware and GPL tools are licensed under GPL-3.0-only. Individual files retain their licenses and notices. Presets, favorites, recordings, images and branding are separate from the code. This page does not change their terms of use. The documents below preserve the original texts.',
              'El firmware en su conjunto y las herramientas GPL se distribuyen bajo GPL-3.0-only. Cada archivo conserva su licencia y sus avisos. Sonidos, favoritos, grabaciones, imágenes y marca son materiales distintos del código. Esta página no modifica sus condiciones de uso. Los documentos conservan los textos originales.')
-    image=escape((PUBLIC_BASE or '../')+'assets/estudio.png')
     alt=main.split('property="og:image:alt" content="')[1].split('"')[0]
     status=link(SOURCE_URL,source+' · Beta 1') if SOURCE_URL else t(
         'O repositório AMBER37 é privado. O código-fonte correspondente aos três pacotes FACTORY ainda não está disponível ao público.',
@@ -242,8 +251,7 @@ def details_page(main):
 <meta property="og:type" content="website"><meta property="og:site_name" content="Amber 37">
 <meta property="og:title" content="Amber 37 — {full}"><meta property="og:description" content="{summary}">
 <meta property="og:locale" content="{og[i]}"><meta name="twitter:card" content="summary_large_image">
-<meta property="og:image" content="{image}"><meta property="og:image:alt" content="{alt}">
-<meta name="twitter:image" content="{image}"><meta name="twitter:image:alt" content="{alt}">
+{preview(alt,'../')}
 <meta name="twitter:title" content="Amber 37 — {full}"><meta name="twitter:description" content="{summary}">
 {metadata('credits/')}
 <link rel="icon" href="../assets/sinal.svg"><link rel="stylesheet" href="../assets/estilo.css">
@@ -278,7 +286,10 @@ for i,page in enumerate(pages):
     if '<!-- seo -->' not in html:
         html=html.replace('<meta property="og:type"','<!-- seo --><!-- /seo -->\n<meta property="og:type"')
     html=replace_block(html,'seo',metadata())
-    html=re.sub(r'((?:og|twitter):image" content=")[^"]+"',lambda m:m[1]+PUBLIC_BASE+'assets/estudio.png"',html)
+    alt=t('Amber 37 sobre o SMK branco com laterais de nogueira e pads âmbar',
+          'Amber 37 above a white SMK with walnut sides and amber pads',
+          'Amber 37 sobre el SMK blanco con laterales de nogal y pads ámbar')
+    html=replace_block(html,'preview',preview(alt))
     html=replace_block(html,'community',community())
     html=replace_block(html,'credit-nav',credits_nav('credits/'))
     html=replace_block(html,'author-story',author_story())
@@ -288,3 +299,28 @@ for i,page in enumerate(pages):
     installer.append(f'<div data-language="{langs[i]}">'+link('../'+page,'← Amber 37')+credits_nav('../credits/')+'</div>')
 p=WEB/'install/index.html'
 p.write_text(replace_block(p.read_text(),'credit-nav','\n'.join(installer)))
+
+# Link previews are fetched without JavaScript. Keep shared tool URLs language-neutral.
+for route,title in {
+    'install/':'Amber 37 · Beta 1 · Web Installer',
+    'manual/':'Amber 37 · Manual',
+    'manual/midi.html':'Amber 37 · Mapa MIDI',
+    'manual/midi-en.html':'Amber 37 · MIDI chart',
+    'manual/midi-es.html':'Amber 37 · Mapa MIDI',
+    'librarian/':'Amber 37 · Librarian',
+    'simulator/':'Amber 37 · Simulator',
+}.items():
+    p=WEB/(route+'index.html' if route.endswith('/') else route)
+    tags=f"""<meta property="og:type" content="website">
+<meta property="og:site_name" content="Amber 37">
+<meta property="og:url" content="{escape(PUBLIC_BASE+route)}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="M-VAVE SMK-37 Pro · SMK-37 Elite · FM-1">
+<meta name="twitter:card" content="summary_large_image">
+{preview('Amber 37 · SMK-37','../')}"""
+    html=p.read_text()
+    if '<head>' not in html:
+        html=html.replace('<meta charset=', '<head><meta charset=', 1).replace('<header>', '</head><header>', 1)
+    if '<!-- preview -->' not in html:
+        html=html.replace('</title>','</title>\n<!-- preview --><!-- /preview -->',1)
+    p.write_text(replace_block(html,'preview',tags))
