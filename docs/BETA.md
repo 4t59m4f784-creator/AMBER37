@@ -1,18 +1,24 @@
 # Beta 1 · o que foi verificado
 
-As aplicações R86 do SMK-37 Pro e F17 do FM-1 foram testadas em aparelhos físicos. Os três pacotes de primeira instalação FACTORY foram verificados em simulação. **O SMK-37 Elite é experimental e ainda não foi testado em uma unidade física.**
+As aplicações R86 do SMK-37 Pro e F19 do FM-1 foram testadas em aparelhos físicos. Os três pacotes de primeira instalação FACTORY foram verificados em simulação. **O SMK-37 Elite é experimental e ainda não foi testado em uma unidade física.**
 
 | Alvo | Evidência | Ainda precisa de teste |
 |---|---|---|
 | SMK-37 Pro | A aplicação R86 passou pela coleção no SMK vermelho. As gravações e os gráficos da página são dessa aplicação. | Instalação pelo novo site desde V016, partida a frio, gravação e releitura nos dois tipos de flash. |
 | SMK-37 Elite (experimental) | Compilação com identificação própria. O objeto de síntese coincide com o da R86 Pro de referência. | Identidade USB de fábrica, primeira instalação, pads, teclado, áudio, rádio e persistência em um Elite físico. |
-| FM-1 | F17 atualizada via USB a partir da F16. Passou pelos 64 programas, 98 ataques de D06, 14 trocas para o B13 em silêncio e 60 segundos de SEQ a 190 BPM. O pacote FACTORY foi testado em simulação. | Primeira instalação desde V015, partida a frio, encoders e iluminação física, gravação de ARC, banco, favoritos, teclado externo e relógio USB no módulo. |
+| FM-1 | F19 (19855) testada no módulo por USB, incluindo leitura e restauração de timbres pela Librarian. O pacote FACTORY usa a mesma aplicação e foi verificado em simulação. | Primeira instalação física desde V015 com o pacote FACTORY da F19. |
 
 ## Resultados de bancada
 
 Na sessão R86 no Pro vermelho com master em 80%, 50 dos 64 timbres ficaram em ARC e 14 usaram AA SAFE. O maior PEAK registrado na coleção foi 4840,625 µs em A05. No teste separado, o sequenciador B13 a 190 BPM chegou a 4722,5 µs e o arpejador a 170 BPM com varredura a 4459,417 µs. Os números valem para este aparelho e estes ensaios. A margem de alguns timbres é pequena. AA SAFE é uma proteção automática. FX BYPASS, falhas de áudio e reinícios devem ser reportados.
 
+Na F19 do FM-1, percorremos as 64 posições de A01 a D16 no módulo de teste, com captura USB. Parte da memória tinha edições locais. Em 35.874 blocos, 59 posições ficaram em ARC e cinco usaram AA SAFE. O pico foi de 4.577,792 µs em C08. Em ensaios separados, B13 em sequência a 190 BPM por 60 segundos chegou a 4.453,375 µs, o arpejo de teste a 170 BPM a 4.341,417 µs e A05 com arpejo a 120 BPM a 4.535,333 µs. Nos saltos de oitava de D06, medimos 4.859,833 µs, com 74,375 µs de margem para a proteção preventiva. Não registramos atrasos, blocos inválidos ou FX BYPASS nessa rodada.
+
+### Histórico da F17
+
 No FM-1 F17, 59 timbres ficaram em ARC e cinco em AA SAFE. O maior pico da coleção foi de 4.577,583 µs no C08. O sequenciador B13 a 190 BPM chegou a 4.460,875 µs. No arpejador a 170 BPM com os três efeitos, o pico foi de 4.293,417 µs. Em um teste separado de ataques agudos repetidos, D06 Sky Lead chegou a 4.919,917 µs, apenas 14,291 µs abaixo da proteção preventiva. Não houve FX BYPASS na rodada. A fase inicial dos efeitos pode variar desde que a F17 passou a aguardar o primeiro sinal do novo timbre.
+
+### Verificação dos pacotes
 
 Os 128 registros de 452 bytes do SMK foram comparados com os valores internos do FM-1 e os CRCs do mapa. Os oito índices de favoritos conferem.
 

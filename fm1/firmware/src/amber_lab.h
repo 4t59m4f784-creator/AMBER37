@@ -11,12 +11,16 @@ static void lab_leave(void)
     }
     lab_owned=lab_session=0;
 }
+#include "amber_librarian.h"
 static int lab_route(void)
 {
     const uint8_t *p;
     uint32_t n;
     if(lab_session && (page!=PG_DIAG || fm1_ms-lab_stamp>=15000u))lab_leave();
     if(!ota_frame_get(&p,&n))return 1;
+    if(n>=6 && p[0]==0x7d && p[1]=='A' && p[2]=='M' && p[3]=='B' && p[4]==37 && p[5]==2){
+        int ok=lib_io(p,n);ota_frame_done();return ok;
+    }
     if(n!=10 || p[0]!=0x7d || p[1]!='A' || p[2]!='M' || p[3]!='B' || p[4]!=37 || p[5]!=1)
         return 0; /* normal identity and installer requests stay pending */
     unsigned op=p[6],arg=p[7],token=p[8],sum=0;

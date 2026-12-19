@@ -1,0 +1,37 @@
+:root{--paper:#f9f5ea;--ink:#201d19;--rust:#a33811;--gold:#ffb13a;--rule:#30221430;--dim:#635b53;background:var(--paper) url(../assets/grain.svg);color:var(--ink);font:16px/1.45 "Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(91%,1220px)}
+header,footer,nav,.row,#langs{display:flex;align-items:center;gap:12px}
+header{padding:24px 0;border-bottom:1px solid var(--rule);justify-content:space-between}
+header img{display:block;width:clamp(125px,16vw,186px)}
+nav{gap:30px}
+a{color:inherit;text-decoration:none;font-weight:600}
+a:hover,.switch,[aria-current=page]{color:var(--rust)}
+#langs{font-size:13px}
+#langs a{padding-block:7px}
+[aria-current=page]{text-decoration:underline;text-underline-offset:4px}
+h1,h2,p{margin:0}
+h1{letter-spacing:-.055em;font-size:clamp(35px,4.1vw,64px);line-height:1.1}
+h2{letter-spacing:-.03em}
+.row{flex-wrap:wrap;gap:8px}
+button,input,select{font:inherit;color:inherit;max-width:100%;min-width:0}
+button,input:not([type=range]),select{background:#fffaf155;border:1px solid var(--rule);border-radius:5px;padding:10px 13px;min-height:42px}
+button,select,input[type=range]{cursor:pointer}
+button,select{font-size:14px;font-weight:600}
+button:enabled:hover{border-color:var(--rust)}
+button:disabled{opacity:.49;cursor:default}
+button.primary,button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+button.hot{background:var(--gold);color:var(--ink)}
+:focus-visible{outline:3px solid #c7521c;outline-offset:3px}
+.cap{font:600 11px/1.5 Menlo,monospace;text-transform:uppercase;letter-spacing:1.5px}
+.cap:before{content:"";display:inline-block;margin-right:10px;width:30px;height:12px;vertical-align:-1px;background:linear-gradient(90deg,#802d1f 25%,#c84914 25% 50%,#ff8d0c 50% 75%,#ffbd46 75%);transform:skew(-26deg)}
+#msg{color:var(--rust);font-size:15px;min-height:1.6em;overflow-wrap:anywhere}
+footer{gap:20px;flex-wrap:wrap;border-top:1px solid var(--rule);margin-top:42px;padding:22px 0 42px;font-size:14px}
+footer a:first-child{margin-right:auto}
+dialog{border:0;border-radius:10px;background:var(--paper);color:var(--ink);width:min(92vw,500px);padding:26px;max-height:88dvh}
+dialog::backdrop{background:#19120db5}
+#question{white-space:pre-line;overflow-wrap:anywhere;margin-bottom:22px}
+dialog .row{justify-content:flex-end}
+[hidden]{display:none!important}
+@media(max-width:680px){body{width:93%}header{padding:13px 0;flex-wrap:wrap;gap:4px}nav{gap:13px}#langs{gap:9px}.switch{font-size:13px}footer{gap:13px;font-size:13px}button,input:not([type=range]),select{padding:9px}#msg{font-size:14px}}
+@media(max-width:460px){header{position:relative;padding-top:19px}#langs{position:absolute;right:0;top:9px}nav{margin-top:5px;width:100%}}

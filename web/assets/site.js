@@ -3,22 +3,22 @@ const locale=['pt-BR','en','es'].indexOf(document.documentElement.lang)
 const local=(...choices)=>choices[locale]??choices[0]
 document.querySelectorAll('.langs a')[locale]?.setAttribute('aria-current','page')
 const by=id=>document.getElementById(id)
-const views=[['estudio',local("Branco · Nogueira", "White · Walnut", "Blanco · Nogal")],['vermelho',local("Vermelho · Bancada", "Red · Bench", "Rojo · Banco de pruebas")],['preto',local("Preto · Estudo", "Black · Study", "Negro · Estudio")],['grafite',local("Grafite · Conceito", "Graphite · Concept", "Grafito · Concepto")]]
+const views=[['estudio',local("Branco · Nogueira", "White · Walnut", "Blanco · Nogal")],['vermelho',local("Vermelho · Bancada", "Red · Bench", "Rojo · Banco de pruebas")],['preto',local("Preto · Estudo", "Black · Study", "Negro · Estudio")],['grafite',local("Grafite", "Graphite", "Grafito")]]
 let view=0
 function gallery(d){
  view=(view+d+views.length)%views.length
- by('portrait').src='assets/'+views[view][0]+'.png'
+ const image=by('portrait'), id=views[view][0]
+ image.dataset.view=id
+ image.previousElementSibling.srcset=[640,1024,[1536,1870,1870,1868][view]]
+   .map(w=>'assets/webp/'+id+'-'+w+'.webp '+w+'w').join(', ')
+ image.src='assets/'+id+'.png'
  by('portrait').alt=local("Ilustração do SMK · ", "SMK illustration · ", "Ilustración del SMK · ")+views[view][1]
  by('portrait').style.objectFit=view?'contain':'cover'
  by('viewname').textContent='0'+(view+1)+' / 04   '+views[view][1]
 }
 by('after').onclick=()=>gallery(1)
 by('before').onclick=()=>gallery(-1)
-let detail=false
-by('altview').onclick=()=>{
- detail=!detail;by('fm').src='assets/fm1'+(detail?'-pfm':'')+'.png'
- by('altview').textContent=detail?local("Ver módulo ↙", "View module ↙", "Ver módulo ↙"):local("Ver painel ↗", "View panel ↗", "Ver panel ↗")
-}
+
 
 // One transport at a time across the page.
 const transports=[]

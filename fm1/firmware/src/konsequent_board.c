@@ -182,7 +182,7 @@ static int perf_visible(void){
            load_guard!=2u && !(message && fm1_ms-notice_start<2000u && (int32_t)(notice_start-perf_mark)>0);
 }
 
-static unsigned seq_edited,clean_arp,clean_bpm,fm_quick;
+static unsigned seq_edited,clean_arp,clean_bpm,fm_quick,sel_pending,sel_at;
 static int clean_oct;
 static sound_t clean_panel;
 static void fav_label(char *s,unsigned i){
@@ -240,7 +240,7 @@ static void goto_page(unsigned pg)
     perf_active=0;
     glide_armed=0;
     if(pg==PG_CAL)arc_edit=travel;
-    fm_quick=0;
+    fm_quick=sel_pending=0;
     page = pg;
     row = 0;
     ui_dirty = 1;
@@ -1225,31 +1225,17 @@ static unsigned fx_first(unsigned g) { return g == 0 ? KF_CHO_RATE : g == 1 ? KF
 /* Traverse occupied programs only. One publication per input batch.
  * The save screen retains access to all 128 physical destinations. */
 static void fm_browse(int steps,int banks){
-    if(page!=PG_PRESET || !steps)return;
+    if((page!=PG_PLAY && page!=PG_PRESET) || fm_quick || !steps || fault_muted)return;
     if(seq_record || save_mute){say("END REC FIRST");return;}
-    int dir=steps>0?1:-1, pos=(int)pr_pos;
-    if(!banks && pr_current==PR_NONE && !fm_choice && f3_present(pr_pos))steps-=dir;
-    if(banks){
-        int bank=pos/16, col=pos%16;
-        while(steps){
-            int j=bank+dir;
-            for(;j>=0 && j<8;j+=dir){
-                int k=col;
-                while(k>=0 && !f3_present(j*16+k))--k;
-                if(k<0){k=0;while(k<16 && !f3_present(j*16+k))++k;}
-                if(k<16){pos=j*16+k;break;}
-            }
-            if(j<0 || j>=8)break;
-            bank=j;steps-=dir;
-        }
-    }else while(steps){
-        int j=pos+dir;
-        while(j>=0 && j<PR_NONE && !f3_present(j))j+=dir;
-        if(j<0 || j>=PR_NONE)break;
-        pos=j;steps-=dir;
+    /* After INIT or a favorite the first detent selects A01, either way. */
+    unsigned pos=pr_current<PR_NONE?pr_current:0;
+    if(banks)pos=limitu((int)(pos/16u)+steps,7)*16u+pos%16u;
+    else {
+        if(pr_current==PR_NONE)steps-=steps>0?1:-1;
+        pos=limitu((int)pos+steps,PR_NONE-1u);
     }
-    fm_choice=0;
-    if(pr_current!=(unsigned)pos && f3_present(pos))pr_load(pos);
+    perf_active=glide_armed=0;
+    if(pr_current!=pos)pr_load(pos);
     ui_dirty=1;
 }
 static void preset_next(int direction)
@@ -1260,9 +1246,7 @@ static void preset_next(int direction)
 }
 static const char *dest_name(void){
     if(!pr_save)return storage.favorites[save_slot].name;
-    if(!pr_used(pr_pos))return f3_default_name(pr_pos);
-    if(pr_fetch(pr_pos/8u))return "READ ERROR";
-    return pr_buf.data.patch[pr_pos%8u].sound.name;
+    return slot_name(pr_pos);
 }
 static int destination_used(void){
     return pr_save?pr_used(pr_pos):(storage.used & (1u<<save_slot))!=0;
@@ -1509,18 +1493,26 @@ static void panel_buttons(unsigned pressed, unsigned released)
             if(pr_current<PR_NONE)pr_pos=pr_current;
             save_slot = favorite < 8 ? favorite : 0; name_pos = 0; copy_name(draft_name, panel.name); goto_page(PG_SAVE); }
     }
-    if (pressed & (1u<<BTN_SEL)) {
+    /* A full click can be collected in one poll. Only a held switch can INIT. */
+    unsigned sel_bit=1u<<BTN_SEL;
+    if(page==PG_PRESET && !fm_quick && (sel_pending || (pressed&sel_bit))){
+        if(seq_record || save_mute || fault_muted || (pressed&~sel_bit)){sel_pending=0;return;}
+        if(pressed&sel_bit){sel_pending=1;sel_at=fm1_ms;}
+        if(released&sel_bit){
+            sel_pending=0;
+            if(pr_current!=pr_pos)pr_load(pr_pos);
+            if(pr_current==pr_pos)goto_page(PG_PLAY);
+        }else if(held==sel_bit && fm1_ms-sel_at>=800u){
+            factory_load(0);goto_page(PG_PLAY);say("INIT");
+        }
+        return;
+    }
+    if (pressed & sel_bit) {
         if(page==PG_PRESET){
-            if(seq_record){say("END REC FIRST");return;}
-            if(fm_choice==9){factory_load(0);say("INIT");}
-            else if(fm_choice){
-                unsigned f=fm_choice-1;
-                if(!(storage.used&(1u<<f))){say("EMPTY FAVORITE");return;}
-                if(favorite!=f){unpack_sound(&storage.favorites[f]);favorite=f;}
-            }else{
-                if(!f3_present(pr_pos)){say("EMPTY PRESET");return;}
-                if(pr_current!=pr_pos)pr_load(pr_pos);
-            }
+            if(seq_record || save_mute || fault_muted)return;
+            unsigned f=fm_choice-1;
+            if(!(storage.used&(1u<<f))){say("EMPTY FAVORITE");return;}
+            if(favorite!=f){unpack_sound(&storage.favorites[f]);favorite=f;}
             goto_page(PG_PLAY);
         }
         else if (page == PG_SAVE) { pr_save^=1u;replace_armed=0;message=0;ui_dirty=1; }
@@ -1528,7 +1520,10 @@ static void panel_buttons(unsigned pressed, unsigned released)
         else if (page==PG_ARP) {
             set_param(P_AR_LATCH,1.f-panel.p[P_AR_LATCH]);message=0;
         }
-        else {fm_choice=0;if(pr_current<PR_NONE)pr_pos=pr_current;goto_page(PG_PRESET);}
+        else if(!fault_muted && !save_mute && !seq_record){
+            fm_choice=0;pr_pos=pr_current<PR_NONE?pr_current:0;
+            message=0;goto_page(PG_PRESET);
+        }
     }
     if (pressed & (1u<<BTN_OCT_DOWN) && local_octave > -3) { local_octave--; ui_dirty = 1; }
     if (pressed & (1u<<BTN_OCT_UP) && local_octave < 3) { local_octave++; ui_dirty = 1; }
@@ -1559,12 +1554,13 @@ static void seq_pad_event(unsigned pad, int pressed)
 /* Detents are four quadrature edges for continuous performance controls. */
 static void fm_turn(unsigned enc,int n){
     if(!n)return;
-    if(page==PG_PRESET)message=0;
+    if(page==PG_PRESET){message=0;sel_pending=0;}
     if(page==PG_PRESET && fm_quick){
         if(enc==ENC_PRESETS || enc==ENC_SELECT || enc==ENC_KNOB1 || enc==ENC_KNOB2){
             if(seq_record || save_mute)return;
             unsigned j=((int)fm_choice-1+n)&7u;
             fm_choice=j+1u;
+            if(!(storage.used&(1u<<j))){say("EMPTY FAVORITE");return;}
             unpack_sound(&storage.favorites[j]);favorite=j;
         }
         return;
@@ -1584,27 +1580,16 @@ static void fm_turn(unsigned enc,int n){
         if(page==PG_DELAY){turn(6,n,n);return;}
         if(page==PG_OSC && row==4){turn(5,n,n);return;}
         if(seq_record && page!=PG_SAVE){say("END REC FIRST");return;}
-        if(page!=PG_SAVE && page!=PG_PRESET){
-            if(pr_current<PR_NONE)pr_pos=pr_current;
-            goto_page(PG_PRESET);
-        }
-        fm_choice=0;turn(0,n,n);
+        if(page==PG_SAVE){turn(0,n,n);return;}
+        if(fault_muted || save_mute)return;
+        if(page!=PG_PRESET && page!=PG_PLAY)goto_page(PG_PLAY);
+        fm_browse(n,0);
     }else if(enc>=ENC_KNOB1 && enc<=ENC_KNOB4){
         unsigned k=enc-ENC_KNOB1;
         if(seq_grid_active())return;
-        if(page==PG_PRESET && k==1){fm_choice=limitu((int)fm_choice+n,9);ui_dirty=1;return;}
         if(page==PG_PRESET && k!=0 && k!=3)return;
         turn(k,n,n*4);
     }
-}
-static const char *fm_preview(void){
-    static char label[17];
-    if(fm_choice==9)return "INIT";
-    if(fm_choice)return storage.used&(1u<<(fm_choice-1))?storage.favorites[fm_choice-1].name:"EMPTY";
-    if(!pr_used(pr_pos))return f3_default_name(pr_pos)?f3_default_name(pr_pos):"EMPTY";
-    if(pr_fetch(pr_pos/8u))return "READ ERROR";
-    copy_name(label,pr_buf.data.patch[pr_pos%8u].sound.name);
-    return label;
 }
 #include "amber_lab.h"
 
@@ -1859,7 +1844,21 @@ static void draw_ui(void)
     }
     cv_label(196,8,"FM-1",KC_DIM);
     cv_rect(14,30,212,1,KC_LINE);
-    if(page==PG_PLAY || page==PG_PRESET || page==PG_SAVE){
+    if(page==PG_PRESET && !fm_quick){
+        char slot[8];pr_label(slot,pr_pos);
+        cv_rect(0,0,240,56,KC_BG);
+        cv_label(10,8,"PRESETS",KC_ACCENT);
+        cv_label(116,8,pr_current==pr_pos?"PLAY":"SEL",KC_DIM);
+        cv_label(212-lcd_text_width(slot),8,slot,KC_ACCENT);
+        if(edited())cv_label(216,8,"*",KC_ACCENT);
+        for(unsigned i=0;i<8;i++){
+            v[0]='A'+i;v[1]=0;
+            if(i==pr_pos/16u){
+                cv_rect(9+i*28,29,26,23,KC_ACCENT);
+                cv_lcd_text_on(18+i*28,33,v,KC_BG,KC_ACCENT);
+            }else cv_label(18+i*28,33,v,KC_DIM);
+        }
+    }else if(page==PG_PLAY || page==PG_PRESET || page==PG_SAVE){
         cv_rect(12,30,216,25,KC_ACCENT);
         if(page==PG_PLAY){
             if(pr_current<PR_NONE)pr_label(v,pr_current);
@@ -1870,8 +1869,8 @@ static void draw_ui(void)
         }else{
             int fav=page==PG_SAVE?!pr_save:fm_choice>0 && fm_choice<=8;
             unsigned slot=page==PG_SAVE?save_slot:fm_choice-1u;
-            if(fav)fav_label(v,slot);else if(page==PG_PRESET && fm_choice==9)memcpy(v,"INIT",5);else pr_label(v,pr_pos);
-            cv_lcd_text_on(18,35,page==PG_SAVE?"SAVE":fm_quick?"FAVORITES":"BROWSE",KC_BG,KC_ACCENT);
+            if(fav)fav_label(v,slot);else pr_label(v,pr_pos);
+            cv_lcd_text_on(18,35,page==PG_SAVE?"SAVE":"FAVORITES",KC_BG,KC_ACCENT);
             stage_text(fav?118:145,32,v,3,3,KC_BG);
         }
     }else{
@@ -1892,20 +1891,27 @@ static void draw_ui(void)
         else if (panel.mask & KF_CHORUS) cv_label(105,100,"CHO",KC_ACCENT);
         if (!fx_dry && (panel.mask & KF_DELAY)) cv_label(146,100,"DLY",KC_ACCENT);
         if (!fx_dry && (panel.mask & KF_REVERB)) cv_label(189,100,"REV",KC_ACCENT);
-    } else if (page == PG_PRESET) {
-        const char *name=fm_preview();
+    } else if (page == PG_PRESET && fm_quick) {
+        unsigned f=fm_choice-1;
+        const char *name=storage.used&(1u<<f)?storage.favorites[f].name:"EMPTY";
         stage_text(-1,10,name,lcd_text_width(name)<=96?3:2,3,KC_INK);
-        if(fm_quick){
-            for(unsigned i=0;i<8;i++){
-                int x=13+(int)i*27;int active=fm_choice==i+1;
-                cv_rect(x,45,24,26,active?KC_ACCENT:KC_LINE);
-                numeric(v,i+1);stage_text(x+7,51,v,2,2,active?KC_BG:KC_INK);
-            }
-            cv_label(14,88,favorite+1==fm_choice?"PRESETS <>   HOME EXIT":"SEL LOAD     HOME EXIT",KC_ACCENT);
-        }else{
-            cv_label(14,49,"K1 <> PRESET    K4 BANK",KC_INK);
-            cv_label(14,72,"K2 FAVORITE / INIT",KC_INK);
-            cv_label(14,96,fm_choice?"SEL LOAD   HOME EXIT":"AUTO LOAD  HOME EXIT",KC_DIM);
+        for(unsigned i=0;i<8;i++){
+            int x=13+(int)i*27;int active=fm_choice==i+1;
+            cv_rect(x,45,24,26,active?KC_ACCENT:KC_LINE);
+            numeric(v,i+1);stage_text(x+7,51,v,2,2,active?KC_BG:KC_INK);
+        }
+        cv_label(14,88,favorite+1==fm_choice?"PRESETS <>   HOME EXIT":"SEL LOAD     HOME EXIT",KC_ACCENT);
+    } else if (page == PG_PRESET) {
+        unsigned start=(pr_pos&~15u)+limitu((int)(pr_pos%16u)-2,11);
+        for(unsigned j=0;j<5;j++){
+            unsigned id=start+j,y=j*24,focus=id==pr_pos;
+            const char *name=slot_name(id);if(!name)name="-";
+            pr_label(v,id);
+            if(focus)cv_rect(5,y,232,23,KC_ACCENT);
+            if(id==pr_current)cv_rect(7,y+5,3,13,focus?KC_BG:KC_ACCENT);
+            if(focus)cv_lcd_text_on(14,y+4,v,KC_BG,KC_ACCENT);
+            else cv_label(14,y+4,v,KC_DIM);
+            stage_text(lcd_text_width(name)>120?45:51,y+4,name,2,2,focus?KC_BG:KC_INK);
         }
     } else if (page == PG_GLOBAL) {
         numeric(v,bpm);draw_value(0,"K1  BPM",v,1);
@@ -1974,6 +1980,12 @@ static void draw_ui(void)
 
     cv_begin(240,64,KC_BG);
     cv_rect(14,0,212,1,KC_LINE);
+    if(page==PG_PRESET && !fm_quick && !fault_muted){
+        if(message && fm1_ms-notice_start<2000u)cv_label(14,10,message,KC_ALERT);
+        else cv_label(14,10,"K1 <> PRESET    K4 BANK",KC_INK);
+        cv_label(14,36,pr_current==pr_pos?"SEL EXIT   HOLD SEL INIT":"SEL LOAD   HOLD SEL INIT",KC_DIM);
+        panel_blit(176);return;
+    }
     if(seq_strip_active()){
         if(perf_visible())perf_draw();
         else if(message && fm1_ms-notice_start<2000u)cv_label(14,9,message,KC_ACCENT);

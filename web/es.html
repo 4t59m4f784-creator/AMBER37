@@ -3,6 +3,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Amber 37 — Sintetizador analógico virtual para M-VAVE</title>
 <meta name="description" content="Sintetizador independiente inspirado en el sonido y la expresividad del Moog Sub 37. Más de 70 prototipos y miles de mediciones. Escucha y compara.">
+<!-- seo -->
+<link rel="canonical" href="es.html">
+<link rel="alternate" hreflang="pt-BR" href="index.html">
+<link rel="alternate" hreflang="en" href="en.html">
+<link rel="alternate" hreflang="es" href="es.html">
+<link rel="alternate" hreflang="x-default" href="index.html">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<!-- /seo -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Amber 37">
 <meta property="og:locale" content="es_ES">
@@ -18,6 +27,7 @@
 <link rel="icon" href="assets/sinal.svg"><link rel="stylesheet" href="assets/estilo.css">
 <link rel="stylesheet" href="guides/links.css">
 <link rel="stylesheet" href="assets/escuta.css">
+<link rel="stylesheet" href="credits/community.css">
 </head><body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
@@ -39,11 +49,11 @@
 <p class="lead">Un sintetizador analógico virtual inspirado en el sonido y la expresividad del <span>Moog Sub 37</span>.</p>
 <p class="process">Más de 70 prototipos, miles de mediciones y comparaciones sonoras con el instrumento original guiaron el desarrollo de <span>Amber 37</span>, desde el comportamiento de los osciladores hasta la respuesta del filtro y la fluidez de las transiciones entre notas.</p>
 <p class="specs">64 presets de fábrica. Modos Mono y Duo.<br>Para M-VAVE SMK-37 Pro, Elite y FM-1.</p>
-<div class="actions"><a class="cta" href="#timbres"><svg><use href="#start"/></svg> Escucha y compara</a><a href="manual/index.html?lang=es" class="textlink">Manual <svg><use href="#arrow"/></svg></a></div>
+<div class="actions"><a class="cta" href="#timbres"><svg><use href="#start"/></svg> Escucha y compara</a><a class="textlink playamber" href="simulator/index.html?lang=es"><svg><use href="#keys"/></svg>Toca Amber 37</a><a href="manual/index.html?lang=es" class="textlink">Manual <svg><use href="#arrow"/></svg></a></div>
 </div>
 <div class="visual">
-<img id="portrait" width="1536" height="1024" src="assets/estudio.png" alt="SMK blanco con laterales de nogal y pads ámbar en un estudio">
-<div class="caption"><span id="viewname" aria-live="polite">01 / 04 &nbsp; Blanco · Nogal</span>
+<picture><source type="image/webp" sizes="(max-width: 950px) 100vw, (max-width: 1060px) 54vw, 56vw" srcset="assets/webp/estudio-640.webp 640w, assets/webp/estudio-1024.webp 1024w, assets/webp/estudio-1536.webp 1536w"><img fetchpriority="high" data-view="estudio" id="portrait" width="1536" height="1024" src="assets/estudio.png" alt="SMK blanco con laterales de nogal y pads ámbar en un estudio"></picture>
+<div class="caption"><span><span class="concept">Diseño conceptual</span><span id="viewname" aria-live="polite">01 / 04 &nbsp; Blanco · Nogal</span></span>
 <div class="controls"><button id="before" aria-label="Imagen anterior"><svg class="flip"><use href="#right"/></svg></button><button id="after" aria-label="Siguiente imagen"><svg><use href="#right"/></svg></button></div></div>
 </div></section>
 <section class="duet page night" id="timbres" data-take="A08" aria-label="Mophotribe">
@@ -59,15 +69,15 @@
 </section>
 <section id="instrumento" class="page feature block">
 <div class="copy"><div class="cap"><i class="bands"></i> El instrumento</div>
-<h2>El sonido cambia<br>con el tacto.</h2>
-<p>Mantén una nota en <strong>3D Space</strong> y presiona el pad 9. El filtro empieza a saltar entre valores aleatorios. Presiona también el pad 10 para sumar la rueda de modulación. Cada gesto transforma la misma nota de una manera diferente.</p>
+<h2>El sonido responde <br>a tu forma de tocar.</h2>
+<p>Activa el modo XP. Mantén una nota en <strong>3D Space</strong> y presiona el pad 9. El filtro empieza a saltar entre valores aleatorios. Presiona también el pad 10 para sumar la rueda de modulación. Cada gesto transforma la misma nota de una manera diferente.</p>
 <div class="folds">
 <details open><summary>Osciladores y filtro</summary><p>Dos osciladores de forma variable continua, un suboscilador y ruido rosa alimentan el mezclador. En modo Duo, cada oscilador puede seguir una nota diferente. El filtro ladder ofrece cuatro pendientes y un control de saturación para recuperar cuerpo con la resonancia alta.</p></details>
 <details><summary>Arpegiador y secuenciador</summary><p>Toca una nota para iniciar la frase. Suéltala para detenerla o activa Latch para mantenerla. Los 16 pads muestran los pasos de cada página. Cada preset guarda una secuencia de hasta 64 pasos.</p></details>
 <details><summary>Efectos en serie</summary><p>El delay analógico modulado pasa por el chorus antes de llegar a la reverb. Con el delay ping-pong estéreo, el chorus va antes de las repeticiones. La reverb cierra ambas rutas.</p></details>
 <details><summary>Modo controlador MIDI</summary><p>El modo controlador del SMK, derivado de SMKSYNTH, funciona por separado del sintetizador y admite MIDI por USB, Bluetooth y Wi-Fi.</p></details>
 </div></div>
-<figure><img loading="lazy" src="assets/painel.png" alt="Detalle de pads, encoders y pantalla azul"><figcaption>SMK-37 Pro &nbsp; / &nbsp; Concepto del panel</figcaption></figure>
+<figure><picture><source type="image/webp" sizes="(max-width: 820px) 90vw, 42vw" srcset="assets/webp/painel-640.webp 640w, assets/webp/painel-1024.webp 1024w, assets/webp/painel-1536.webp 1536w"><img width="1536" height="1024" loading="lazy" src="assets/painel.png" alt="Detalle de pads, encoders y pantalla azul"></picture><figcaption>SMK-37 Pro &nbsp; / &nbsp; Concepto del panel</figcaption></figure>
 </section>
 <section class="duet page day" id="lead-duo" data-take="A02" aria-label="Lead Duo MP">
 <audio preload="none" src="assets/escuta/A02.wav"></audio>
@@ -112,9 +122,9 @@
 <div><p>Marcus lleva más de 10 años tocando su Moog Sub 37 Bob Moog Tribute Edition. Conoce de oído cómo cambia el sonido al subir la resonancia y cómo el MultiDrive le devuelve cuerpo. Esa experiencia guio el desarrollo de Amber 37.</p>
 <p>En las pruebas, Marcus escuchaba cómo una forma de onda daba paso a otra, cómo respondían las envolventes y el glide al ligar dos notas y cómo interactuaban los osciladores en modo Duo.</p>
 <p>Marcus se encargó de la dirección musical y probó cada versión al teclado. Con la colaboración de ChatGPT y Codex, automatizó las grabaciones, analizó los espectros y afinó el código a lo largo de más de 70 prototipos.</p>
-<p>Amber 37 nació en KONSEQUENT DSP LAB a partir de la versión C10 de KONSEQUENT 37. Reúne el código de síntesis de swtdr34mz, la plataforma y los efectos de SMKSYNTH y el trabajo de las comunidades de OberVave y Felucca.</p></div></div>
+<p>Amber 37 nació en KONSEQUENT DSP LAB a partir de C10, una adaptación local de KONSEQUENT 37. Reúne el código de síntesis de swtdr34mz, la plataforma y los efectos de SMKSYNTH y el trabajo de las comunidades de OberVave y Felucca.</p><a class="community-link" href="#comunidade">Conoce a la comunidad ↓</a></div></div>
 
-<div class="collection"><img loading="lazy" src="assets/noite.png" alt="Teclado negro en un estudio de noche"><div><div class="cap">Colección de Marcus Padrini</div><h2>64 sonidos<br>de fábrica.</h2><p>Marcus creó, seleccionó y ajustó los 64 presets de los bancos A a D. Hay 128 posiciones grabables, con 64 libres para tus sonidos y ocho favoritos independientes.</p>
+<div class="collection"><picture><source type="image/webp" sizes="(max-width: 820px) 90vw, 42vw" srcset="assets/webp/noite-640.webp 640w, assets/webp/noite-1024.webp 1024w, assets/webp/noite-1536.webp 1536w"><img width="1536" height="1024" loading="lazy" src="assets/noite.png" alt="Teclado negro en un estudio de noche"></picture><div><div class="cap">Colección de Marcus Padrini</div><h2>64 sonidos<br>de fábrica.</h2><p>Marcus creó, seleccionó y ajustó los 64 presets de los bancos A a D. Hay 128 posiciones grabables, con 64 libres para tus sonidos y ocho favoritos independientes.</p>
 <section class="duet compact" id="taurjam" data-take="A13" aria-label="Taurjam Bass">
 <audio preload="none" src="assets/escuta/A13.wav"></audio>
 <button class="play" aria-label="Escuchar Taurjam Bass"><svg><use href="#start"/></svg></button>
@@ -131,13 +141,15 @@
 <section id="hardware" class="page block hardware">
 <div class="cap"><i class="bands"></i> Instrumentos &nbsp; / &nbsp; desarrollo</div><h2>Teclado y módulo.</h2>
 <div class="hardwareRow">
-<article><img loading="lazy" src="assets/vermelho.png" alt="Ilustración del SMK rojo"><h3>SMK-37 Pro y Elite</h3><p>Alterna entre síntesis y control MIDI. En modo controlador usa USB, Bluetooth o Wi-Fi.</p></article>
-<article><img loading="lazy" src="assets/fm1.png" id="fm" alt="Concepto del FM-1 con Amber 37 en pantalla"><h3>FM-1 <button class="altview" id="altview">Ver panel ↗</button></h3><p>Usa un teclado MIDI externo. El módulo tiene sus propios controles y recibe presión de canal por MIDI.</p>
-<details><summary>Pantallas del prototipo F2</summary><img class="screens" src="assets/telas-fm1.png" alt="Seis pantallas de F2, desde interpretación hasta edición de envolventes"></details></article>
+<article><picture><source type="image/webp" sizes="(max-width: 820px) 90vw, 42vw" srcset="assets/webp/vermelho-640.webp 640w, assets/webp/vermelho-1024.webp 1024w, assets/webp/vermelho-1870.webp 1870w"><img width="1870" height="841" loading="lazy" src="assets/vermelho.png" alt="Ilustración del SMK rojo"></picture><h3>SMK-37 Pro y Elite</h3><p>Alterna entre síntesis y control MIDI. En modo controlador usa USB, Bluetooth o Wi-Fi.</p></article>
+<article><picture><source type="image/webp" sizes="(max-width: 820px) 90vw, 42vw" srcset="assets/webp/fm1-640.webp 640w, assets/webp/fm1-1024.webp 1024w, assets/webp/fm1-1536.webp 1536w"><img width="1536" height="1024" loading="lazy" src="assets/fm1.png" id="fm" alt="Concepto del FM-1 con Amber 37 en pantalla"></picture><h3>FM-1</h3><p>Usa un teclado MIDI externo. El módulo tiene sus propios controles y recibe presión de canal por MIDI.</p>
+</article>
 </div>
 <p class="note">Probado en unidades físicas del SMK-37 Pro y del FM-1. La versión para SMK-37 Elite es experimental y aún no se ha probado en una unidad física. Imágenes conceptuales generadas con IA. El firmware no modifica el acabado físico.</p>
 </section>
 <section class="page block toolsarea" id="ferramentas"><div class="cap"><i class="bands"></i> Beta 1</div><h2>Herramientas</h2>
+<a href="simulator/index.html?lang=es"><b>Simulador</b><span>Explora los 64 sonidos en el navegador, con o sin teclado MIDI.</span><svg><use href="#arrow"/></svg></a>
+<a href="librarian/index.html?lang=es"><b>Librarian</b><span>Organiza tus bancos, exporta sonidos y conecta el SMK-37 o FM-1 por USB.</span><svg><use href="#arrow"/></svg></a>
 <a href="install/index.html?lang=es"><b>Instalador Beta 1</b><span>Primera instalación y descargas para M-Flasher.</span><svg><use href="#arrow"/></svg></a>
 <a href="manual/index.html?lang=es"><b>Manual</b><span>SMK, FM-1 y mapa MIDI.</span><svg><use href="#arrow"/></svg></a>
 <div class="quick-guides" id="quick-guides">
@@ -146,9 +158,34 @@
 <div class="guide-model"><strong>FM-1</strong><a href="guides/amber37-fm1-es.pdf" aria-label="FM-1 · PDF A3">PDF</a><a href="guides/amber37-fm1-es.png" aria-label="FM-1 · Imagen PNG">PNG</a></div>
 </div>
 <a href="manual/midi-es.html"><b>MIDI</b><span>Controles, NRPN y calculadora.</span><svg><use href="#arrow"/></svg></a>
-</section></main>
+</section>
+<!-- community -->
+<section class="community page block" id="comunidade"><div class="community-intro"><h2>Una comunidad detrás de cada nota.</h2><p>Amber 37 nació del trabajo de una comunidad de desarrolladores que amplió las posibilidades de los instrumentos M-VAVE. Al compartir código, herramientas y conocimientos, abrieron el camino a nuevas experiencias musicales.</p></div>
+<div class="credit-group"><h3>Síntesis</h3><dl>
+<dt><a href="https://github.com/swtdr34mz-afk/Konsequent-37">KONSEQUENT 37</a> <span>· swtdr34mz</span></dt><dd>El motor de síntesis que dio origen al trabajo en KONSEQUENT DSP LAB.</dd>
+</dl></div>
+<div class="credit-group"><h3>Plataforma y efectos</h3><dl>
+<dt><a href="https://github.com/4t59m4f784-creator/SMKSYNTH/tree/646125d66eb83f9ede89b0a6d2d0cc42137597ee">SMKSYNTH</a> <span>· Marcus Padrini y colaboradores</span></dt><dd>Plataforma, integración de efectos y modo controlador MIDI de los SMK.</dd>
+<dt><a href="https://github.com/zvenson/obervave">OberVave</a> <span>· zvenson</span></dt><dd>Chorus estéreo, delay ping-pong y reverb de placas, a través de SMKSYNTH.</dd>
+<dt><a href="https://github.com/zvenson/dinghy">Dinghy</a> <span>· zvenson</span></dt><dd>Integración de la plataforma embebida.</dd>
+</dl></div>
+<div class="credit-group"><h3>Hardware y herramientas</h3><dl>
+<dt><a href="https://github.com/hugelton/Felucca">Felucca</a> + <a href="https://github.com/hugelton/felucca-bsp/tree/bf64799aec26bf617eefb67b8515357ba3b5d503">felucca-bsp</a> <span>· Leo Kuroshita / Hügelton Instruments y colaboradores</span></dt><dd>Soporte de hardware y controladores de radio de los SMK.</dd>
+<dt><a href="https://genkigenki.github.io/smk37/">GenkiGenki</a> <span>· M. Geisler y colaboradores</span></dt><dd>Soporte para SMK-37 y adaptaciones del lector de paquetes y del protocolo MIDI de Leo Kuroshita.</dd>
+</dl></div>
+<div class="credit-group"><h3>Conectividad e infraestructura</h3><dl>
+<dt><a href="https://github.com/charlesvestal/fm1-base/tree/1842e0b8ba8210474712ef7a00f8c50e0c84411a">fm1-base</a> <span>· Charles Vestal y colaboradores</span></dt><dd>Integración de las pilas de radio del modo controlador de los SMK.</dd>
+<dt><a href="https://github.com/w0ts/optimist">Optimist</a> <span>· Henri David</span></dt><dd>Base del Bluetooth MIDI y del Wi-Fi de los SMK.</dd>
+<dt><a href="https://github.com/isod89/sloop-fm1">SLOOP</a> <span>· isod89 y colaboradores</span></dt><dd>Infraestructura heredada de USB y actualización.</dd>
+</dl></div>
+<p class="thanks">Muchas gracias a todos los desarrolladores que compartieron su trabajo e hicieron posible este instrumento.</p><nav class="credit-nav" aria-label="Créditos completos"><a href="credits/es.html">Créditos completos</a> <a href="credits/es.html#licencas">Licencias</a> <a href="credits/es.html#codigo">Código fuente</a></nav></section>
+<!-- /community -->
+</main>
 <footer class="page"><a class="brand" href="#inicio"><img src="assets/amber37.svg" alt="Amber 37"></a>
 <div class="credits">
+<!-- credit-nav -->
+<nav class="credit-nav" aria-label="Créditos completos"><a href="credits/es.html">Créditos completos</a> <a href="credits/es.html#licencas">Licencias</a> <a href="credits/es.html#codigo">Código fuente</a></nav>
+<!-- /credit-nav -->
 <p>Amber 37 es un proyecto independiente de Marcus Padrini, desarrollado en colaboración con ChatGPT y Codex, sin vinculación, patrocinio ni respaldo de Moog o M-VAVE.</p>
 <p>El Moog Sub 37 se menciona exclusivamente como referencia sonora y musical. La síntesis se desarrolló mediante programación, escucha, grabaciones y mediciones de audio, sin ingeniería inversa de los circuitos ni del firmware del instrumento original. Por separado, las herramientas de laboratorio interpretaron datos de presets en formato SysEx.</p>
 <p>Todas las marcas mencionadas pertenecen a sus respectivos titulares.</p>

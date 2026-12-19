@@ -12,6 +12,8 @@ typedef struct {
 typedef struct {uint32_t generation; uint8_t sector, mask, tag;} program_ref_t;
 static union { program_page_t data; uint8_t raw[4096]; } pr_buf;
 static program_ref_t pr_index[PR_GROUPS];
+/* Only overridden names need RAM. Keep redraws off the flash bus. */
+static char browser_names[PR_NONE][17];
 static uint8_t pr_free[PR_SECTORS];
 static unsigned pr_cursor, pr_current=PR_NONE, pr_pos, pr_save, replace_armed;
 static uint32_t pr_serial;
@@ -65,6 +67,8 @@ static void pr_scan(void){
                 if(r->mask && r->sector>=PR_LEGACY && newer &&
                    (r->mask&pr_buf.data.mask)==r->mask)pr_free[r->sector]=1;
                 *r=(program_ref_t){gen,i,pr_buf.data.mask,pr_buf.data.reserved};
+                for(unsigned j=0;j<8;j++)if(r->mask & (1u<<j))
+                    copy_name(browser_names[8u*pr_buf.data.group+j],pr_buf.data.patch[j].sound.name);
             }else if(i>=PR_LEGACY && (int32_t)(r->generation-gen)>0 &&
                      (r->mask&pr_buf.data.mask)==pr_buf.data.mask)pr_free[i]=1;
         }else{
@@ -99,6 +103,9 @@ static int pr_fetch(unsigned g){
            pr_buf.data.mask!=r->mask;
 }
 #include "f9_defaults.h"
+static const char *slot_name(unsigned id){
+    return pr_used(id)?browser_names[id]:f3_default_name(id);
+}
 static void pr_load(unsigned id){
     if(id>=PR_NONE)return;
     if(!pr_used(id)){
@@ -127,8 +134,8 @@ static int pr_midi(unsigned st,unsigned a,unsigned b){
        f3_present(a))pr_load(a);
     return 1;
 }
-static int pr_commit(unsigned id){
-    if(!flash_ok || id>=PR_NONE)return -1;
+static int pr_store(unsigned id,const program_t *incoming){
+    if(!flash_ok || fr_scan_error || id>=PR_NONE)return -1;
     unsigned i=pr_cursor;
     for(unsigned n=0;n<PR_SECTORS && !pr_free[i];n++)i=(i+1u)%PR_SECTORS;
     if(i<PR_LEGACY || !pr_free[i] || pr_fetch(id/8u))return -1;
@@ -142,8 +149,11 @@ static int pr_commit(unsigned id){
     p->group=id/8u;p->mask|=1u<<(id%8u);
     if(id==pr_bench)p->reserved=AM_REPLACED;
     program_t *dst=p->patch+id%8u;
-    pack_sound(&dst->sound);copy_name(dst->sound.name,draft_name);
-    song_pack(&dst->seq,engine);
+    if(incoming)*dst=*incoming;
+    else {
+        pack_sound(&dst->sound);copy_name(dst->sound.name,draft_name);
+        song_pack(&dst->seq,engine);
+    }
     uint32_t check=crc32(pr_buf.raw,sizeof *p);
     pr_free[i]=0;
     fr_dirty=1;
@@ -155,13 +165,16 @@ static int pr_commit(unsigned id){
     program_ref_t *r=pr_index+id/8u;
     if(r->mask && r->sector>=PR_LEGACY)pr_free[r->sector]=1;
     *r=(program_ref_t){++pr_serial,i,p->mask,p->reserved};
+    copy_name(browser_names[id],dst->sound.name);
     if(id==pr_bench)pr_bench=PR_NONE;
     pr_cursor=(i+1u)%PR_SECTORS;
+    if(incoming)return 0; /* USB writes leave the live edit and selection alone. */
     pr_current=pr_pos=id;favorite=8;
     copy_name(panel.name,draft_name);
     staged_song=program_song=dst->seq;active_recall=recall_song=10;
     return 0;
 }
+static int pr_commit(unsigned id){return pr_store(id,0);}
 static void pr_label(char *s,unsigned id){
     unsigned n=id%16u+1u;
     s[0]='A'+id/16u;s[1]='0'+n/10u;s[2]='0'+n%10u;s[3]=0;
