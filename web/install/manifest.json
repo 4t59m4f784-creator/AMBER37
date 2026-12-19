@@ -23,10 +23,10 @@
     "key": "fm1",
     "name": "FM-1",
     "file": "Amber37-Beta1-fm1-FACTORY.fwsc",
-    "sha": "fc7ce34ad8eb0f517f6b48c3e8c736f831602c2b4e690ad906b9e10c71688be2",
+    "sha": "24d54d69ca79053c10e201a142ce470dbb76197dc9856bff669c8ae14e6022e2",
     "size": 612233,
     "stock": "FM-1_015",
-    "product": "FM-1_19845",
+    "product": "FM-1_19853",
     "loader": "ota-FM-1_900"
   }
 ]

@@ -124,6 +124,7 @@ void ks_all_off(ks_t *k);
 void ks_economy(ks_t *k, int enabled);
 void ks_deadline_state(const ks_t *k, volatile unsigned *v);
 void ks_peak_state(const ks_t *k, volatile unsigned *v);
+int ks_clock_released(const ks_t *k);
 int ks_clock_clear(const ks_t *k, unsigned frames);
 void ks_render(ks_t *k, float *l, float *r, int n);
 

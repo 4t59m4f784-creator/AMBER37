@@ -108,6 +108,11 @@ static volatile unsigned load_guard;
  * The IRQ reads this once per block. The safety latch always wins. */
 static volatile unsigned fx_dry;
 static unsigned flushing, recover_dry;
+/* Only set immediately after physically clearing all the effect memories.
+ * Once audio reaches the sends, even a single sample, keep processing
+ * every subsequent tile through rests, quiet tails and bypass. */
+static unsigned fx_waiting;
+static volatile unsigned recall_slices, recall_max_ticks, recall_count, recall_deferred;
 static void guard_pressure(unsigned elapsed, unsigned threshold)
 {
     if (!load_guard && elapsed >= threshold*FM1_TICKS_PER_US) {
@@ -500,10 +505,27 @@ static void app_audio(int32_t *out, uint32_t n)
     if (reload_seen != reload_epoch && gain_q12 == 0) {
         /* The DMA half is already zeroed. Give the preset its own silent half
            rather than charging the preset copy and the new voice to one deadline. */
+        /* F15: the old voice is already faded out. Leave the epoch and
+         * queued notes untouched until all effect memory has been retired.
+         * A newer request during a split cleanup simply wins. */
+        if (!dual_locked) {
+            while(!kf_recall_step()){
+                if(fm1_ticks()-started>=3000u*FM1_TICKS_PER_US){
+                    unsigned dt=fm1_ticks()-started;
+                    if(dt>recall_max_ticks)recall_max_ticks=dt;
+                    recall_deferred++;recall_slices++;gain_flat=1;
+                    return;
+                }
+            }
+            flushing=0;
+            fx_waiting=1;
+        }
         set_engine_sound();
         patch_peak=patch_voice=patch_fx=patch_other=patch_blocks=patch_guard=patch_mask=0;
         patch_late_base=late_blocks; patch_bad_base=invalid_samples;
-        if (!flushing && !dual_locked) kf_recall(audio.mask);
+        unsigned dt=fm1_ticks()-started;
+        if(dt>recall_max_ticks)recall_max_ticks=dt;
+        recall_slices++;recall_count++;
         gain_flat = 1;
         return;
     }
@@ -533,7 +555,16 @@ static void app_audio(int32_t *out, uint32_t n)
     unsigned tick=fm1_ticks(),voice=0,effects=0;
     unsigned mask=wet && !bypass ? audio.mask : 0;
     const int timed=audio.p[P_AR_ON]>.5f || arp_midi[0]>=0 || arp_midi[1]>=0;
+    /* Inputs are applied before this block. Preserve the first 16 frames
+     * for any pending MIDI off, then reuse setup during the release tail. */
+    const int released=timed && ks_clock_released(engine);
     unsigned quantum=64u;
+    /* F11. Keep the original analog echo interpolation cadence even when
+     * the panel is switching types. Other FX advance sample by sample.
+     * PI32v2 needs a full address for calls from flash to SRAM. */
+    const int segment_echo=timed && wet && kf_analog_windows();
+    void (*volatile mix_entry)(int32_t *,const int32_t *,unsigned)=kf_mix;
+    void (*const mix_tile)(int32_t *,const int32_t *,unsigned)=mix_entry;
 #ifdef AMBER_CORE_PROBE
     const unsigned parallel=dual_live && n==256u && mask;
     if(shadow_stats[0]==1 && (load_guard==2u || (!dual_request && fm1_ms-shadow_started>=120000u)))
@@ -544,7 +575,16 @@ static void app_audio(int32_t *out, uint32_t n)
          * A proven clock gap may share setup even at the end of a block.
          * Near the deadline preserve 16-frame checkpoints. */
         unsigned count=base>=192u && (!timed || !mask) ? 16u : quantum;
-        if(timed && count>16u && ((base&63u) || !ks_clock_clear(engine,count)))count=16u;
+        if(timed && count>16u) {
+            /* Group only proven edge-free 16-frame slices within the
+             * same 64-frame checkpoint. Leave the event slice alone. */
+            count=64u-(base&63u);
+            if(released) {
+                if(arp_midi[0]>=0 || arp_midi[1]>=0)count=16u;
+            } else {
+                while(count>16u && !ks_clock_clear(engine,count))count-=16u;
+            }
+        }
         if(count>n-base) count=n-base;
         ks_render(engine, mono, 0, (int)count);
         for (unsigned i = 0; i < count; i++) {
@@ -584,11 +624,14 @@ static void app_audio(int32_t *out, uint32_t n)
             }
         }else
 #endif
-        if (wet) {
+        if (wet && fx_waiting) {
+            for(unsigned i=0;i<count;i++)if(dry[i]){fx_waiting=0;break;}
+        }
+        if (wet && !fx_waiting) {
             /* Preserve the original echo interpolation windows. */
-            if(timed && count>16u && !(count&15u)) {
-                for(unsigned j=0;j<count;j+=16u) kf_mix(out+2u*(base+j),dry+j,16u);
-            } else kf_mix(out + 2u * base, dry, count);
+            if(segment_echo && count>16u && !(count&15u)) {
+                for(unsigned j=0;j<count;j+=16u) mix_tile(out+2u*(base+j),dry+j,16u);
+            } else mix_tile(out + 2u * base, dry, count);
         }
         if (audio.p[P_AR_ON] > 0.5f || arp_midi[0] >= 0 || arp_midi[1] >= 0) arp_export();
         tick=fm1_ticks();

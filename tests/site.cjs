@@ -57,6 +57,12 @@ const {chromium} = require('playwright')
     }
    }else if(path.startsWith('manual'))assert.ok((await page.locator('article').innerText()).length>1100)
    else{
+    const notice=await page.innerText('#eliteNotice')
+    assert.match(notice,/SMK-37 Elite/i)
+    assert.match(notice,/experimental/i)
+    assert.match(notice,({pt:/unidade física/,en:/physical unit/,es:/unidad física/})[lang])
+    assert.equal(await page.locator('#links a[download*="elite"] #eliteNotice').count(),1)
+    assert.equal(await page.locator('#links a:not([download*="elite"]) #eliteNotice').count(),0)
     await page.click('#find')
     assert.equal(await page.isEnabled('#write'),false)
    }
@@ -98,6 +104,8 @@ const {chromium} = require('playwright')
    const steps=[]
    Updater.prototype.serve=async(l,img,address)=>{check(img.length===image.length,'size');steps.push(address);return {finished:true}}
    await $('find').onclick()
+   check($('eliteReview').hidden===(m.key!=='elite'),'Elite warning')
+   check($('model').querySelector('option[value="elite"]').text.includes('Experimental'),'Elite option')
    $('model').value=packages.find(x=>x!==m).key
    $('ack').checked=true;checkUI()
    function checkUI(){$('ack').onchange()}

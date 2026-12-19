@@ -46,6 +46,12 @@ void kf_bypass_block(const uint8_t *values, unsigned bpm)
     }
     bypass_clear=cleared;
 }
+int kf_analog_windows(void) { return echo_mode!=0; }
+/* F11. Reuse the existing executable SRAM copy region on the single-core
+ * module. Code only. Keep the delay buffers and calibrated FX untouched. */
+#if defined(BOARD_SMK37) && !BOARD_SMK37 && defined(KONSEQUENT_BOARD) && KONSEQUENT_BOARD && !defined(__APPLE__) && !defined(AMBER_CORE_PROBE)
+__attribute__((section(".c1_text.fx11"),noinline,used))
+#endif
 void kf_mix(int32_t *out, const int32_t *dry, unsigned frames)
 {
     fx_process(out, dry, dry, dry, frames);
@@ -69,22 +75,35 @@ int kf_flush_step(void) {
     return 0;
 }
 
-/* R38: only during the already silent reload half. No changes to live
- * mix ramps, enabled tails, delay/chorus state, or active voice blocks.
- * Zero just the reverb lines. Direct stores avoid the byte-loop libc. */
-void kf_recall(unsigned mask)
+/* F15: preset/favorite recall only, at zero output gain in the audio ISR.
+ * The board checks its remaining time after each slice. Never reuse an
+ * address before the last slice, even if the new program has no FX. */
+int kf_recall_step(void)
 {
-    if (mask & KF_REVERB) return;
-    smooth_r=0;
-    if (!rev_active) return;
-    rev_active=0;
-    rv_hold=rv_yl=rv_yr=rv_lp_in=rv_lpl=rv_lpr=0;
-    volatile int16_t *p=fx_mem+CHO_N+2u*DLY_MAX;
-    unsigned n=REV_N;
+    static unsigned pos;
+    unsigned n=FX_MEM_N-pos;
+    if(n>2048u)n=2048u;
+    volatile int16_t *p=fx_mem+pos;
+    pos+=n;
     while(n>=8u){
         p[0]=0;p[1]=0;p[2]=0;p[3]=0;
         p[4]=0;p[5]=0;p[6]=0;p[7]=0;
         p+=8;n-=8;
     }
     while(n--)*p++=0;
+    if(pos!=FX_MEM_N)return 0;
+    pos=flush_left=bypass_clear=0;
+    smooth_c=smooth_d=smooth_r=0;
+    cho_mix=dly_mix=rev_mix=0;
+    cho_ph=rv_ph1=rv_ph2=fx_odd=0;
+    rv_hold=rv_yl=rv_yr=rv_lp_in=rv_lpl=rv_lpr=0;
+    rev_active=dly_active=0;
+    echo_reset();
+    echo_written=65536u; /* physically cleared, restore the original cold-start tap */
+    echo_mode=echo_manual=echo_speed=0;
+    echo_random=0xa12534b9u;
+    echo_cfg=KF_ECHO_DEFAULT;
+    fx_used=0;
+    fx_init();
+    return 1;
 }

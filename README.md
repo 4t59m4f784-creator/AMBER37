@@ -2,7 +2,19 @@
 
 ![Amber 37, ilustração conceitual do teclado branco em nogueira](web/assets/estudio.png)
 
-**Sintetizador virtual analógico para SMK-37 Pro, SMK-37 Elite e FM-1.** Projeto de Marcus Padrini. Beta privada em validação.
+**Firmware de síntese analógica virtual para SMK-37 Pro, SMK-37 Elite e FM-1.** Por Marcus Padrini.
+
+Dois osciladores com morphing, filtro ladder, modo Duo e sequências de até 64 passos por timbre. A coleção traz **64 timbres autorais e oito favoritos**. Todas as 128 posições são graváveis.
+
+**Ouça o mesmo timbre nos dois instrumentos.** Cada WAV começa no Sub 37 e termina no Amber 37 com os efeitos em bypass.
+
+[Mophotribe](web/assets/escuta/A08.wav) · [Lead Duo MP](web/assets/escuta/A02.wav) · [Taurjam Bass](web/assets/escuta/A13.wav)
+
+## Beta 1
+
+Testamos a R86 no SMK-37 Pro e a F17 no FM-1 em aparelhos físicos. [Resultados e limites dos testes](docs/BETA.md)
+
+> **SMK-37 Elite · Experimental.** O instalador está disponível, mas ainda não testamos o firmware em uma unidade física do Elite.
 
 [Site PT](web/index.html) · [English](web/en.html) · [Español](web/es.html) · [Instalador](web/install/index.html) · [Manual](web/manual/index.html) · [Mapa MIDI](web/manual/midi.html) · [Créditos](CREDITS.md)
 
@@ -15,8 +27,8 @@ O GitHub mostra o código dos arquivos HTML. Para usar o site localmente, baixe 
 | Instrumento | Origem USB | Identificação final | M-Flasher |
 |---|---|---|---|
 | SMK-37 Pro | `SMK-37 Pro_016` | `SMK-37 Pro_19844` | [Pro R86](web/downloads/Amber37-Beta1-pro-FACTORY.fwsc) |
-| SMK-37 Elite | `SMK-37 Elite_016` | `SMK-37 Elite_19844` | [Elite R86](web/downloads/Amber37-Beta1-elite-FACTORY.fwsc) |
-| FM-1 | `FM-1_015` | `FM-1_19845` | [FM-1 F9](web/downloads/Amber37-Beta1-fm1-FACTORY.fwsc) |
+| SMK-37 Elite **(experimental)** | `SMK-37 Elite_016` | `SMK-37 Elite_19844` | [Elite R86](web/downloads/Amber37-Beta1-elite-FACTORY.fwsc) |
+| FM-1 | `FM-1_015` | `FM-1_19853` | [FM-1 F17](web/downloads/Amber37-Beta1-fm1-FACTORY.fwsc) |
 
 1. Guarde o backup e obtenha previamente o firmware de recuperação do fabricante para o modelo exato. Feche a DAW e os editores MIDI. Desligue a monitoração.
 2. Use um único instrumento, alimentação estável e cabo USB de dados. No instalador em Chrome ou Edge, permita MIDI com SysEx. **Identificar** só consulta. Compare o nome com a etiqueta do aparelho. Se divergirem, interrompa o processo.
@@ -26,7 +38,7 @@ O GitHub mostra o código dos arquivos HTML. Para usar o site localmente, baixe 
 
 ## Para tocar
 
-Comece em **A01 · WELCOME LADDER**. São [64 timbres de Marcus Padrini](web/manual/presets.csv) nos bancos A–D, mais 64 posições INIT em E–H. Todas as 128 posições são graváveis. Há oito favoritos independentes.
+Comece em **A01 · WELCOME LADDER**. Os [timbres de fábrica](web/manual/presets.csv) ocupam os bancos A–D. Os bancos E–H começam em INIT.
 
 - Dois osciladores com morphing, suboscilador, ruído rosa, feedback, filtro ladder, drive e dois moduladores. Em Duo, os osciladores podem seguir notas diferentes.
 - Sequências de até 64 passos por timbre, arpejador, chorus, delay analógico ou ping-pong e reverb.

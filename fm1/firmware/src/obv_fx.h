@@ -312,6 +312,10 @@ static void master_process(int32_t *out, uint32_t n)
     if (pk > ui_out_peak) ui_out_peak = pk;
 }
 
+#if KONSEQUENT_FX && defined(BOARD_SMK37) && !BOARD_SMK37 && defined(KONSEQUENT_BOARD) && KONSEQUENT_BOARD && !defined(__APPLE__) && !defined(AMBER_CORE_PROBE)
+/* F11: do not emit a short branch from the SRAM mixer into XIP. */
+__attribute__((always_inline))
+#endif
 static void fx_process(int32_t *out, const int32_t *cs, const int32_t *ds, const int32_t *rs, uint32_t n)
 {
     uint32_t i, do_dly = dly_active != 0, do_rev = rev_active != 0;

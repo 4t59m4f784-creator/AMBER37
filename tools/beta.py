@@ -22,8 +22,8 @@ class Runner:
 b.subprocess=Runner
 b.BOARD=a.target
 b.fm1pkg_make.set_board(a.target)
-b.PRODUCT='SMK-37 Pro_19844' if smk else 'FM-1_19845'
-b.VERSION='0.2.0-R86' if smk else '0.2.0-F9'
+b.PRODUCT='SMK-37 Pro_19844' if smk else 'FM-1_19853'
+b.VERSION='0.2.0-R86' if smk else '0.2.0-F17'
 b.APP_SLOT=b.fm1pkg_make.APP_SLOT=0x3c000 if smk else 0x72000
 b.BOARD_DEFS[b.BOARD]=['-DBOARD_SMK37='+str(int(smk)),*(['-DAMBER_CONTROLLER=1'] if smk else []),'-DKONSEQUENT_BOARD=1','-DAMBER_FIXED_1X=1','-DOBV_EXPERIMENTAL=1']
 if a.model=='elite':

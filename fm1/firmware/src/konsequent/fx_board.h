@@ -28,9 +28,11 @@ extern const uint8_t kf_max[KF_COUNT];
 void kf_init(void);
 void kf_begin_block(const uint8_t *values, unsigned mask, unsigned bpm);
 void kf_bypass_block(const uint8_t *values, unsigned bpm);
+/* Must reflect the actual delay owner, including the old type's fade. */
+int kf_analog_windows(void);
 void kf_mix(int32_t *out, const int32_t *dry, unsigned frames);
 
 void kf_flush_start(void);
 int kf_flush_step(void);
 
-void kf_recall(unsigned mask);
+int kf_recall_step(void);

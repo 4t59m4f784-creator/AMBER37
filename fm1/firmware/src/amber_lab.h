@@ -22,11 +22,11 @@ static int lab_route(void)
     unsigned op=p[6],arg=p[7],token=p[8],sum=0;
     for(unsigned i=0;i<n;i++)sum+=p[i];
     ota_frame_done();
-    if((sum&127u) || op>17 || !token || (op==17 ? arg>=FR_COUNT : op==3 ? arg>8 : op==10 ? (arg!=16 && arg!=17) : arg!=0))return 1;
+    if((sum&127u) || op>18 || !token || (op==17 ? arg>=FR_COUNT : op==3 ? arg>8 : op==10 ? (arg!=16 && arg!=17) : arg!=0))return 1;
     /* Reserve enough room for the entire reply before any change. */
     if(!initialized || sx_open || sx_busy || so_w-so_r>SXQ-48u)return 1;
     unsigned status=0;
-    if((op>=5 && op<=9) || op==11 || op==12 || op==14 || op==15 || op==16 || op==17) { /* read-only, no page change */ }
+    if((op>=5 && op<=9) || op==11 || op==12 || op==14 || op==15 || op==16 || op==17 || op==18) { /* read-only, no page change */ }
     else if(op==1) {
         if(page==PG_SAVE || learning || seq_record || save_mute || fault_muted)status=1;
         else if(lab_session && token!=lab_session)status=2;
@@ -156,6 +156,10 @@ static int lab_route(void)
         fields[23]=fr_slot(store_active);
         fields[24]=storage.serial;
         fields[25]=store_fault;
+    }
+    if(op==18){ /* F15: read only, counts in ticks at 24 MHz. */
+        fields[7]=recall_slices; fields[8]=recall_max_ticks;
+        fields[9]=recall_count; fields[10]=recall_deferred;
     }
     if(op==15){ /* Read-only pad telemetry, no page change. */
         fields[0]=fm1_ms; fields[1]=xp_bank;fields[2]=xp_live();

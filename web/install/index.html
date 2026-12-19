@@ -8,6 +8,7 @@
 .panel p{margin-top:0;color:#ffd48e;overflow-wrap:anywhere}
 input{accent-color:var(--gold);width:18px;height:18px;vertical-align:middle}
 #links a{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--rule);padding:15px 0;text-decoration:none;font-size:17px}
+#eliteNotice{display:block;font-size:14px;font-weight:400;line-height:1.4;margin-top:5px}
 #links small{font-family:monospace;color:var(--ink)}
 pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:230px;overflow:auto}summary{cursor:pointer}details{margin-top:24px}
 @media(max-width:760px){.stage{grid-template-columns:1fr}main{padding-top:32px}#links a{flex-wrap:wrap}}
@@ -16,7 +17,7 @@ pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:230px;
 <main><div class="kicker">Amber 37 · Beta 1</div><h1 id="title"></h1>
 <section class="stage"><div><p id="requires"></p><strong id="warning"></strong><p id="before"></p><a id="guide" href="../manual/index.html"></a></div>
 <div class="panel"><p role="status" id="status"></p><button id="find"></button>
-<div id="review" hidden><label for="model" id="modelLabel"></label><select id="model"><option value="">—</option></select>
+<div id="review" hidden><p id="eliteReview" hidden></p><label for="model" id="modelLabel"></label><select id="model"><option value="">—</option></select>
 <label><input type="checkbox" id="ack"> <span id="consent"></span></label><button id="write" disabled></button></div>
 <details><summary>Log</summary><pre id="log"></pre></details></div></section>
 <section><h2>M-Flasher</h2><p id="manual"></p><div id="links"></div><a href="../downloads/SHA256SUMS">SHA-256 ↓</a></section>

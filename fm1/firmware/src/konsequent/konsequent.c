@@ -161,6 +161,15 @@ static inline AM75_INLINE float aa_tap(float ph,int j,float blend,int c)
 }
 static AM75_SRAM float osc35(float ph,float step,float wave,shape35 *z)
 {
+    /* FM-1 F10. Pure triangle below the table crossover. With tri=0
+     * both saw terms have exactly zero weight. Retain both BLAMPs,
+     * the original phase rounding and the full AA crossover above. */
+    if(wave==0.f && step<=.021f) {
+        float u=ph+1.f-.5f; if(u>=1.f)u-=1.f;
+        float f=ph>.5f ? 1.f-ph : ph;
+        float y=2.f*(f-.5f+.25f)+2.f*step*(blamp(ph,step)-blamp(u,step));
+        return y/.5f;
+    }
     /* Both sides of the AA crossover use the same exact increment.
      * A cached increment only qualifies inside the prepared row range.
      * Pulse geometries are reused only on a full waveform-key match. */
@@ -956,6 +965,15 @@ static float clock_bpm(const ks_t *k)
     return 2.0f + 278.0f * k->p[P_AR_RATE];
 }
 
+/* F12. arp_release has finished. No internal clock edge until new input.
+ * Sustain, latch, active gates and external transport keep normal polling. */
+int ks_clock_released(const ks_t *k)
+{
+    return !k->nlatched && !k->nheld && !k->gate && !k->arp_gate_on &&
+           k->arp_note<0 && k->arp_note2<0 && k->arp_step<0 && !k->arp_first &&
+           !k->host_playing && !k->midi_paused && arp_active(k);
+}
+
 /* R51. Only a proven edge-free run may share render setup. An edit,
  * tempo change, external transport or release goes through normal polling. */
 int ks_clock_clear(const ks_t *k, unsigned frames)
@@ -1379,6 +1397,25 @@ static float pgm_source(ks_t *k, int m)
 
 static AM75_SRAM __attribute__((noinline)) void update_hi_coefficients(ks_t *k, float raw, float rq)
 {
+    /* F13. On this plateau w, low and edge are one, hot, high, onset
+     * and stabilization are zero, and the match table's loop column is
+     * zero (CC <= 83.82). Both correction ramps and the output trim are
+     * saturated. The two gains can therefore stay untouched when the
+     * previous call was on the same plateau with identical resonance.
+     * Re-evaluate the pole and loop for every cutoff change. */
+    if(raw<=9.007f && k->hi_oct<=9.007f && rq==k->hi_res &&
+       rq>=.55f && rq<=.66f && k->hi_pole!=0.f) {
+        k->hi_oct=raw;
+        float pos=raw+.16f*(1.f-rq);
+        if(pos<8.9f)pos=8.9f;
+        float pole=.561f+.20f*(pos-10.08f);
+        if(pole<.342f)pole=.342f;
+        pole+=k->resonance.pole;
+        float d=pole-.5f;
+        k->hi_pole=pole;
+        k->hi_loop=(4.87f-11.8f*d*d)*(rq*1.357f+.014f)*.5f;
+        return;
+    }
     k->hi_oct=raw; k->hi_res=rq;
     float pos=clampf(raw+.16f*(1.f-rq),8.9f,10.6f);
     float h=clampf(pos-10.08f,0,1);
@@ -1504,6 +1541,20 @@ static AM75_SRAM __attribute__((noinline)) void update_hi_coefficients(ks_t *k, 
         (clampf(1.f-__builtin_fabsf(raw-9.93f)*3.5f,0.f,1.f)-.75f*clampf(1.f-__builtin_fabsf(raw-10.43f)*6.f,0.f,1.f));
     }
     float d=pole-.5f;
+    /* Outside that plateau keep both gain corrections live. With
+     * resonance <= .66 and raw <= 9.60, low=1, hot=onset=high=0. */
+    if(raw<=9.60f && rq<=.66f) {
+        float edge=clampf((9.48f-pos)*2.5f,0,1);
+        k->hi_pole=pole;
+        k->hi_loop=(4.87f-11.8f*d*d)*(rq*1.357f+.014f)*.5f*loop_adj;
+        k->hi_input=.36f*(k->resonance.gain+.022f+.12f*edge);
+        float correction=.09f*clampf((9.96f-raw)*2.f,0,1)
+                        +.235f*clampf((9.53f-raw)*2.f,0,1);
+        k->hi_input*=1.f-correction*k->resonance.correction;
+        k->hi_input*=input_adj;
+        k->hi_output=out_adj*(.125f*(1.45f+.43f*clampf(10.08f-pos,0,.97f)));
+        return;
+    }
     /* During the 1x/2x crossover, both filters run. In this range
      * low=1, high=0 and the resonance-dependent gain corrections vanish.
      * All feedback states still advance for every sample. */
@@ -1718,6 +1769,34 @@ static AM75_SRAM __attribute__((noinline)) void update_lp_coefficients(ks_t *k,f
             res += amt*lift_cc*(1.f/127.f);
             oct -= amt*drop_cc*(10.08f/127.f);
         }
+        /* F13. Bound the post-tracking domain, then check the actual
+         * compensated cutoff before specializing the shade/delay trims.
+         * Preserve R22 arithmetic order and both exponential caches. */
+        if(res>=.60f && res<=.70f && oct>=8.32f && oct<=9.015f && k->osr==44100.f) {
+            float strong=(res-.51f)*4.2f;
+            float top=(oct-7.5f)*.4f;
+            float high=clampf((res-.52f)*8.f,0.f,1.f);
+            float mix=high*(1.f-top);
+            float offset=.54f-.16f+strong*(.02f+.16f);
+            float base=(res-.60f)*6.6666667f;
+            float tuned=oct-(offset+mix*(base*(.11f-.01f)-offset));
+            if(tuned>=8.32f && tuned<=9.015f) {
+                float target=1.52f+strong*(-.22f+.30f+.075f);
+                float ref=1.52f+base*(1.39f+(.04f+.14f)-1.52f);
+                scale=target+mix*(ref-target)-top*top*(.44f+.09f*strong);
+                lift+=(1.f-mix)*strong*.10f-top*top*(.28f*res+.12f*strong)-.08f*mix;
+                float hz=20.f*cached_exp2(&k->cutoff,tuned);
+                float wc=PI_F*hz*odt;
+                g=1.f-cached_exp2(&k->filter_coeff,-1.4426950408889634f*(2.f*wc));
+                float upper=clampf((tuned-8.32f)*1.53f,0.f,1.f);
+                float weight=clampf((res-.50f)*5.f,0.f,1.f);
+                delay_mix+=weight*(.085f-.045f*upper);
+                scale+=weight*((-.065f+.055f*upper)+.01f*upper);
+                kres=scale*res;
+                shade=.30f+weight*(-.24f+.11f*upper);
+                goto store_lp;
+            }
+        }
         /* All six R22 ramps below have reached exactly 1 in this region.
          * Retain evaluation order, including the resonance overshoot trim. */
         /* At full resonance there is no tracking offset, mix is zero,
@@ -1739,6 +1818,25 @@ static AM75_SRAM __attribute__((noinline)) void update_lp_coefficients(ks_t *k,f
             float offset = 0.54f - 0.16f*mid + strong*(0.02f+0.16f*mid);
             const float t = 1.f;
             const float base = 1.f;
+            oct -= offset + mix*(base*(0.11f*t-0.01f)-offset);
+            float target = 1.52f + strong*(-0.22f+0.30f*knee+0.075f*mid+0.30f*maxres*(1.0f-knee));
+            float ref = 1.52f + base*(1.39f+t*(0.04f+0.14f*t)-1.52f);
+            scale = target + mix*(ref-target) - top*top*(0.44f+0.09f*strong);
+            lift += (1.0f-mix)*strong*(0.10f+0.19f*maxres) - top*top*(0.28f*res+0.12f*strong) - 0.08f*mix;
+        }else if(oct>=7.26f && res<=.75f){
+            /* F10. mid, knee, t and the lower mix ramp are all exactly
+             * one here, independently of resonance. Keep all variable
+             * factors in their original order for the glide + tracking path. */
+            float strong = clampf((res-.51f)*4.2f,0.f,1.f);
+            float top = clampf((oct-7.5f)*0.4f,0,1);
+            const float mid = 1.f;
+            const float knee = 1.f;
+            const float maxres = 0.f;
+            float high = clampf((res-.52f)*8.f,0.f,1.f);
+            float mix = high*(1.0f-maxres)*1.f*(1.0f-top);
+            float offset = 0.54f - 0.16f*mid + strong*(0.02f+0.16f*mid);
+            const float t = 1.f;
+            float base = clampf((res-.60f)*6.6666667f,0.f,1.f);
             oct -= offset + mix*(base*(0.11f*t-0.01f)-offset);
             float target = 1.52f + strong*(-0.22f+0.30f*knee+0.075f*mid+0.30f*maxres*(1.0f-knee));
             float ref = 1.52f + base*(1.39f+t*(0.04f+0.14f*t)-1.52f);
@@ -1800,6 +1898,16 @@ static AM75_SRAM __attribute__((noinline)) void update_lp_coefficients(ks_t *k,f
         scale+=base_trim+.055f*upper;
         kres=scale;
         shade+=-.24f*midrise+.11f*upper;
+    }else if(os==1 && slope==SL_24 && res>.50f && res<=.75f && oct>7.5f && oct<=9.015f) {
+        /* F10. Upper multiplier is one, end and final shade term
+         * are zero. Weight is still modulated per sample. */
+        float midrise=clampf((oct-7.5f)*1.23f,0.f,1.f);
+        float upper=clampf((oct-8.32f)*1.53f,0.f,1.f);
+        float weight=clampf((res-.50f)*5.f,0.f,1.f);
+        delay_mix+=weight*(.085f*midrise-.045f*upper);
+        scale+=weight*((-.065f*midrise+.055f*upper)+.01f*upper);
+        kres=scale*res;
+        shade+=weight*(-.24f*midrise+.11f*upper);
     }else if (os == 1 && slope == SL_24 && res > .50f && oct > 7.5f) {
         float midrise = clampf((oct-7.5f)*1.23f,0.f,1.f);
         float upper = clampf((oct-8.32f)*1.53f,0.f,1.f);
@@ -1812,6 +1920,7 @@ static AM75_SRAM __attribute__((noinline)) void update_lp_coefficients(ks_t *k,f
         shade += weight*(-.24f*midrise+.11f*upper+.075f*clampf((oct-9.52f)*2.f,0.f,1.f));
     }
 
+store_lp:
     k->lp_key=k->c1; k->lp_oct=raw; k->lp_res=rq; k->lp_slope=slope;
     k->lp_track=P[P_KBTRACK]; k->lp_g=g; k->lp_kres=kres;
     k->lp_lift=lift; k->lp_shade=shade; k->lp_delay=delay_mix;

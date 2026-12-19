@@ -133,9 +133,11 @@ static void fm1__sr_latch(void)                 /* the outputs change here only 
     FM1_PR(FM1_PA, FM1_OUT) |= 1u << 1;
     FM1_PR(FM1_PA, FM1_OUT) &= ~(1u << 1);
 }
+static uint8_t fm1_shift_synced;
 static void fm1__sr_word(uint32_t w)
 {
     uint32_t i;
+    fm1_shift_synced=0;
     for (i = 0; i < 16u; i++)
         fm1__sr_bit(w, i);
     fm1__sr_latch();
@@ -296,26 +298,34 @@ static void fm1_input_tick(void)
     uint32_t tmax = ta > tb ? ta : tb;
     fm1__led_lines(0);
     fm1_in.raw[p] = (uint8_t)fm1__rows();          /* column p has been latched one tick (the lines dark) */
+    /* F16. For every column except 2 the next 595 word is the
+     * previous word shifted once with bit zero of w inserted. Restore
+     * the complete chain after a polled scan and once every frame.
+     * Only latch after the old column is dark. */
+    uint32_t first = (fm1_shift_synced && n!=2u) ? 15u : 0u;
     if (tmax) {
-        uint32_t t0 = fm1_ticks(), cur = lit | a | (tb ? b : 0u), on, d;
-        fm1__led_lines(cur);                       /* (the 595 still drives column p) */
-        for (i = 0; i < 16u || cur; i++) {         /* the shift; then wait if the pulse is longer */
-            if (i < 16u)
-                fm1__sr_bit(w, i);
-            d = fm1_ticks() - t0;
-            on = d < tmax ? lit | (d < ta ? a : 0u) | (d < tb ? b : 0u) : 0u;
-            if (on != cur) {
-                fm1__led_lines(on);
-                cur = on;
-            }
+        uint32_t t0 = fm1_ticks(), cur = lit | a | (tb ? b : 0u);
+        fm1__led_lines(cur);
+        fm1__sr_bit(w,first);
+        /* Rows already sampled. Debounce while waiting for the LED pulse. */
+        fm1__keys(p);
+        i=first+1u;
+        while(cur){
+            uint32_t d=fm1_ticks()-t0;
+            uint32_t on=d<tmax ? lit | (d<ta?a:0u) | (d<tb?b:0u) : 0u;
+            if(on!=cur){fm1__led_lines(on);cur=on;}
+            if(i<16u){fm1__sr_bit(w,i);i++;}
         }
-        fm1__sr_latch();                           /* column n, the lines dark */
+        for(;i<16u;i++)fm1__sr_bit(w,i);
     } else {
-        fm1__sr_word(w);
+        for(i=first;i<16u;i++)fm1__sr_bit(w,i);
+        fm1__keys(p);
     }
+    fm1__sr_latch();
+    fm1_shift_synced=1;
     fm1__led_lines(fm1_led[n]);
     fm1__tick_col = (uint8_t)n;
-    fm1__keys(p);                                  /* its keys now: no wait for the frame's end */
+
     if (n == 0u)
         fm1__frame();
 }

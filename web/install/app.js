@@ -6,11 +6,13 @@ document.documentElement.lang=t('pt-BR','en','es')
 document.querySelectorAll('.lang a')[Math.max(0,lang)].setAttribute('aria-current','true')
 $('guide').search='?lang='+t('pt','en','es')
 document.querySelector('header a').href='../'+t('index','en','es')+'.html'
+const eliteNotice=t('SMK-37 Elite experimental. Ainda sem teste em unidade física.','Experimental SMK-37 Elite support. Not yet tested on a physical unit.','SMK-37 Elite experimental. Aún sin pruebas en una unidad física.')
 const copy={
+ eliteReview:eliteNotice,
  title:t('Primeira instalação','First installation','Primera instalación'),
  requires:t('Use Chrome ou Edge no computador com um único instrumento conectado por USB de dados. O SMK requer o firmware original V016. O FM-1 requer V015.','Use desktop Chrome or Edge with one instrument connected by USB data cable. The SMK requires stock V016. The FM-1 requires stock V015.','Usa Chrome o Edge de escritorio con un solo instrumento por USB de datos. El SMK requiere el firmware original V016. El FM-1 requiere V015.'),
  warning:t('A instalação substitui os sons e ajustes. Faça backup antes.','Installation replaces sounds and settings. Back up first.','La instalación sustituye sonidos y ajustes. Haz una copia antes.'),
- before:t('Feche a DAW e outros aplicativos MIDI. Desligue a monitoração. Mantenha cabo e energia estáveis. O Elite e o FM-1 ainda precisam de validação física.','Close MIDI apps and mute monitoring. Keep power and USB stable. Elite and FM-1 still need hardware tests.','Cierra las aplicaciones MIDI y silencia el monitoreo. Mantén la alimentación y el USB estables. Elite y FM-1 aún requieren pruebas físicas.'),
+ before:t('Feche a DAW e outros aplicativos MIDI. Desligue a monitoração. Mantenha cabo e energia estáveis.','Close MIDI apps and mute monitoring. Keep power and USB stable.','Cierra las aplicaciones MIDI y silencia el monitoreo. Mantén la alimentación y el USB estables.'),
  guide:t('Consultar o manual','Read the manual','Consultar el manual'),
  status:t('A consulta identifica o instrumento sem gravar.','Identify the instrument without writing.','Identifica el instrumento sin grabar.'),
  find:t('Identificar instrumento','Identify instrument','Identificar instrumento'),
@@ -26,10 +28,17 @@ let access,device,busy=false
 function log(v){$('log').textContent+=v+'\n'}
 function status(v){$('status').textContent=v;log(v)}
 for(const m of packages){
- $('model').add(new Option(m.name,m.key))
+ const label=m.key==='elite'?m.name+' · Experimental':m.name
+ $('model').add(new Option(label,m.key))
  const a=document.createElement('a')
  a.download=m.file;a.href='../downloads/'+m.file
  a.innerHTML='<b>'+m.name+' ↓</b><small>'+m.stock+' → '+m.product.split('_')[1]+' · .fwsc</small>'
+ if(m.key==='elite'){
+  const note=document.createElement('span')
+  note.id='eliteNotice'
+  note.textContent=eliteNotice
+  a.firstElementChild.append(note)
+ }
  $('links').append(a)
 }
 function detect(id,record){
@@ -71,6 +80,7 @@ $('find').onclick=exclusive(async()=>{
  }
  device={id,m}
  status(id+' → '+m.product+' · '+t('Se a etiqueta e o USB divergirem, pare aqui.','Stop if the label and USB identity disagree.','Detente si la etiqueta y el USB no coinciden.'))
+ $('eliteReview').hidden=m.key!=='elite'
  $('review').hidden=false
  $('write').textContent=id===m.loader?t('Retomar','Resume','Reanudar'):t('Instalar e apagar dados','Install and erase data','Instalar y borrar datos')
 })
