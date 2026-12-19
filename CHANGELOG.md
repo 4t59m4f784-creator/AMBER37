@@ -17,7 +17,7 @@ Use o pacote FACTORY exclusivamente no FM-1 com firmware original compatível. E
 ## Instrumentos e coleção
 
 - SMK-37 Pro R86 e FM-1 F19 testados em hardware. O SMK-37 Elite R86 tem identificação própria e continua **experimental**, sem teste em unidade física. A instalação permanece disponível por USB e M-Flasher.
-- Instalação inicial com 64 sons, 64 espaços para o músico e oito favoritos. Primeiro som A01. Atalho HOME no SMK para alternar favoritos e pads de expressão.
+- Instalação inicial com 64 sons, 64 espaços para o músico e oito favoritos. Primeiro som A01. Atalho PATCH no SMK para alternar favoritos e pads de expressão.
 - Distribuição web em português, inglês e espanhol. Player por timbre e três comparações A/B. Manuais, mapa MIDI, calculadora e pacotes para M-Flasher.
 - [Limites conhecidos e ensaios](docs/BETA.md). Sem atualização incremental nesta distribuição.
 

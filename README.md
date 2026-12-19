@@ -59,7 +59,7 @@ Comece em **A01 · WELCOME LADDER**. Os [timbres de fábrica](web/manual/presets
 
 - Dois osciladores com morphing, suboscilador, ruído rosa, feedback, filtro ladder, drive e dois moduladores. Em Duo, os osciladores podem seguir notas diferentes.
 - Sequências de até 64 passos por timbre, arpejador, chorus, delay analógico ou ping-pong e reverb.
-- No SMK, HOME alterna favoritos e expressão. Experimente A04, segure uma nota e varie a pressão nos pads 9 e 10. O modo controlador MIDI por USB, Bluetooth e Wi-Fi funciona separadamente da síntese.
+- No SMK, pressione **PATCH** na tela de performance para alternar entre favoritos (FAV) e expressão (XP). Experimente A04, segure uma nota e varie a pressão nos pads 9 e 10. O modo controlador MIDI por USB, Bluetooth e Wi-Fi funciona separadamente da síntese.
 - No FM-1, use a interface do módulo ou um teclado externo. A pressão de canal chega por MIDI. O modo controlador do SMK é exclusivo dos teclados.
 
 No sintetizador, use CC 19 para cutoff, CC 21 para ressonância e CC 18 para drive. [Especificação em CSV](web/manual/Amber37-MIDI.csv) · [English MIDI chart](web/manual/midi-en.html) · [Mapa MIDI en español](web/manual/midi-es.html).
