@@ -19,6 +19,11 @@ const copy={
  modelLabel:t('Confirme o modelo impresso no aparelho','Confirm the model printed on the unit','Confirma el modelo impreso en el equipo'),
  consent:t('Fiz backup e aceito apagar os dados.','I have a backup and accept data loss.','Hice una copia y acepto borrar los datos.'),
  manual:t('Arquivos de fábrica para uso manual. Confira o modelo e a versão de origem. Nunca use para atualizar.','Factory files for manual installation. Check the model and stock version. Never use for an update.','Archivos de fábrica para instalación manual. Comprueba el modelo y la versión original. Nunca los uses para actualizar.'),
+ modelHeading:t('Modelo','Model','Modelo'),
+ stockHeading:t('Firmware original necessário','Required stock firmware','Firmware original requerido'),
+ downloadHeading:t('Download','Download','Descarga'),
+ integrity:t('Verificação de integridade','Integrity check','Verificación de integridad'),
+ checksums:t('↓ Baixar checksums SHA-256 dos três firmwares','↓ Download SHA-256 checksums for all three firmware files','↓ Descargar las sumas de verificación SHA-256 de los tres archivos de firmware'),
  resume:t('Se a conexão cair','If disconnected','Si se pierde la conexión'),
  rescue:t('Reabra esta página no mesmo navegador, com o mesmo aparelho, e consulte novamente. A retomada exige o registro desta instalação. Guarde o log caso a identificação falhe. Não experimente outro pacote.','Reopen this page in the same browser with the same device and identify it again. Resume requires the original installation record. Save the log if identification fails. Do not try another file.','Abre esta página en el mismo navegador con el mismo dispositivo e identifícalo de nuevo. La reanudación requiere el registro original. Guarda el registro si falla. No pruebes otro archivo.')
 }
@@ -30,16 +35,26 @@ function status(v){$('status').textContent=v;log(v)}
 for(const m of packages){
  const label=m.key==='elite'?m.name+' · Experimental':m.name
  $('model').add(new Option(label,m.key))
+ const row=$('links').insertRow()
+ const model=document.createElement('th')
+ model.scope='row'
+ model.textContent=m.name
+ row.append(model)
+ const stock=row.insertCell()
+ stock.dataset.label=copy.stockHeading
+ stock.textContent=m.stock.split('_').pop()
  const a=document.createElement('a')
  a.download=m.file;a.href='../downloads/'+m.file
- a.innerHTML='<b>'+m.name+' ↓</b><small>'+m.stock+' → '+m.product.split('_')[1]+' · .fwsc</small>'
+ a.textContent='↓ Amber 37 Beta 1'
+ a.setAttribute('aria-label',t('Baixar','Download','Descargar')+' Amber 37 Beta 1 · '+m.name+' (.fwsc)')
  if(m.key==='elite'){
   const note=document.createElement('span')
   note.id='eliteNotice'
   note.textContent=eliteNotice
-  a.firstElementChild.append(note)
+  model.append(note)
+  a.setAttribute('aria-describedby',note.id)
  }
- $('links').append(a)
+ row.insertCell().append(a)
 }
 function detect(id,record){
  return packages.find(m=>id===m.stock||(id===m.loader&&record===m.sha))

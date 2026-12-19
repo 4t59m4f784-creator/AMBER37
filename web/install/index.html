@@ -7,11 +7,26 @@
 .panel label{display:block;margin:16px 0}
 .panel p{margin-top:0;color:#ffd48e;overflow-wrap:anywhere}
 input{accent-color:var(--gold);width:18px;height:18px;vertical-align:middle}
-#links a{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--rule);padding:15px 0;text-decoration:none;font-size:17px}
-#eliteNotice{display:block;font-size:14px;font-weight:400;line-height:1.4;margin-top:5px}
-#links small{font-family:monospace;color:var(--ink)}
+#downloads thead{font-size:14px}
+#downloads th,#downloads td{padding:14px 8px}
+#downloads tr>:first-child{width:43%;padding-left:0}
+#downloads tr>:last-child{padding-right:0;text-align:right}
+#links td{font-size:17px;font-variant-numeric:tabular-nums}
+#links a,#checksums{display:inline-block;padding:10px 0;font-weight:600}
+#links a{white-space:nowrap}
+#eliteNotice{display:block;color:var(--rust);font-size:14px;font-weight:400;line-height:1.4;margin-top:4px}
+#integrity{margin:26px 0 0;font-size:20px}
+#checksums{font-size:16px;font-weight:400}
+@media(max-width:680px){
+ #downloads thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #downloads,#links{display:block}
+ #links tr{display:grid;padding:16px 0 6px;border-bottom:1px solid var(--rule)}
+ #downloads #links tr>*{width:auto;text-align:left;padding:0;border:0}
+ #links td[data-label]{font-size:15px;margin-top:6px}
+ #links td[data-label]::before{content:attr(data-label) " · ";font-size:14px}
+}
 pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:230px;overflow:auto}summary{cursor:pointer}details{margin-top:24px}
-@media(max-width:760px){.stage{grid-template-columns:1fr}main{padding-top:32px}#links a{flex-wrap:wrap}}
+@media(max-width:760px){.stage{grid-template-columns:1fr}main{padding-top:32px}}
 footer .credit-nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:15px;font-size:14px}
 footer [data-language]{display:none}
 html:lang(pt) [data-language=pt],html:lang(en) [data-language=en],html:lang(es) [data-language=es]{display:block}
@@ -23,11 +38,17 @@ html:lang(pt) [data-language=pt],html:lang(en) [data-language=en],html:lang(es) 
 <div id="review" hidden><p id="eliteReview" hidden></p><label for="model" id="modelLabel"></label><select id="model"><option value="">—</option></select>
 <label><input type="checkbox" id="ack"> <span id="consent"></span></label><button id="write" disabled></button></div>
 <details><summary>Log</summary><pre id="log"></pre></details></div></section>
-<section><h2>M-Flasher</h2><p id="manual"></p><div id="links"></div><a href="../downloads/SHA256SUMS">SHA-256 ↓</a></section>
+<section><h2 id="flasher">M-Flasher</h2><p id="manual"></p>
+<table id="downloads" aria-labelledby="flasher">
+<thead><tr><th scope="col" id="modelHeading"></th><th scope="col" id="stockHeading"></th><th scope="col" id="downloadHeading"></th></tr></thead>
+<tbody id="links"></tbody>
+</table>
+<h3 id="integrity"></h3>
+<a id="checksums" href="../downloads/SHA256SUMS" download="SHA256SUMS"></a></section>
 <section><h2 id="resume"></h2><p id="rescue"></p></section></main>
 <footer><!-- credit-nav -->
 <div data-language="pt"><a href="../index.html">← Amber 37</a><nav class="credit-nav" aria-label="Créditos completos"><a href="../credits/index.html">Créditos completos</a> <a href="../credits/index.html#licencas">Licenças</a> <a href="../credits/index.html#codigo">Código-fonte</a></nav></div>
 <div data-language="en"><a href="../en.html">← Amber 37</a><nav class="credit-nav" aria-label="Full credits"><a href="../credits/en.html">Full credits</a> <a href="../credits/en.html#licencas">Licenses</a> <a href="../credits/en.html#codigo">Source code</a></nav></div>
 <div data-language="es"><a href="../es.html">← Amber 37</a><nav class="credit-nav" aria-label="Créditos completos"><a href="../credits/es.html">Créditos completos</a> <a href="../credits/es.html#licencas">Licencias</a> <a href="../credits/es.html#codigo">Código fuente</a></nav></div>
 <!-- /credit-nav --></footer>
-<script src="bundle.js"></script></html>
+<script src="bundle.js?v=downloads-1"></script></html>
