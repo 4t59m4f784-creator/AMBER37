@@ -1,0 +1,40 @@
+.toolsarea .quick-guides {
+  display: grid;
+  grid-template-columns: 30% 1fr 1fr;
+  gap: 16px 3%;
+  align-items: center;
+  padding: 24px 0;
+  border-top: 1px solid var(--edge);
+}
+.quick-guides h3 {
+  font-size: clamp(20px, 2vw, 36px);
+  font-weight: 550;
+  letter-spacing: -.04em;
+  margin: 0;
+}
+.quick-guides small { display: block; color: var(--dim); font-size: 15px; font-weight: 400; letter-spacing: normal; }
+.quick-guides .guide-model { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.guide-model strong { margin-right: 8px; font-weight: 600; }
+.toolsarea .guide-model a {
+  display: inline-flex;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 60px;
+  padding: 8px 13px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.toolsarea .guide-model a:hover, .toolsarea .guide-model a:focus-visible {
+  background: var(--light);
+  color: var(--ink);
+}
+@media (max-width: 1050px) {
+  .toolsarea .quick-guides { grid-template-columns: 1fr 1fr; }
+  .quick-guides h3 { grid-column: 1 / -1; }
+}
+@media (max-width: 660px) {
+  .toolsarea .quick-guides { grid-template-columns: 1fr; }
+  .guide-model strong { flex: 1; margin-right: 0; }
+}

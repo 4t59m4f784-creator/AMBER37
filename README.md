@@ -20,6 +20,13 @@ Testamos a R86 no SMK-37 Pro e a F17 no FM-1 em aparelhos físicos. [Resultados 
 
 O GitHub mostra o código dos arquivos HTML. Para usar o site localmente, baixe o repositório, descompacte e abra `web/index.html`. Para Web MIDI, sirva `web` em localhost conforme [as instruções](docs/BUILD.md).
 
+## Guias rápidos · Quick guides · Guías rápidas
+
+| Modelo | Português | English | Español |
+| --- | --- | --- | --- |
+| SMK-37 Pro | [PDF A3](web/guides/amber37-smk37-pt.pdf) · [PNG](web/guides/amber37-smk37-pt.png) | [PDF A3](web/guides/amber37-smk37-en.pdf) · [PNG](web/guides/amber37-smk37-en.png) | [PDF A3](web/guides/amber37-smk37-es.pdf) · [PNG](web/guides/amber37-smk37-es.png) |
+| FM-1 | [PDF A3](web/guides/amber37-fm1-pt.pdf) · [PNG](web/guides/amber37-fm1-pt.png) | [PDF A3](web/guides/amber37-fm1-en.pdf) · [PNG](web/guides/amber37-fm1-en.png) | [PDF A3](web/guides/amber37-fm1-es.pdf) · [PNG](web/guides/amber37-fm1-es.png) |
+
 ## Primeira instalação
 
 **Faça backup antes. Os pacotes FACTORY substituem timbres e configurações.** Use apenas a versão original e o modelo indicados. Se você já tem Amber, SMKSYNTH ou outro firmware alternativo, pare aqui. Esta distribuição não faz atualização preservando dados.
