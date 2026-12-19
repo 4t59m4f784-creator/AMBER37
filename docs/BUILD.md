@@ -52,4 +52,6 @@ Os testes web abrem páginas locais, simulam as portas MIDI e silenciam o áudio
 
 ## GitHub Pages
 
-A pasta web é a raiz do futuro site, com caminhos relativos inclusive nos downloads. Não há publicação automática. Quando houver aprovação para publicação, prepare em separado o conteúdo de web como raiz da branch gh-pages e selecione essa branch e a pasta raiz em Settings → Pages. Antes de divulgar o endereço, repita o teste de navegação e verifique que os downloads do site hospedado têm os mesmos hashes da versão validada. O repositório de trabalho permanece privado até decisão do autor.
+O [site da Beta 1](https://4t59m4f784-creator.github.io/AMBER37/) usa a raiz da branch `gh-pages`. A árvore dessa branch deve coincidir com a pasta `web` da revisão aprovada. Mantenha o arquivo `.nojekyll`. As alterações em `main` não são publicadas automaticamente.
+
+Para uma nova versão, confira `PUBLIC_BASE` e `SOURCE_URL` em `web/credits/generate.py`, gere as páginas com `python3 web/credits/generate.py` e confira os destinos e as licenças nos três idiomas. A branch `beta-1` identifica os fontes da distribuição R86 e F19. Compare os downloads servidos pelo site com `web/downloads/SHA256SUMS` e com o conteúdo incorporado ao instalador.

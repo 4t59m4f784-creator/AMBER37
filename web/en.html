@@ -4,11 +4,12 @@
 <title>Amber 37 — Virtual Analog Synthesizer for M-VAVE</title>
 <meta name="description" content="An independent virtual analog synthesizer inspired by the sound and expressiveness of the Moog Sub 37. Over 70 prototypes and thousands of measurements. Listen and compare.">
 <!-- seo -->
-<link rel="canonical" href="en.html">
-<link rel="alternate" hreflang="pt-BR" href="index.html">
-<link rel="alternate" hreflang="en" href="en.html">
-<link rel="alternate" hreflang="es" href="es.html">
-<link rel="alternate" hreflang="x-default" href="index.html">
+<link rel="canonical" href="https://4t59m4f784-creator.github.io/AMBER37/en.html">
+<link rel="alternate" hreflang="pt-BR" href="https://4t59m4f784-creator.github.io/AMBER37/">
+<link rel="alternate" hreflang="en" href="https://4t59m4f784-creator.github.io/AMBER37/en.html">
+<link rel="alternate" hreflang="es" href="https://4t59m4f784-creator.github.io/AMBER37/es.html">
+<link rel="alternate" hreflang="x-default" href="https://4t59m4f784-creator.github.io/AMBER37/">
+<meta property="og:url" content="https://4t59m4f784-creator.github.io/AMBER37/en.html">
 <meta property="og:locale:alternate" content="pt_BR">
 <meta property="og:locale:alternate" content="es_ES">
 <!-- /seo -->
@@ -17,12 +18,12 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Amber 37 — Virtual Analog Synthesizer for M-VAVE">
 <meta property="og:description" content="An independent virtual analog synthesizer inspired by the sound and expressiveness of the Moog Sub 37. Over 70 prototypes and thousands of measurements. Listen and compare.">
-<meta property="og:image" content="assets/estudio.png">
+<meta property="og:image" content="https://4t59m4f784-creator.github.io/AMBER37/assets/estudio.png">
 <meta property="og:image:alt" content="White SMK with walnut sides and amber pads in a studio">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Amber 37 — Virtual Analog Synthesizer for M-VAVE">
 <meta name="twitter:description" content="An independent virtual analog synthesizer inspired by the sound and expressiveness of the Moog Sub 37. Over 70 prototypes and thousands of measurements. Listen and compare.">
-<meta name="twitter:image" content="assets/estudio.png">
+<meta name="twitter:image" content="https://4t59m4f784-creator.github.io/AMBER37/assets/estudio.png">
 <meta name="twitter:image:alt" content="White SMK with walnut sides and amber pads in a studio">
 <link rel="icon" href="assets/sinal.svg"><link rel="stylesheet" href="assets/estilo.css">
 <link rel="stylesheet" href="guides/links.css">
@@ -39,6 +40,11 @@
 <header class="page top">
 <a href="#inicio" class="brand" aria-label="Amber 37, home"><img src="assets/amber37.svg" alt="Amber 37"></a>
 <nav aria-label="Navigation"><a href="#timbres">Sounds</a><a href="#instrumento">Instrument</a><a href="#lab">Comparisons</a><a href="#ferramentas">Tools</a></nav>
+<nav class="guide-nav" aria-label="Quick guides (PDF)">
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg>Quick guides</span>
+<a href="guides/amber37-smk37-en.pdf" target="_blank" rel="noopener noreferrer" aria-label="SMK-37 Pro · PDF A3 (opens in a new tab)">SMK-37 Pro<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+<a href="guides/amber37-fm1-en.pdf" target="_blank" rel="noopener noreferrer" aria-label="FM-1 · PDF A3 (opens in a new tab)">FM-1<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+</nav>
 <div class="links"><div class="langs"><a href="index.html">PT</a> <a href="en.html">EN</a> <a href="es.html">ES</a></div><a class="tools" href="install/index.html?lang=en">Install <svg><use href="#arrow"/></svg></a></div>
 </header>
 <main id="inicio">
@@ -118,11 +124,15 @@
 <section class="block page story" id="historia">
 <div class="cap"><i class="bands"></i> Independent project &nbsp; / &nbsp; Marcus Padrini</div>
 <div class="labintro"><div class="sweep"><h2>One hand on<br>each filter.</h2>
-<p>With one hand on the cutoff knob of his Sub 37 and the other on the SMK-37’s K1 encoder, Marcus Padrini swept both filters together. As he opened and closed them, he listened for steps in the sweep. That test helped him match the travel and smoothness of the two controls.</p></div>
-<div><p>Marcus has played his own Moog Sub 37 Bob Moog Tribute Edition for more than a decade. He knows by ear how the sound thins as resonance rises and how MultiDrive brings the weight back. That experience guided the development of Amber 37.</p>
-<p>As he played, Marcus listened to the way one waveform flowed into the next, how the envelopes and glide responded to legato playing, and how the two oscillators interacted in Duo mode.</p>
-<p>Marcus set the musical direction and tested each version at the keyboard. Working with ChatGPT and Codex, he automated recordings, analyzed spectra and refined the code across more than 70 prototypes.</p>
-<p>Amber 37 began in the KONSEQUENT DSP LAB with C10, a local adaptation of KONSEQUENT 37. It brings together synthesis code by swtdr34mz, the SMKSYNTH platform and effects, and the work of the OberVave and Felucca communities.</p><a class="community-link" href="#comunidade">Meet the community ↓</a></div></div>
+<p>With one hand, I turned the cutoff knob on my Sub 37. With the other, I turned the K1 encoder on the SMK-37. I swept both filters back and forth together, listening for any audible stepping in the digital control. Little by little, that was how I found the range of motion and smoothness I wanted for Amber’s filter.</p>
+<p>I’ve been playing my Moog Sub 37 Bob Moog Tribute Edition for over a decade. After all these years, I know many of its nuances by ear, like the way the sound loses weight as you turn up the resonance and how MultiDrive brings that body back.</p></div>
+<div><p>During development, I spent a lot of time on the little things that make a difference when playing. The way one waveform blends into another, how the envelopes and glide respond when playing legato, and how the two oscillators interact in Duo mode. I wanted to preserve much of what I love about playing my Sub 37.</p>
+<p>Over the course of more than 70 prototypes, I worked with ChatGPT and Codex to automate recordings, take measurements, analyze frequency spectra and develop the code. With each new version, I went back to the keyboard to listen, play and decide what still needed adjusting.</p>
+<p>This journey began in the KONSEQUENT DSP LAB with C10, a local adaptation of KONSEQUENT 37. Amber brings together synthesis code by swtdr34mz, the SMKSYNTH platform and effects, and the work of a community of developers who made this possible through projects such as OberVave and Felucca.</p>
+<a class="community-link" href="#comunidade">Meet the community ↓</a>
+<!-- author-story -->
+<div class="author-note"><p>I also share my experiences with synthesizers, music projects and music technology on YouTube and Instagram.</p><span class="profiles"><a href="https://www.youtube.com/@MarcusPadrini" target="_blank" rel="noopener noreferrer" aria-label="Marcus Padrini on YouTube (opens in a new tab)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 4C2 4 1 4.4 1 12s1 8 11 8 11-.4 11-8-1-8-11-8ZM10 8.5v7l6-3.5Z"/></svg>YouTube<svg class="outbound" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#arrow"/></svg></a> <a href="https://www.instagram.com/marcuspadrini/" target="_blank" rel="noopener noreferrer" aria-label="Marcus Padrini on Instagram (opens in a new tab)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke-width="2"/><circle cx="12" cy="12" r="4.5" stroke-width="2"/><circle cx="17.8" cy="6.3" r="1.3" fill="currentColor" stroke="none"/></svg>Instagram<svg class="outbound" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#arrow"/></svg></a></span></div>
+<!-- /author-story --></div></div>
 
 <div class="collection"><picture><source type="image/webp" sizes="(max-width: 820px) 90vw, 42vw" srcset="assets/webp/noite-640.webp 640w, assets/webp/noite-1024.webp 1024w, assets/webp/noite-1536.webp 1536w"><img width="1536" height="1024" loading="lazy" src="assets/noite.png" alt="Black keyboard in a studio at night"></picture><div><div class="cap">Marcus Padrini collection</div><h2>64 factory<br>sounds.</h2><p>Marcus designed, selected and refined the 64 presets in banks A through D. All 128 slots are writable, with 64 free for your sounds and eight independent favorites.</p>
 <section class="duet compact" id="taurjam" data-take="A13" aria-label="Taurjam Bass">
@@ -154,8 +164,8 @@
 <a href="manual/index.html?lang=en"><b>Manual</b><span>SMK, FM-1 and MIDI map.</span><svg><use href="#arrow"/></svg></a>
 <div class="quick-guides" id="quick-guides">
 <h3>Quick guides<small>Controls and shortcuts · A3</small></h3>
-<div class="guide-model"><strong>SMK-37 Pro</strong><a href="guides/amber37-smk37-en.pdf" aria-label="SMK-37 Pro · PDF A3">PDF</a><a href="guides/amber37-smk37-en.png" aria-label="SMK-37 Pro · Image PNG">PNG</a></div>
-<div class="guide-model"><strong>FM-1</strong><a href="guides/amber37-fm1-en.pdf" aria-label="FM-1 · PDF A3">PDF</a><a href="guides/amber37-fm1-en.png" aria-label="FM-1 · Image PNG">PNG</a></div>
+<div class="guide-model"><strong>SMK-37 Pro</strong><a href="guides/amber37-smk37-en.pdf" target="_blank" rel="noopener noreferrer" aria-label="SMK-37 Pro · PDF A3 (opens in a new tab)">PDF</a><a href="guides/amber37-smk37-en.png" aria-label="SMK-37 Pro · Image PNG">PNG</a></div>
+<div class="guide-model"><strong>FM-1</strong><a href="guides/amber37-fm1-en.pdf" target="_blank" rel="noopener noreferrer" aria-label="FM-1 · PDF A3 (opens in a new tab)">PDF</a><a href="guides/amber37-fm1-en.png" aria-label="FM-1 · Image PNG">PNG</a></div>
 </div>
 <a href="manual/midi-en.html"><b>MIDI</b><span>Controls, NRPN and calculator.</span><svg><use href="#arrow"/></svg></a>
 </section>
@@ -181,7 +191,11 @@
 <p class="thanks">Our heartfelt thanks to all the developers who shared their work and helped make this instrument possible.</p><nav class="credit-nav" aria-label="Full credits"><a href="credits/en.html">Full credits</a> <a href="credits/en.html#licencas">Licenses</a> <a href="credits/en.html#codigo">Source code</a></nav></section>
 <!-- /community -->
 </main>
-<footer class="page"><a class="brand" href="#inicio"><img src="assets/amber37.svg" alt="Amber 37"></a>
+<footer class="page"><div class="footer-author"><a class="brand" href="#inicio"><img src="assets/amber37.svg" alt="Amber 37"></a>
+<!-- author-footer -->
+<span class="profiles"><a href="https://www.youtube.com/@MarcusPadrini" target="_blank" rel="noopener noreferrer" aria-label="Marcus Padrini on YouTube (opens in a new tab)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 4C2 4 1 4.4 1 12s1 8 11 8 11-.4 11-8-1-8-11-8ZM10 8.5v7l6-3.5Z"/></svg></a> <a href="https://www.instagram.com/marcuspadrini/" target="_blank" rel="noopener noreferrer" aria-label="Marcus Padrini on Instagram (opens in a new tab)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke-width="2"/><circle cx="12" cy="12" r="4.5" stroke-width="2"/><circle cx="17.8" cy="6.3" r="1.3" fill="currentColor" stroke="none"/></svg></a></span>
+<!-- /author-footer -->
+</div>
 <div class="credits">
 <!-- credit-nav -->
 <nav class="credit-nav" aria-label="Full credits"><a href="credits/en.html">Full credits</a> <a href="credits/en.html#licencas">Licenses</a> <a href="credits/en.html#codigo">Source code</a></nav>

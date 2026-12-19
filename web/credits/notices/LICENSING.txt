@@ -7,4 +7,8 @@ O firmware combinado e as ferramentas GPL seguem a [GPL-3.0-only](LICENSE). Perm
 - [Terminus](notices/Terminus-LICENSE.txt) sob SIL OFL 1.1. Componentes do SDK usados no empacotamento constam dos avisos de origem e da [Apache 2.0](notices/fm1-base/LICENSES/Apache-2.0.txt). O SDK deve ser obtido separadamente para recompilar.
 - Mantenha a fonte correspondente, os avisos e as instruções de compilação junto de cada versão binária. Não se distribui aqui o firmware original da M-VAVE ou o banco de fábrica do instrumento de referência.
 
-A coleção musical é de Marcus Padrini. Marcas, imagens e gravações do site são materiais editoriais distintos do código. A política de reutilização desses materiais deve ser definida pelo autor antes da publicação. Ver [créditos](CREDITS.md).
+## Coleção e materiais do site
+
+Marcus Padrini criou e selecionou os 64 timbres e os oito favoritos. Os dados da coleção acompanham o firmware e o simulador desta distribuição. O projeto não incorpora o banco de fábrica do instrumento de referência. O firmware é distribuído sob a GPL-3.0-only, sem restrições adicionais de uso comercial.
+
+A marca Amber 37, as imagens conceituais e as gravações de comparação têm finalidade editorial. A licença do código não concede autorização para representar o projeto ou sugerir endosso. Para a reutilização separada de timbres, imagens, gravações ou marca, consulte os créditos e o autor. Veja os [créditos](CREDITS.md).

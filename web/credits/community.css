@@ -58,3 +58,26 @@ footer .credit-nav a:hover {color:white}
   .visual .caption {letter-spacing:.4px;font-size:8px}
   .credit-nav {font-size:14px}
 }
+
+/* Author links in the story, footer and full credits */
+.author-note {border-top:1px solid var(--edge);margin-top:1.5rem;padding-top:1.25rem}
+.profiles {display:flex;flex-wrap:wrap;align-items:center;gap:0 1.4rem;margin-top:.5rem}
+.profiles a {
+  display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
+  min-height:44px;min-width:44px;font-weight:600;white-space:nowrap;
+  transition:color .18s ease
+}
+.profiles svg:not(#plot) {width:22px;height:22px}
+.profiles svg.outbound:not(#plot) {width:14px;height:14px;margin-left:-.22rem;stroke-width:2}
+.profiles a:hover,.profiles a:focus-visible {color:#9d350e}
+.profiles a:focus-visible {outline:2px solid currentColor;outline-offset:3px;border-radius:3px}
+footer .profiles {margin:10px 0 0 -10px;gap:2px}
+footer .profiles a:hover,footer .profiles a:focus-visible {color:var(--light)}
+.ledger .profiles {font-size:1rem;letter-spacing:normal;gap:0 1.15rem;margin-top:.3rem}
+@media(max-width:370px) {
+  .author-note .profiles {font-size:15px;gap:0 1rem}
+  .author-note .profiles a {gap:.35rem}
+}
+@media(prefers-reduced-motion:reduce) {
+  .profiles a {transition:none}
+}

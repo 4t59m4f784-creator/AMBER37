@@ -8,8 +8,8 @@ import re
 
 HERE = Path(__file__).resolve().parent
 WEB = HERE.parent
-PUBLIC_BASE = ''  # Approved HTTPS directory, trailing slash. Empty means local paths.
-SOURCE_URL = ''   # Only after verifying public access to the exact corresponding source.
+PUBLIC_BASE = 'https://4t59m4f784-creator.github.io/AMBER37/'
+SOURCE_URL = 'https://github.com/4t59m4f784-creator/AMBER37/tree/beta-1'
 for url in (PUBLIC_BASE, SOURCE_URL):
     if url and (urlsplit(url).scheme != 'https' or not urlsplit(url).netloc):
         raise ValueError(url)
@@ -90,12 +90,41 @@ def community():
     out.append(f'<p class="thanks">{thanks}</p>'+credits_nav('credits/')+'</section>')
     return '\n'.join(out)
 
+PROFILES = (
+    ('YouTube', 'https://www.youtube.com/@MarcusPadrini',
+     '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 4C2 4 1 4.4 1 12s1 8 11 8 11-.4 11-8-1-8-11-8ZM10 8.5v7l6-3.5Z"/>'),
+    ('Instagram', 'https://www.instagram.com/marcuspadrini/',
+     '<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke-width="2"/>'
+     '<circle cx="12" cy="12" r="4.5" stroke-width="2"/>'
+     '<circle cx="17.8" cy="6.3" r="1.3" fill="currentColor" stroke="none"/>'),
+)
+
+def profiles(place):
+    links=[]
+    for name,url,graphic in PROFILES:
+        label=t(f'{name} de Marcus Padrini (abre em nova aba)',
+                f'Marcus Padrini on {name} (opens in a new tab)',
+                f'{name} de Marcus Padrini (se abre en una pestaña nueva)')
+        icon=f'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{graphic}</svg>'
+        external='<svg class="outbound" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#arrow"/></svg>'
+        content={'story':icon+name+external, 'footer':icon, 'credit':name}[place]
+        links.append(f'<a href="{url}" target="_blank" rel="noopener noreferrer" '
+                     f'aria-label="{label}">{content}</a>')
+    return '<span class="profiles">'+' '.join(links)+'</span>'
+
+def author_story():
+    intro=t('Compartilho minhas experiências com sintetizadores, projetos musicais e tecnologia também no YouTube e no Instagram.',
+            'I also share my experiences with synthesizers, music projects and music technology on YouTube and Instagram.',
+            'También comparto mis experiencias con sintetizadores, proyectos musicales y tecnología musical en YouTube e Instagram.')
+    return f'<div class="author-note"><p>{intro}</p>{profiles("story")}</div>'
+
+
 def detailed():
     gpl='GPL-3.0-only'
     mpl='MPL-2.0'
     def row(title,body,lic=''):
         return f'<section><h3>{title}</h3><p>{body}</p>'+ (f'<small>{lic}</small>' if lic else '')+'</section>'
-    text=[row('Marcus Padrini · Amber 37',t(
+    text=[row('Marcus Padrini · Amber 37'+profiles('credit'),t(
         'Direção musical, desenho dos controles, criação e curadoria de 64 timbres, seleção dos oito favoritos e testes nos instrumentos. ChatGPT e Codex, da OpenAI, auxiliaram na programação e revisão, automação MIDI, análise de áudio, documentação, imagens conceituais e ferramentas web.',
         'Musical direction, control design, creation and curation of 64 presets, selection of eight favorites and hands-on testing. OpenAI’s ChatGPT and Codex assisted with programming, review, MIDI automation, audio analysis, documentation, concept images and web tools.',
         'Dirección musical, diseño de controles, creación y selección de 64 sonidos, elección de los ocho favoritos y pruebas en los instrumentos. ChatGPT y Codex, de OpenAI, ayudaron en la programación y revisión, automatización MIDI, análisis de audio, documentación, imágenes conceptuales y herramientas web.'))]
@@ -183,7 +212,7 @@ def documents():
 
 def metadata(section=''):
     root=PUBLIC_BASE+section if PUBLIC_BASE else ''
-    urls=[root+f for f in pages]
+    urls=[root if root and f=='index.html' else root+f for f in pages]
     result=[f'<link rel="canonical" href="{urls[i]}">']
     for l,f in zip(['pt-BR','en','es','x-default'],urls+urls[:1]):
         result.append(f'<link rel="alternate" hreflang="{l}" href="{f}">')
@@ -252,6 +281,8 @@ for i,page in enumerate(pages):
     html=re.sub(r'((?:og|twitter):image" content=")[^"]+"',lambda m:m[1]+PUBLIC_BASE+'assets/estudio.png"',html)
     html=replace_block(html,'community',community())
     html=replace_block(html,'credit-nav',credits_nav('credits/'))
+    html=replace_block(html,'author-story',author_story())
+    html=replace_block(html,'author-footer',profiles('footer'))
     path.write_text(html)
     (HERE/page).write_text(details_page(html))
     installer.append(f'<div data-language="{langs[i]}">'+link('../'+page,'← Amber 37')+credits_nav('../credits/')+'</div>')
