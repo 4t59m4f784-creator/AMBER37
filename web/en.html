@@ -1,8 +1,20 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Amber 37 — Virtual analog synthesizer · Marcus Padrini</title>
-<meta name="description" content="Hear the same sounds on the Moog Sub 37 and Amber 37. Compare oscillators and filters.">
+<title>Amber 37 — Virtual Analog Synthesizer for M-VAVE</title>
+<meta name="description" content="An independent virtual analog synthesizer inspired by the sound and expressiveness of the Moog Sub 37. Over 70 prototypes and thousands of measurements. Listen and compare.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Amber 37">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Amber 37 — Virtual Analog Synthesizer for M-VAVE">
+<meta property="og:description" content="An independent virtual analog synthesizer inspired by the sound and expressiveness of the Moog Sub 37. Over 70 prototypes and thousands of measurements. Listen and compare.">
+<meta property="og:image" content="assets/estudio.png">
+<meta property="og:image:alt" content="White SMK with walnut sides and amber pads in a studio">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Amber 37 — Virtual Analog Synthesizer for M-VAVE">
+<meta name="twitter:description" content="An independent virtual analog synthesizer inspired by the sound and expressiveness of the Moog Sub 37. Over 70 prototypes and thousands of measurements. Listen and compare.">
+<meta name="twitter:image" content="assets/estudio.png">
+<meta name="twitter:image:alt" content="White SMK with walnut sides and amber pads in a studio">
 <link rel="icon" href="assets/sinal.svg"><link rel="stylesheet" href="assets/estilo.css">
 <link rel="stylesheet" href="assets/escuta.css">
 </head><body>
@@ -21,10 +33,12 @@
 <main id="inicio">
 <section class="hero">
 <div class="intro">
-<div class="cap"><i class="light"></i> Beta 1 firmware &nbsp; / &nbsp; Virtual analog synthesis</div>
+<div class="cap"><i class="light"></i> Beta 1 firmware &nbsp; / &nbsp; Independent project</div>
 <h1><img src="assets/amber37.svg" alt="Amber 37"></h1>
-<p>Two oscillators and a ladder filter for the SMK-37 Pro, Elite and FM-1. On the keyboards, the pads respond to pressure.</p>
-<div class="actions"><a class="cta" href="#timbres"><svg><use href="#start"/></svg> Hear the sounds</a><a href="manual/index.html?lang=en" class="textlink">Manual <svg><use href="#arrow"/></svg></a></div>
+<p class="lead">A virtual analog synthesizer inspired by the sound and expressiveness of the <span>Moog Sub 37</span>.</p>
+<p class="process">Over 70 prototypes, thousands of measurements and listening comparisons with the original instrument shaped <span>Amber 37</span>, from the way the oscillators behave to the response of the filter and the smooth transitions between notes.</p>
+<p class="specs">64 factory presets. Mono and Duo modes.<br>For M-VAVE SMK-37 Pro, Elite and FM-1.</p>
+<div class="actions"><a class="cta" href="#timbres"><svg><use href="#start"/></svg> Listen and compare</a><a href="manual/index.html?lang=en" class="textlink">Manual <svg><use href="#arrow"/></svg></a></div>
 </div>
 <div class="visual">
 <img id="portrait" width="1536" height="1024" src="assets/estudio.png" alt="White SMK with walnut sides and amber pads in a studio">
@@ -92,11 +106,14 @@
 </section>
 <section class="block page story" id="historia">
 <div class="cap"><i class="bands"></i> Independent project &nbsp; / &nbsp; Marcus Padrini</div>
-<div class="labintro"><h2>One hand on<br>each filter.</h2>
-<div><p>Marcus turned the cutoff on his Sub 37 with one hand and the first SMK encoder with the other. The challenge was matching the sweep without hearing the steps of a digital control. That test gave us the control travel we use today.</p>
-<p>Amber 37 began in the KONSEQUENT DSP LAB with version C10 of KONSEQUENT 37. It brings together synthesis code by swtdr34mz, the SMKSYNTH platform and effects, and the work of the OberVave and Felucca communities.</p>
-<p>Marcus Padrini led the musical direction, designed the sounds and played each revision. With ChatGPT and Codex, he automated recording, analyzed spectra and refined the code across more than 70 prototypes.</p></div></div>
-<div class="collection"><img loading="lazy" src="assets/noite.png" alt="Black keyboard in a studio at night"><div><div class="cap">Marcus Padrini collection</div><h2>64 factory<br>sounds.</h2><p>Marcus designed and refined the 64 sounds in banks A through D. All 128 slots are writable, with 64 free for your sounds and eight independent favorites.</p>
+<div class="labintro"><div class="sweep"><h2>One hand on<br>each filter.</h2>
+<p>With one hand on the cutoff knob of his Sub 37 and the other on the SMK-37’s K1 encoder, Marcus Padrini swept both filters together. As he opened and closed them, he listened for steps in the sweep. That test helped him match the travel and smoothness of the two controls.</p></div>
+<div><p>Marcus has played his own Moog Sub 37 Bob Moog Tribute Edition for more than a decade. He knows by ear how the sound thins as resonance rises and how MultiDrive brings the weight back. That experience guided the development of Amber 37.</p>
+<p>As he played, Marcus listened to the way one waveform flowed into the next, how the envelopes and glide responded to legato playing, and how the two oscillators interacted in Duo mode.</p>
+<p>Marcus set the musical direction and tested each version at the keyboard. Working with ChatGPT and Codex, he automated recordings, analyzed spectra and refined the code across more than 70 prototypes.</p>
+<p>Amber 37 began in the KONSEQUENT DSP LAB with version C10 of KONSEQUENT 37. It brings together synthesis code by swtdr34mz, the SMKSYNTH platform and effects, and the work of the OberVave and Felucca communities.</p></div></div>
+
+<div class="collection"><img loading="lazy" src="assets/noite.png" alt="Black keyboard in a studio at night"><div><div class="cap">Marcus Padrini collection</div><h2>64 factory<br>sounds.</h2><p>Marcus designed, selected and refined the 64 presets in banks A through D. All 128 slots are writable, with 64 free for your sounds and eight independent favorites.</p>
 <section class="duet compact" id="taurjam" data-take="A13" aria-label="Taurjam Bass">
 <audio preload="none" src="assets/escuta/A13.wav"></audio>
 <button class="play" aria-label="Play Taurjam Bass"><svg><use href="#start"/></svg></button>
@@ -125,5 +142,9 @@
 <a href="manual/midi-en.html"><b>MIDI</b><span>Controls, NRPN and calculator.</span><svg><use href="#arrow"/></svg></a>
 </section></main>
 <footer class="page"><a class="brand" href="#inicio"><img src="assets/amber37.svg" alt="Amber 37"></a>
-<p>An independent project by Marcus Padrini with assistance from ChatGPT and Codex. Amber 37 was developed through digital synthesis, listening and audio measurements, without reverse engineering the Sub 37 circuitry or firmware. Moog is not involved in, sponsoring or endorsing this project. The instrument is mentioned only as a sound reference.</p></footer>
+<div class="credits">
+<p>Amber 37 is an independent project by Marcus Padrini, developed in collaboration with ChatGPT and Codex. It has no affiliation with, sponsorship from or endorsement by Moog or M-VAVE.</p>
+<p>The Moog Sub 37 is mentioned solely as a sonic and musical reference. The synthesis engine was developed through programming, listening, recording and audio measurements, without reverse engineering the original instrument’s circuitry or firmware. Separate lab tools interpreted SysEx preset data.</p>
+<p>All trademarks mentioned belong to their respective owners.</p>
+</div></footer>
 <script src="assets/escuta/dados.js"></script><script src="assets/site.js"></script></body></html>
