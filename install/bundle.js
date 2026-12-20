@@ -32,8 +32,31 @@ function stockFit(deviceModel, product) {
 }
 // the MIDI ports find() probes: the FM-1 / SMK models' and the firmwares' names; other gear is never sent anything
 const PORT_RE = /^(?!.*(?:moog|sub[ -]?37)).*(?:^amber37(?:$|[ -])|smk|felucca|\bfm-1\b|^ota|^composite)/i;
-// a port name without its in / out part (Windows names a device's second port pair "MIDIIN2 (X)" / "MIDIOUT2 (X)")
-const portBase = (n) => n.replace(/^MIDI(?:IN|OUT)(\d*) \((.*)\)$/i, "$2 $1").replace(/[ -](?:in|out|input|output)$/i, "").trim().toLowerCase();
+// Amber 37: stock SMK-37 exposes three USB MIDI cables. Only Private
+// answers identification. Never pick a port by enumeration order or merge
+// two primary ports, even when they have identical names.
+function installerPort(ports) {
+  const active = [...ports.values()].filter(p => p.state !== 'disconnected' && PORT_RE.test(p.name || ''));
+  if (!active.length) return null;
+  const groups = new Map();
+  for (const port of active) {
+    const name = port.name.trim().toLowerCase().replace(/[ -](?:in|out|input|output)$/, '').trim();
+    const win = /^midi(?:in|out)([123]?) \((.+)\)$/.exec(name);
+    const base = win ? win[2] : name;
+    const smk = /^(.*\bsmk[- ]?37(?: (?:pro|elite))?)(?:[ -]+(private|master|mcp)|[ -]+(?:midi|port|porta) ([123]))?$/.exec(base);
+    const key = smk ? smk[1] : (win ? base+' '+win[1] : name).trim();
+    const cable = smk ? (smk[2] || smk[3] || win?.[1] || '1') : '1';
+    const group = groups.get(key) || new Map();
+    if (group.has(cable)) throw fail('ambiguous', 'Duplicate MIDI port: '+port.name);
+    group.set(cable, port);
+    groups.set(key, group);
+  }
+  if (groups.size !== 1) throw fail('ambiguous', 'Multiple MIDI devices: '+[...groups.keys()].join(', '));
+  const [key, group] = groups.entries().next().value;
+  if (group.has('private') && group.has('1')) throw fail('ambiguous', 'Multiple primary ports: '+key);
+  const port = group.get('private') || group.get('1');
+  return port ? {key, port, privatePort:group.has('private')} : null;
+}
 
 // errors carry a code the pages translate: notfound, model, stopped, noloader, lost, noreturn,
 // mismatch (detail: the identity the device reports), badreq, foreign (detail: the loader's identity)
@@ -131,40 +154,39 @@ async function handshake(link, tries = 3) {
 }
 
 class Updater {
-  // opts.all: probe every MIDI port, not only PORT_RE's (the handshake query is harmless to other gear)
   constructor(access, log, opts = {}) {
     this.access = access;
     this.log = log || (() => {});
-    this.all = !!opts.all;
     this.guard = opts.guard || (() => {});
     this.said = new Set();
   }
 
   say(t) { if (!this.said.has(t)) { this.said.add(t); this.log(t); } }   // each port line once
 
-  // every in/out pair with the same port name that answers the handshake
   async find(filter) {
-    const candidates = ports => [...ports.values()].filter(p => p.state !== 'disconnected' && PORT_RE.test(p.name || ''))
-    const inputs=candidates(this.access.inputs), outputs=candidates(this.access.outputs)
-    if (inputs.length>1 || outputs.length>1) throw fail('ambiguous','Multiple MIDI ports')
-    if (!inputs.length || !outputs.length) return null
-    const outs = outputs;
-    for (const input of this.access.inputs.values()) {
-      if (input.state === "disconnected") continue;
-      const name = input.name || "";
-      if (!this.all && !PORT_RE.test(name)) { this.say(`port "${name}": not probed`); continue; }   // never probe other gear
-      const output = outs.find((o) => o.name === input.name) ||
-        outs.find((o) => portBase(o.name || "") === portBase(name));
-      if (!output || !PORT_RE.test(output.name || "")) { this.say(`port "${name}": no output of that name`); continue; }
-      try { await input.open(); await output.open(); } catch (_) { this.say(`port "${name}": cannot open (in use?)`); continue; }
-      const link = new Link(input, output);
+    const pair = () => {
+      const src = installerPort(this.access.inputs), dst = installerPort(this.access.outputs);
+      if (!src || !dst || src.key !== dst.key || src.privatePort !== dst.privatePort) return null;
+      return {input:src.port, output:dst.port};
+    };
+    const selected = pair();
+    if (!selected) return null;
+    const {input, output} = selected;
+    try { await input.open(); await output.open(); }
+    catch (_) { this.say(`port "${input.name}": cannot open (in use?)`); return null; }
+    const link = new Link(input, output);
+    let keep = false;
+    try {
       const id = await handshake(link, 2);
-      this.say(`port "${name}" / "${output.name}": ${id ? id.text : "no answer"}`);
-      if (inputs[0].state==='disconnected' || outputs[0].state==='disconnected') {link.close();continue}
-      if (id && (!filter || filter(id))) return { link, id, name: input.name };
-      link.close();
+      this.say(`port "${input.name}" / "${output.name}": ${id ? id.text : "no answer"}`);
+      if (!id || link.lost || (filter && !filter(id))) return null;
+      const current = pair();
+      if (!current || current.input !== input || current.output !== output) return null;
+      keep = true;
+      return {link, id, name:input.name};
+    } finally {
+      if (!keep) link.close();
     }
-    return null;
   }
 
   async waitFor(filter, ms) {
