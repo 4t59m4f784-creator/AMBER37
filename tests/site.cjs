@@ -90,6 +90,31 @@ const {chromium} = require('playwright')
   const mock=inputs=>new Updater({inputs,outputs:[port]},()=>{})
   check(await mock([other]).find()===null,'Moog')
   check(await mock([port,port]).find().then(()=>false,e=>e.code==='ambiguous'),'ambiguous')
+  for(const model of ['SMK-37 Pro','SMK-37 Elite']){
+   const names=['MCP','Master','Private'].map(role=>model+' -'+role)
+   const mac=names.map(name=>({name}))
+   check(installerPort(mac).port===mac[2],'Private after MCP/Master')
+   check(installerPort(mac.slice(0,2))===null,'no Private')
+   const win=['IN','OUT'].map(dir=>installerPort([2,3].map(i=>({name:'MIDI'+dir+i+' ('+model+')'})).concat({name:model})))
+   check(win[0].key===win[1].key&&win.every(r=>r.port.name===model),'Windows stock')
+   const linux=[3,1,2].map(i=>({name:model+' MIDI '+i}))
+   check(installerPort(linux).port===linux[1],'Linux MIDI 1')
+   for(const extra of [mac[2],{name:'FM-1'},{name:model},{name:'2- '+model+' -Private'}]){
+    check(fails(()=>installerPort([...mac,extra])),'second device')
+   }
+   const sent=[]
+   const inputs=names.map(name=>({name,open:async()=>{}}))
+   const outputs=names.map(name=>({name,open:async()=>{},send:bytes=>{
+    sent.push([name,bytes])
+    const id=[0,0x59,0x11,0,0,0,...new TextEncoder().encode(model+'_016')]
+    while(id.length<34)id.push(0)
+    inputs[2].onmidimessage({data:[240,...pack7(id),247]})
+   }})).reverse()
+   const d=await new Updater({inputs,outputs}).find()
+   check(d?.id.text===model+'_016'&&sent.length===1&&sent[0][0]===names[2]&&sent[0][1]===HS_QUERY,'Private handshake only')
+   d.link.close()
+   check(await new Updater({inputs,outputs:outputs.concat(outputs)}).find().then(()=>false,e=>e.code==='ambiguous')&&sent.length===1,'duplicate outputs')
+  }
   check(packages.length===3,'models')
   let n=0
   for(const m of packages){
