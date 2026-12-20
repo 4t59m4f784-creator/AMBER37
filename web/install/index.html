@@ -17,6 +17,7 @@
 <style>
 .stage{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:start}
 .panel{background:#22201d;color:#fff9e9;padding:clamp(21px,3vw,40px);border-radius:8px}
+.stage>*{min-width:0}#picker select{margin-bottom:10px}
 .panel button{background:var(--gold);color:var(--ink)}
 .panel select,.panel button{width:100%}
 .panel label{display:block;margin:16px 0}
@@ -50,9 +51,10 @@ html:lang(pt) [data-language=pt],html:lang(en) [data-language=en],html:lang(es) 
 <main><div class="kicker">Amber 37 · Beta 1</div><h1 id="title"></h1>
 <section class="stage"><div><p id="requires"></p><strong id="warning"></strong><p id="before"></p><a id="guide" href="../manual/index.html"></a></div>
 <div class="panel"><p role="status" id="status"></p><button id="find"></button>
+<div id="picker" hidden><label for="ports" id="portHelp"></label><select id="ports"></select><button id="probe" disabled></button></div>
 <div id="review" hidden><p id="eliteReview" hidden></p><label for="model" id="modelLabel"></label><select id="model"><option value="">—</option></select>
 <label><input type="checkbox" id="ack"> <span id="consent"></span></label><button id="write" disabled></button></div>
-<details><summary>Log</summary><pre id="log"></pre></details></div></section>
+<details id="details"><summary>Log</summary><pre id="log"></pre></details></div></section>
 <section><h2 id="flasher">M-Flasher</h2><p id="manual"></p>
 <table id="downloads" aria-labelledby="flasher">
 <thead><tr><th scope="col" id="modelHeading"></th><th scope="col" id="stockHeading"></th><th scope="col" id="downloadHeading"></th></tr></thead>
@@ -66,4 +68,4 @@ html:lang(pt) [data-language=pt],html:lang(en) [data-language=en],html:lang(es) 
 <div data-language="en"><a href="../en.html">← Amber 37</a><nav class="credit-nav" aria-label="Full credits"><a href="../credits/en.html">Full credits</a> <a href="../credits/en.html#licencas">Licenses</a> <a href="../credits/en.html#codigo">Source code</a></nav></div>
 <div data-language="es"><a href="../es.html">← Amber 37</a><nav class="credit-nav" aria-label="Créditos completos"><a href="../credits/es.html">Créditos completos</a> <a href="../credits/es.html#licencas">Licencias</a> <a href="../credits/es.html#codigo">Código fuente</a></nav></div>
 <!-- /credit-nav --></footer>
-<script src="bundle.js?v=midi-ports-2"></script></html>
+<script src="bundle.js?v=midi-ports-3"></script></html>

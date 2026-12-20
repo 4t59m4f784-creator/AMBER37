@@ -29,33 +29,59 @@ function stockFit(deviceModel, product) {
   if (dm.toLowerCase() === pm.toLowerCase()) return "same";
   return NAMED.test(dm) ? "other" : "unknown";
 }
-// the MIDI ports find() probes: the FM-1 / SMK models' and the firmwares' names; other gear is never sent anything
-const PORT_RE = /^(?!.*(?:moog|sub[ -]?37)).*(?:^amber37(?:$|[ -])|smk|felucca|\bfm-1\b|^ota|^composite)/i;
-// Amber 37: stock SMK-37 exposes three USB MIDI cables. Only Private
-// answers identification. Never pick a port by enumeration order or merge
-// two primary ports, even when they have identical names.
-function installerPort(ports) {
-  const active = [...ports.values()].filter(p => p.state !== 'disconnected' && PORT_RE.test(p.name || ''));
-  if (!active.length) return null;
-  const groups = new Map();
-  for (const port of active) {
-    const name = port.name.trim().toLowerCase().replace(/[ -](?:in|out|input|output)$/, '').trim();
-    const win = /^midi(?:in|out)([123]?) \((.+)\)$/.exec(name);
-    const base = win ? win[2] : name;
-    const smk = /^(.*\bsmk[- ]?37(?: (?:pro|elite))?)(?:[ -]+(private|master|mcp)|[ -]+(?:midi|port|porta) ([123]))?$/.exec(base);
-    const key = smk ? smk[1] : (win ? base+' '+win[1] : name).trim();
-    const cable = smk ? (smk[2] || smk[3] || win?.[1] || '1') : '1';
-    const group = groups.get(key) || new Map();
-    if (group.has(cable)) throw fail('ambiguous', 'Duplicate MIDI port: '+port.name);
-    group.set(cable, port);
-    groups.set(key, group);
-  }
-  if (groups.size !== 1) throw fail('ambiguous', 'Multiple MIDI devices: '+[...groups.keys()].join(', '));
-  const [key, group] = groups.entries().next().value;
-  if (group.has('private') && group.has('1')) throw fail('ambiguous', 'Multiple primary ports: '+key);
-  const port = group.get('private') || group.get('1');
-  return port ? {key, port, privatePort:group.has('private')} : null;
+// Amber 37: group cables only within one named device. Private is preferred,
+// but the driver may number the working cable differently. Never pair by order.
+const EXCLUDED = /moog|sub[ -]?37/i;
+const PORT_RE = /amber[ -]?37|smk|\bfm-?1\b|felucca|mke-p37|starrykey|\belite\b|\bota[- ]|composite|sinco/i;
+const connected = list => [...list.values()].filter(p => p.state !== 'disconnected' && p.name?.trim());
+function portInfo(port) {
+  const name = port.name.trim().toLowerCase().replace(/\s+/g,' ')
+    .replace(/[ -]+(?:in|out|input|output)$/, '');
+  const win = /^midi(?:in|out)(\d*)\s*\((.+)\)$/.exec(name);
+  const base = win ? win[2].trim() : name;
+  const suffix = /^(.+?)(?:[ -]+(private|master|mcp)|[ -]+(?:midi(?:in|out)?|port|porta|puerto)\s*([123]))$/.exec(base);
+  const key = suffix ? suffix[1] : base;
+  const cable = suffix?.[2] || suffix?.[3] || win?.[1] || '1';
+  return {key,cable,port};
 }
+function installerPorts(list) {
+  const groups = new Map();
+  for (const port of connected(list)) {
+    if (EXCLUDED.test(port.name)) continue;
+    const {key,cable} = portInfo(port);
+    const group = groups.get(key) || new Map();
+    // Null marks a duplicate, including two keyboards with identical USB names.
+    group.set(cable, group.has(cable) ? null : port);
+    groups.set(key,group);
+  }
+  return groups;
+}
+function portPairs(access, manualKey) {
+  const inputs=installerPorts(access.inputs), outputs=installerPorts(access.outputs);
+  const keys=[...new Set([...inputs.keys(),...outputs.keys()])];
+  const known=keys.filter(k=>PORT_RE.test(k));
+  const ambiguous=key=>fail('ambiguous','Ambiguous MIDI ports: '+key);
+  if (known.length>1) throw ambiguous(known.join(', '));
+  const pairs=[];
+  for (const key of keys) {
+    if (known.length && key!==known[0]) continue;
+    if (manualKey!==undefined && key!==manualKey) continue;
+    const ins=inputs.get(key), outs=outputs.get(key);
+    const groups=[ins,outs].filter(Boolean);
+    if (groups.some(g=>[...g.values()].includes(null)) ||
+        (groups.some(g=>g.has('private')) && groups.some(g=>g.has('1')))) {
+      if (known.length || manualKey!==undefined) throw ambiguous(key);
+      continue;
+    }
+    if (!ins || !outs) continue;
+    for (const cable of ['private','1','2','3','master','mcp']) {
+      if (!ins.has(cable) || !outs.has(cable)) continue;
+      pairs.push({key,cable,input:ins.get(cable),output:outs.get(cable),auto:known.length===1});
+    }
+  }
+  return pairs;
+}
+const samePair=(a,b)=>a.input===b.input && a.output===b.output;
 
 // errors carry a code the pages translate: notfound, model, stopped, noloader, lost, noreturn,
 // mismatch (detail: the identity the device reports), badreq, foreign (detail: the loader's identity)
@@ -156,6 +182,7 @@ class Updater {
   constructor(access, log, opts = {}) {
     this.access = access;
     this.log = log || (() => {});
+    this.selected = opts.selected;
     this.guard = opts.guard || (() => {});
     this.said = new Set();
   }
@@ -163,29 +190,38 @@ class Updater {
   say(t) { if (!this.said.has(t)) { this.said.add(t); this.log(t); } }   // each port line once
 
   async find(filter) {
-    const pair = () => {
-      const src = installerPort(this.access.inputs), dst = installerPort(this.access.outputs);
-      if (!src || !dst || src.key !== dst.key || src.privatePort !== dst.privatePort) return null;
-      return {input:src.port, output:dst.port};
-    };
-    const selected = pair();
-    if (!selected) return null;
-    const {input, output} = selected;
-    try { await input.open(); await output.open(); }
-    catch (_) { this.say(`port "${input.name}": cannot open (in use?)`); return null; }
-    const link = new Link(input, output);
-    let keep = false;
-    try {
-      const id = await handshake(link, 2);
-      this.say(`port "${input.name}" / "${output.name}": ${id ? id.text : "no answer"}`);
-      if (!id || link.lost || (filter && !filter(id))) return null;
-      const current = pair();
-      if (!current || current.input !== input || current.output !== output) return null;
-      keep = true;
-      return {link, id, name:input.name};
-    } finally {
-      if (!keep) link.close();
+    const selected=this.selected;
+    const routes=()=>portPairs(this.access,selected?.key).filter(p=>selected ? samePair(p,selected) : p.auto);
+    const pairs=routes();
+    this.reason='ports';
+    for (const pair of pairs) {
+      const {input,output}=pair;
+      if (!routes().some(p=>samePair(p,pair))) continue;
+      const label='MIDI "'+input.name+'" / "'+output.name+'"';
+      try { await input.open(); await output.open(); }
+      catch (e) {
+        this.say(label+': open failed ('+e.name+')');
+        if (this.reason==='ports') this.reason='busy';
+        continue;
+      }
+      const link=new Link(input,output);
+      let keep=false;
+      try {
+        this.reason='noanswer';
+        const id=await handshake(link,2);
+        this.say(label+': '+(id ? id.text : 'no answer'));
+        if (!id || link.lost || (filter && !filter(id))) continue;
+        if (!routes().some(p=>samePair(p,pair))) continue;
+        // Pin the exact pair through the second handshake. The loader then
+        // re-enumerates under a different USB name and must be found afresh.
+        this.selected=null;
+        keep=true;
+        return {link,id,name:input.name,pair};
+      } finally {
+        if (!keep) link.close();
+      }
     }
+    return null;
   }
 
   async waitFor(filter, ms) {

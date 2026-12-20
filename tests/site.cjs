@@ -7,7 +7,7 @@ const {chromium} = require('playwright')
  const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,headless:true,args:['--mute-audio','--disable-background-networking']})
  try{
  const page=await browser.newPage(), errors=[]
- await page.addInitScript(()=>Object.defineProperty(navigator,'requestMIDIAccess',{value:async()=>({inputs:new Map(),outputs:new Map()})}))
+ await page.addInitScript(()=>Object.defineProperty(navigator,'requestMIDIAccess',{configurable:true,value:async()=>({inputs:new Map(),outputs:new Map()})}))
  page.on('pageerror',e=>errors.push(e.message))
  page.on('requestfailed',r=>{
   const why=r.failure()?.errorText
@@ -90,17 +90,18 @@ const {chromium} = require('playwright')
   const mock=inputs=>new Updater({inputs,outputs:[port]},()=>{})
   check(await mock([other]).find()===null,'Moog')
   check(await mock([port,port]).find().then(()=>false,e=>e.code==='ambiguous'),'ambiguous')
+  const winNames=(direction,model)=>[model,...[2,3].map(i=>'MIDI'+direction+i+' ('+model+')')]
+  const paired=ports=>portPairs({inputs:ports,outputs:ports})
   for(const model of ['SMK-37 Pro','SMK-37 Elite']){
    const names=['MCP','Master','Private'].map(role=>model+' -'+role)
    const mac=names.map(name=>({name}))
-   check(installerPort(mac).port===mac[2],'Private after MCP/Master')
-   check(installerPort(mac.slice(0,2))===null,'no Private')
-   const win=['IN','OUT'].map(dir=>installerPort([2,3].map(i=>({name:'MIDI'+dir+i+' ('+model+')'})).concat({name:model})))
-   check(win[0].key===win[1].key&&win.every(r=>r.port.name===model),'Windows stock')
+   check(paired(mac)[0].input===mac[2],'Private after MCP/Master')
+   const win=portPairs({inputs:winNames('IN',model).map(name=>({name})),outputs:winNames('OUT',model).reverse().map(name=>({name}))})
+   check(win.map(p=>p.cable).join()==='1,2,3'&&win[0].input.name===model&&win[1].output.name==='MIDIOUT2 ('+model+')','Windows stock')
    const linux=[3,1,2].map(i=>({name:model+' MIDI '+i}))
-   check(installerPort(linux).port===linux[1],'Linux MIDI 1')
+   check(paired(linux)[0].input===linux[1],'Linux MIDI 1')
    for(const extra of [mac[2],{name:'FM-1'},{name:model},{name:'2- '+model+' -Private'}]){
-    check(fails(()=>installerPort([...mac,extra])),'second device')
+    check(fails(()=>paired([...mac,extra])),'second device')
    }
    const sent=[]
    const inputs=names.map(name=>({name,open:async()=>{}}))
@@ -115,6 +116,49 @@ const {chromium} = require('playwright')
    d.link.close()
    check(await new Updater({inputs,outputs:outputs.concat(outputs)}).find().then(()=>false,e=>e.code==='ambiguous')&&sent.length===1,'duplicate outputs')
   }
+  const query=(model='SMK-37 Pro_016')=>{
+   const id=[0,0x59,0x11,0,0,0,...new TextEncoder().encode(model)]
+   while(id.length<34)id.push(0)
+   return {data:[240,...pack7(id),247]}
+  }
+  const openPort=name=>({name,open:async()=>{}})
+  const inputs=winNames('IN',port.name).map(openPort)
+  const sent=[]
+  const outputs=winNames('OUT',port.name).map((name,i)=>({...openPort(name),send(bytes){
+   sent.push([name,bytes])
+   if(i===1)inputs[i].onmidimessage(query())
+  }}))
+  const usb={inputs,outputs}
+  const found=await new Updater(usb).find()
+  check(found?.id.text==='SMK-37 Pro_016'&&found.pair.cable==='2'&&sent.length===3&&sent.every(a=>a[1]===HS_QUERY),'silent first cable')
+  found.link.close()
+  const again=new Updater(usb,null,{selected:found.pair})
+  const retry=await again.find()
+  check(retry?.link.output===outputs[1]&&sent.length===4&&!again.selected,'pin confirmed pair')
+  retry.link.close()
+  inputs[1]={...inputs[1]}
+  check(!await new Updater(usb,null,{selected:found.pair}).find()&&sent.length===4,'replaced port refused')
+  inputs[0].open=async()=>{throw Error('busy')}
+  const fallback=await new Updater(usb).find()
+  check(fallback?.link.input===inputs[1],'busy first cable')
+  fallback.link.close()
+  check(!portPairs({inputs:[inputs[0]],outputs:[outputs[1]]}).length,'no cross pairing')
+  const unnamed={inputs:[openPort('USB-MIDI In')],outputs:[openPort('USB-MIDI Out')]}
+  let queries=0
+  unnamed.outputs[0].send=bytes=>{queries++;if(bytes===HS_QUERY)unnamed.inputs[0].onmidimessage(query())}
+  check(!await new Updater(unnamed).find()&&!queries,'generic port requires user choice')
+  check(!paired([other]).length,'exclude unrelated Moog')
+  Object.defineProperty(navigator,'requestMIDIAccess',{value:async()=>unnamed,configurable:true})
+  await $('find').onclick()
+  check(!$('picker').hidden&&$('write').disabled&&$('probe').disabled&&$('details').open&&!queries,'manual choice offered')
+  $('ports').value='0';$('ports').onchange()
+  await $('probe').onclick()
+  check(queries===1&&!$('review').hidden&&$('picker').hidden&&$('write').disabled&&!$('ack').checked,'manual route needs model and consent')
+  unnamed.outputs[0].send=()=>unnamed.inputs[0].onmidimessage(query('SMK-37 Pro_015'))
+  await $('find').onclick()
+  $('ports').value='0';$('ports').onchange()
+  await $('probe').onclick()
+  check($('review').hidden&&$('write').disabled,'manual selection cannot bypass stock version')
   check(packages.length===3,'models')
   let n=0
   for(const m of packages){
