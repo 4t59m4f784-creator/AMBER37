@@ -9,7 +9,7 @@ import re
 HERE = Path(__file__).resolve().parent
 WEB = HERE.parent
 PUBLIC_BASE = 'https://4t59m4f784-creator.github.io/AMBER37/'
-SOURCE_URL = 'https://github.com/4t59m4f784-creator/AMBER37/tree/beta-1'
+SOURCE_URL = 'https://github.com/4t59m4f784-creator/AMBER37/tree/beta-2'
 for url in (PUBLIC_BASE, SOURCE_URL):
     if url and (urlsplit(url).scheme != 'https' or not urlsplit(url).netloc):
         raise ValueError(url)
@@ -233,12 +233,12 @@ def metadata(section=''):
 
 def details_page(main):
     statement=main.split('<!-- /credit-nav -->')[-1].split('</div></footer>')[0].strip()
-    summary=t('Autoria, fontes e licenças do Amber 37 Beta 1.','Contributors, sources and licenses for Amber 37 Beta 1.','Autoría, fuentes y licencias de Amber 37 Beta 1.')
+    summary=t('Autoria, fontes e licenças do Amber 37 Beta 2.','Contributors, sources and licenses for Amber 37 Beta 2.','Autoría, fuentes y licencias de Amber 37 Beta 2.')
     policy=t('O conjunto do firmware e as ferramentas GPL seguem a GPL-3.0-only. Cada arquivo conserva sua licença e seus avisos. Os timbres, favoritos, gravações, imagens e a marca são materiais distintos do código. Esta página não altera suas condições de uso. Os documentos abaixo preservam os textos originais.',
              'The combined firmware and GPL tools are licensed under GPL-3.0-only. Individual files retain their licenses and notices. Presets, favorites, recordings, images and branding are separate from the code. This page does not change their terms of use. The documents below preserve the original texts.',
              'El firmware en su conjunto y las herramientas GPL se distribuyen bajo GPL-3.0-only. Cada archivo conserva su licencia y sus avisos. Sonidos, favoritos, grabaciones, imágenes y marca son materiales distintos del código. Esta página no modifica sus condiciones de uso. Los documentos conservan los textos originales.')
     alt=main.split('property="og:image:alt" content="')[1].split('"')[0]
-    status=link(SOURCE_URL,source+' · Beta 1') if SOURCE_URL else t(
+    status=link(SOURCE_URL,source+' · Beta 2') if SOURCE_URL else t(
         'O repositório AMBER37 é privado. O código-fonte correspondente aos três pacotes FACTORY ainda não está disponível ao público.',
         'The AMBER37 repository is private. Corresponding source for the three FACTORY packages is not yet publicly available.',
         'El repositorio AMBER37 es privado. El código fuente correspondiente a los tres paquetes FACTORY aún no está disponible para el público.')
@@ -259,12 +259,12 @@ def details_page(main):
 </head><body class="ledger">
 <header class="page"><a class="brand" href="../{page}"><img src="../assets/amber37.svg" alt="Amber 37"></a>
 <nav class="langs" aria-label="{t('Idioma','Language','Idioma')}">{switch}</nav></header>
-<main class="page"><div class="cap"><i class="bands"></i> Amber 37 / Beta 1</div>
+<main class="page"><div class="cap"><i class="bands"></i> Amber 37 / Beta 2</div>
 <h1>{full}</h1>{credits_nav('')}
 <div class="entries">{detailed()}</div>
 <section id="licencas"><h2>{licenses}</h2><p>{policy}</p><ul>{documents()}</ul></section>
 <section id="codigo"><h2>{source}</h2><p>{status}</p>
-<p>Beta 1 · SMK-37 Pro / Elite R86 · FM-1 F19<br><code>AMBER37 · R86 / F19 · 19844 / 19855</code></p></section>
+<p>Beta 2 · SMK-37 Pro / Elite R92 · FM-1 F25<br><code>AMBER37 · R92 / F25 · 19865 / 19866</code></p></section>
 {back}</main>
 <footer class="page"><div class="credits">{credits_nav('')}{statement}</div></footer>
 <script src="language.js"></script></body></html>
@@ -302,7 +302,7 @@ p.write_text(replace_block(p.read_text(),'credit-nav','\n'.join(installer)))
 
 # Link previews are fetched without JavaScript. Keep shared tool URLs language-neutral.
 for route,title in {
-    'install/':'Amber 37 · Beta 1 · Web Installer',
+    'install/':'Amber 37 · Beta 2 · Web Installer',
     'manual/':'Amber 37 · Manual',
     'manual/midi.html':'Amber 37 · Mapa MIDI',
     'manual/midi-en.html':'Amber 37 · MIDI chart',
