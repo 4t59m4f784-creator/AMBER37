@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Main-loop producer, 10 kHz timer consumer. Never waits for a UART byte. */
+#if KONSEQUENT_BOARD
+#include "amber_trs.h"
+#endif
 #define SMK_TX_BYTES 512u
 static uint8_t smk_tx_bytes[SMK_TX_BYTES];
 static volatile uint32_t smk_tx_w, smk_tx_r;
@@ -16,6 +19,12 @@ static void smk_tx_message(unsigned st,unsigned a,unsigned b)
 static void smk_tx_poll(void)
 {
     if(smk_tx_busy&&!smk_uart1_tx_done())return;
+#if KONSEQUENT_BOARD
+    if(am_wire || am_rt_run || am_sent){
+        unsigned b=am_realtime(fm1_ticks());
+        if(b){smk_uart1_tx_put(b);smk_tx_busy=1;return;}
+    }
+#endif
     if(smk_tx_r==smk_tx_w){smk_tx_busy=0;return;}
     smk_uart1_tx_put(smk_tx_bytes[smk_tx_r++%SMK_TX_BYTES]);smk_tx_busy=1;
 }

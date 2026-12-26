@@ -5,6 +5,7 @@
 static void app_idle(void);
 #define LCD_IDLE() app_idle()
 static int lab_route(void);
+#define AMBER_USB_CLOCK 1
 #include "platform.c"
 #include "konsequent/konsequent.h"
 #include "konsequent/presets.h"
@@ -21,6 +22,22 @@ static int lab_route(void);
 #include "amber_program.h"
 enum { PG_PLAY, PG_OSC, PG_MIX, PG_FILTER, PG_ENV, PG_MOD1, PG_MOD2, PG_VOICE, PG_PRESET,
        PG_CHORUS, PG_DELAY, PG_REVERB, PG_ARP, PG_GLOBAL, PG_DIAG, PG_SAVE, PG_CAL, PG_COUNT };
+#include "amber_usb_clock.h"
+unsigned ks_usb_clock_rate(const ks_t *k);
+static unsigned bronze=1;
+enum { CL_BG=KC_BG, CL_INK=KC_INK, CL_DIM=KC_DIM, CL_LINE=KC_LINE, CL_ACCENT=KC_ACCENT, CL_ALERT=KC_ALERT };
+#undef KC_BG
+#define KC_BG (bronze?0x10a2u:CL_BG)
+#undef KC_INK
+#define KC_INK (bronze?0xff9bu:CL_INK)
+#undef KC_DIM
+#define KC_DIM (bronze?0xd613u:CL_DIM)
+#undef KC_LINE
+#define KC_LINE (bronze?0x62aau:CL_LINE)
+#undef KC_ACCENT
+#define KC_ACCENT (bronze?0xfdc5u:CL_ACCENT)
+#undef KC_ALERT
+#define KC_ALERT (bronze?0xfc48u:CL_ALERT)
 static const char *const page_name[PG_COUNT] = {
     "PERFORMANCE", "OSCILLATORS", "MIXER", "FILTER", "ENVELOPES", "MODULATION 1", "MODULATION 2", "MONO / DUO",
     "PRESETS", "CHORUS", "DELAY", "REVERB", "ARP / SEQUENCE", "GLOBAL", "DIAGNOSTICS", "SAVE FAVORITE", "CALIBRATION"
@@ -500,9 +517,9 @@ static void app_audio(int32_t *out, uint32_t n)
         gain_q12 = 0;
         arp_export();
     }
-    if (fault_muted) return;
-    if (save_mute && gain_flat) return;
+    if (fault_muted || (save_mute && gain_flat)){am_clock_block(0,n);return;}
     if (reload_seen != reload_epoch && gain_q12 == 0) {
+        am_clock_block(0,n);
         /* The DMA half is already zeroed. Give the preset its own silent half
            rather than charging the preset copy and the new voice to one deadline. */
         /* F15: the old voice is already faded out. Leave the epoch and
@@ -540,6 +557,8 @@ static void app_audio(int32_t *out, uint32_t n)
     while (ev_r != ev_w) process_event(events[ev_r++ % KEQ]);
     unsigned tempo = ext_clock ? ext_bpm : bpm;
     ks_transport(engine, sync_audio(started,n), 0.0, 0);
+    am_clock_block(am_send_clock && !ext_clock && !sync_pending && !save_mute &&
+        reload_seen==reload_epoch ? ks_usb_clock_rate(engine) : 0,n);
     int target = save_mute || reload_seen != reload_epoch || actual_quality != quality ? 0 : (int)(volume * volume * 34u / 100u);
     gain_flat = 0;
     int wet=load_guard!=2u && !flushing && !dual_locked;
@@ -871,6 +890,10 @@ static void storage_read(void)
     fr_finish();
     travel = saved_arc(&storage);
     volume = 100; /* physical ADC master */
+    /* The legacy FM-1 never reads its saved volume. Preserve the R43
+       layout and use a tag outside 0..100 for global preferences. */
+    unsigned pref=(storage.volume&0xfcu)==0xd0u ? storage.volume : 1u;
+    bronze=pref&1u;am_send_clock=(pref>>1)&1u;
     bpm = storage.bpm >= 40 && storage.bpm <= 240 ? storage.bpm : 120;
     midi_ch = limitu(storage.midi, 16);
     pad_level = limitu(storage.pad_level, 100);
@@ -900,10 +923,12 @@ static uint32_t store_choose(void)
     return 0;
 }
 
-enum { SAVE_FAV, SAVE_BOOT, SAVE_ARC, SAVE_PRESET };
+enum { SAVE_FAV, SAVE_BOOT, SAVE_ARC, SAVE_PRESET, SAVE_PREF };
+static unsigned pref_byte(void){return 0xd0u | bronze | (am_send_clock<<1);}
 static void storage_write(unsigned mode)
 {
-    unsigned boot=mode==SAVE_BOOT, arc=mode==SAVE_ARC;
+    unsigned boot=mode==SAVE_BOOT, arc=mode==SAVE_ARC, pref=mode==SAVE_PREF;
+    if(pref && storage.volume==pref_byte()){say("PREFS SAVED");return;}
     unsigned arc_value=page==PG_CAL?arc_edit:travel;
     if (arc && learning) { say("SEL LEFT  SET ARC"); return; }
     if (arc && arc_value==saved_arc(&storage)) { say("ARC UNCHANGED"); return; }
@@ -932,8 +957,9 @@ static void storage_write(unsigned mode)
     static seq_bank_t pending_songs;
     next_state=storage;
     pending_songs=songs;
-    if(!arc) song_pack(&pending_songs.slot[boot?8u:save_slot],engine);
-    if (arc) {
+    if(!arc && !pref) song_pack(&pending_songs.slot[boot?8u:save_slot],engine);
+    if(pref) next_state.volume=(uint8_t)pref_byte();
+    else if (arc) {
         next_state.boot.arc_byte=(uint8_t)(arc_value-12u);
         next_state.favorites[0].arc_byte=0xA7;
         next_state.favorites[1].arc_byte=next_state.boot.arc_byte^255u;
@@ -944,7 +970,7 @@ static void storage_write(unsigned mode)
         copy_name(next_state.favorites[save_slot].name, draft_name);
         next_state.used |= (uint8_t)(1u << save_slot);
     }
-    next_state.volume = (uint8_t)volume;
+    if(boot)next_state.volume = (uint8_t)pref_byte();
     next_state.bpm = (uint8_t)bpm;
     next_state.midi = (uint8_t)midi_ch;
     next_state.pad_level = (uint8_t)pad_level;
@@ -958,9 +984,10 @@ static void storage_write(unsigned mode)
     if(!err){
         storage=next_state;songs=pending_songs;
         store_previous=store_active;store_active=at;
-        if(!arc)active_recall=recall_song=boot?8u:save_slot;
+        if(!arc && !pref)active_recall=recall_song=boot?8u:save_slot;
     }else store_fault=2; /* ambiguous write, re-scan on next boot */
     save_mute = 0;
+    if(pref){say(err?"SAVE FAILED":"PREFS SAVED");return;}
     if (arc) { if(!err)travel=arc_value; say(err ? "SAVE FAILED" : "ARC SAVED"); return; }
     if (!err && !boot) { pr_current=PR_NONE; favorite = save_slot; copy_name(panel.name, draft_name);clean_edit(); }
     goto_page(boot ? PG_GLOBAL : PG_PLAY);
@@ -1314,6 +1341,8 @@ static void turn(unsigned knob, int step, int edges)
     }
     if (page == PG_GLOBAL) {
         if (knob == 0) bpm = 40 + limitu((int)bpm-40+step,200);
+        if (knob == 1){am_send_clock=step>0;message=0;}
+        if (knob == 4){bronze=step>0;message=0;}
         if (knob == 2) {
             unsigned next = limitu((int)midi_ch+step,16);
             if (next != midi_ch) { send_panic(); midi_ch = next; }
@@ -1461,7 +1490,7 @@ static void panel_buttons(unsigned pressed, unsigned released)
     if (pressed & (1u<<BTN_ARP)) arp_button();
     if (pressed & (1u<<BTN_PLAY)) {
         if (page == PG_CAL) storage_write(SAVE_ARC);
-        else if(page==PG_GLOBAL) say("SAVE FOR BOOT");
+        else if(page==PG_GLOBAL) storage_write(SAVE_PREF);
         else if (page == PG_SAVE) confirm_save();
         else playback_button();
     }
@@ -1595,7 +1624,7 @@ static void fm_turn(unsigned enc,int n){
 
 static void cv_label(int x,int y,const char *text,uint16_t ink)
 {
-    cv_lcd_text(x,y,text,ink);
+    cv_lcd_text_on(x,y,text,ink,KC_BG);
 }
 
 static void draw_value(unsigned idx,const char *label,const char *value,unsigned use)
@@ -1683,7 +1712,7 @@ static void panel_service(void)
     led_stamp=now;
     panel_leds(gap);
 }
-static void panel_blit(unsigned y)
+static void panel_region(unsigned x,unsigned y)
 {
     /* 12 rows of RGB565 at 12 MHz take 3.84 ms plus window setup.
      * Keep the original pixel buffer immutable until the final DMA
@@ -1693,10 +1722,11 @@ static void panel_blit(unsigned y)
         if(rows>12u)rows=12u;
         lcd_sync();
         panel_service();
-        lcd_blit(0,y+r,cv_w,rows,cv_px+r*cv_w);
+        lcd_blit(x,y+r,cv_w,rows,cv_px+r*cv_w);
     }
 }
 
+static void panel_blit(unsigned y){panel_region(0,y);}
 static void seq_strip_update(void){
     unsigned state=seq_strip_state();
     if(state==strip_last){strip_draw_time=fm1_ms;return;}
@@ -1798,7 +1828,7 @@ static void draw_param_list(void)
     if (row+4 < count) cv_label(205,105,">",KC_ACCENT);
 }
 
-static void draw_scope(void)
+static void draw_scope(int left,int y_center,int height)
 {
     int16_t frame[64];
     unsigned irq = fm1__lock();
@@ -1810,14 +1840,14 @@ static void draw_scope(void)
         if (frame[i] < lo) lo = frame[i];
         if (frame[i] > hi) hi = frame[i];
     }
-    const int y_center = 63, height = 64, span = hi - lo;
+    const int span = hi - lo;
     const int gain = span > 2 ? (height << 20) / span : 0;
     const int base = gain ? y_center + height/2 : y_center;
     int y = base - (((frame[0] - lo) * gain) >> 20);
-    cv_rect(14,y_center,212,1,KC_LINE);
+    cv_rect(left,y_center,212,1,KC_LINE);
     for (unsigned i = 1; i < 64; i++) {
         int next = base - (((frame[i] - lo) * gain) >> 20);
-        cv_line(14+(int)(i-1u)*211/63,y,14+(int)i*211/63,next,KC_ACCENT);
+        cv_line(left+(int)(i-1u)*211/63,y,left+(int)i*211/63,next,KC_ACCENT);
         y = next;
     }
 }
@@ -1831,7 +1861,7 @@ static void stage_text(int x,int y,const char *s,int w,int h,unsigned c){
             if(LCD_DOTS[ch-32][j]&(16u>>i))cv_rect(x+i*w,y+j*h,w,h,c);
     }
 }
-static void draw_ui(void)
+static void draw_top(void)
 {
     char v[24];
     cv_begin(240,56,KC_BG);
@@ -1878,11 +1908,14 @@ static void draw_ui(void)
         cv_lcd_text_on(14,35,seq_grid_active()?"SEQUENCER":page_name[page],KC_BG,KC_ACCENT);
     }
     panel_blit(0);
+}
+static void draw_body(void){
+    char v[24];
 
     cv_begin(240,120,KC_BG);
     if (page == PG_PLAY) {
         stage_text(-1,7,panel.name,lcd_text_width(panel.name)<=96?3:2,3,KC_INK);
-        draw_scope();
+        draw_scope(14,63,64);
         char oct[]="OCT +0";
         if(local_octave<0)oct[4]='-';
         oct[5]=(char)('0'+(local_octave<0?-local_octave:local_octave));
@@ -1914,11 +1947,12 @@ static void draw_ui(void)
             stage_text(lcd_text_width(name)>120?45:51,y+4,name,2,2,focus?KC_BG:KC_INK);
         }
     } else if (page == PG_GLOBAL) {
-        numeric(v,bpm);draw_value(0,"K1  BPM",v,1);
-        numeric(v,ext_bpm);draw_value(1,ext_clock?"CLOCK EXT BPM":"CLOCK",ext_clock?v:"INTERNAL",1);
+        numeric(v,ext_clock?ext_bpm:bpm);draw_value(0,ext_clock?"EXT BPM":"K1  BPM",v,1);
+        draw_value(1,"K2 USB CLOCK",!am_send_clock?"OFF":ext_clock?"EXT HOLD":"ARP+SEQ",1);
         numeric(v,midi_ch);draw_value(2,"K3  MIDI",midi_ch?v:"OMNI",1);
         draw_value(3,"K4  STEP LED",pad_level?"ON":"OFF",1);
-        cv_label(14,104,APP_VER,KC_DIM);
+        cv_label(14,103,"SEL THEME",KC_DIM);
+        cv_label(225-lcd_text_width(bronze?"BRONZE":"CLASSIC"),103,bronze?"BRONZE":"CLASSIC",KC_ACCENT);
     } else if (page == PG_CAL) {
         numeric(v,learning?(unsigned)(travel_count<0?-travel_count:travel_count):arc_edit);
         draw_value(0,learning?"K1  LEARN":arc_edit==travel?"K1  ARC":"K1  ARC *",v,1);
@@ -1977,6 +2011,9 @@ static void draw_ui(void)
         cv_label(14,94,seq_record?"SEL TIE   PLAY REST":"SEQ + WHITE KEY",KC_DIM);
     } else draw_param_list();
     panel_blit(56);
+}
+static void draw_footer(void){
+    char v[24];
 
     cv_begin(240,64,KC_BG);
     cv_rect(14,0,212,1,KC_LINE);
@@ -2027,7 +2064,9 @@ static void draw_ui(void)
             numeric(v,seq_page+1u);cv_label(167,38,v,KC_ACCENT);
             cv_label(185,38,"/4",KC_ACCENT);
         } else cv_label(14,38,lat?"SEL  LATCH ON":"SEL  LATCH OFF",KC_DIM);
-    } else if (page == PG_GLOBAL) cv_label(14,38,ext_clock?"EXT CLOCK ACTIVE":"SAVE FOR BOOT",KC_DIM);
+    } else if (page == PG_GLOBAL) {
+        cv_label(14,38,"PLAY PREFS   SAVE BOOT",KC_DIM);
+    }
     else if (page == PG_CAL) cv_label(14,38,learning?"SEL LEFT  SET ARC":"SEL LEARN  PLAY SAVE ARC",KC_DIM);
     else if (page == PG_DIAG) {
         if(diag_detail){
@@ -2042,8 +2081,8 @@ static void draw_ui(void)
     } else if (page == PG_ENV) {
         int amp=row==0 || (row>=8 && row<20);
         const float *p=panel.p+(amp?P_AEG:P_FEG);
-        int a = 81+(int)(p[E_A]*32.0f), d = a+12+(int)(p[E_D]*25.0f);
-        int r = 214-(int)(p[E_R]*30.0f), h = 55-(int)(p[E_S]*28.0f);
+        int a = 70+(int)(p[E_A]*43.0f+.5f), d = a+12+(int)(p[E_D]*25.0f);
+        int r = 218-(int)(p[E_R]*34.0f+.5f), h = 55-(int)(p[E_S]*28.0f);
         cv_label(14,39,amp ? "AMP" : "FILTER",KC_DIM);
         cv_line(70,55,a,26,KC_ACCENT); cv_line(a,26,d,h,KC_ACCENT);
         cv_line(d,h,r,h,KC_ACCENT); cv_line(r,h,218,55,KC_ACCENT);
@@ -2058,6 +2097,8 @@ static void draw_ui(void)
     }
     panel_blit(176);
 }
+
+#include "play_lab.h"
 
 /* Display only. No independent oscillator clock; no writes to either LFO.
  * A short per-pad filter softens irregular LED updates and keyboard resets.
@@ -2120,53 +2161,16 @@ static void app_idle(void)
     }
 }
 
-/* The LCD has already been cleared to KC_BG by platform.c.
- * Submit just the central strip by DMA. Normal polling continues. */
-static const uint8_t splash_dots[26][7] = {
-    {0x3f, 0x1c, 0x0e, 0xff, 0x9f, 0xf7, 0xfc},
-    {0x7f, 0x9e, 0x1e, 0xff, 0xdf, 0xf7, 0xfe},
-    {0xff, 0xdf, 0x3e, 0xe1, 0xdc, 0x07, 0x0e},
-    {0xe1, 0xdf, 0xfe, 0xe1, 0xdc, 0x07, 0x0e},
-    {0xe1, 0xdf, 0xfe, 0xff, 0x9f, 0xe7, 0xfe},
-    {0xff, 0xdd, 0xee, 0xff, 0x9f, 0xe7, 0xfc},
-    {0xff, 0xdc, 0xce, 0xe1, 0xdc, 0x07, 0x78},
-    {0xe1, 0xdc, 0x0e, 0xe1, 0xdc, 0x07, 0x3c},
-    {0xe1, 0xdc, 0x0e, 0xff, 0xdf, 0xf7, 0x1e},
-    {0xe1, 0xdc, 0x0e, 0xff, 0x9f, 0xf7, 0x0e},
-    {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
-    {0x01, 0xe7, 0x9e, 0x7f, 0xf8, 0x7f, 0xfe},
-    {0x01, 0xe7, 0x9e, 0xff, 0xfc, 0x7f, 0xfe},
-    {0x03, 0xcf, 0x3d, 0xff, 0xfe, 0xff, 0xfe},
-    {0x03, 0xcf, 0x3d, 0xff, 0xfe, 0xff, 0xfe},
-    {0x07, 0x9e, 0x78, 0x00, 0x7c, 0x03, 0xf8},
-    {0x07, 0x9e, 0x78, 0x00, 0xf8, 0x07, 0xf0},
-    {0x0f, 0x3c, 0xf0, 0x3f, 0xf0, 0x0f, 0xe0},
-    {0x0f, 0x3c, 0xf0, 0x7f, 0xe0, 0x1f, 0xc0},
-    {0x1e, 0x79, 0xe0, 0x7f, 0xf0, 0x3f, 0x80},
-    {0x1e, 0x79, 0xe0, 0x01, 0xf0, 0x7f, 0x00},
-    {0x3c, 0xf3, 0xc0, 0x03, 0xe0, 0xfe, 0x00},
-    {0x3c, 0xf3, 0xcf, 0xff, 0xe1, 0xfc, 0x00},
-    {0x79, 0xe7, 0x9f, 0xff, 0xc3, 0xf8, 0x00},
-    {0x79, 0xe7, 0x9f, 0xff, 0x87, 0xf0, 0x00},
-    {0xf3, 0xcf, 0x0f, 0xff, 0x0f, 0xe0, 0x00},
-};
+/* Both themes share one black startup screen. No work during play. */
 static void draw_splash(void)
 {
-    cv_begin(240,104,KC_BG);
-    for (unsigned y=0;y<26;y++)
-        for (unsigned x=0;x<55;x++)
-            if (splash_dots[y][x>>3] & (128u>>(x&7u))) {
-                cv_rect(10+4*x,4*y,4,4,RGB(64,96,128));
-                cv_rect(10+4*x,4*y,3,3,KC_INK);
-            }
-    cv_blit(0,68);
-#ifdef AMBER_CORE_PROBE
-    if(dual_request){
-        cv_begin(240,24,KC_BG);
-        cv_label(72,5,shadow_stats[0]==1u?"DUAL FX TEST":"DUAL FX OFF",KC_INK);
-        cv_blit(0,186);
-    }
-#endif
+    cv_begin(240,104,0);
+    /* Scale the FM-1 panel badge only at boot. */
+    for(unsigned y=0;y<36;y++)for(unsigned x=0;x<212;x++)
+        cv_pset(14+x,18+y,art_badge[(y/2)*106+x/2]);
+    const char *author="MARCUS PADRINI";
+    cv_lcd_text_on((240-lcd_text_width(author))/2,71,author,0xf5ee,0);
+    panel_blit(68);
 }
 
 static void app_main(void)
@@ -2226,7 +2230,7 @@ static void app_main(void)
             if ((last_cursor<0)!=(seq_cursor<0) || last_length!=recording_steps || last_hint!=seq_hint) ui_dirty=1;
             last_cursor=seq_cursor;last_length=recording_steps;last_hint=seq_hint;
         }
-        if ((ui_dirty && now-last_draw >= 25u) || now-last_draw >= (page == PG_PLAY ? 100u : 500u)) {
+        if ((ui_dirty && now-last_draw >= 25u) || (page == PG_PLAY ? now-scope_stamp>=100u : now-last_draw>=500u)) {
             ui_dirty = 0;
             last_draw = now;
             draw_ui();

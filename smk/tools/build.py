@@ -280,8 +280,10 @@ def check(img, syms, dis, rt):
             address = sym(name)
             if address < ram_start or address + size > 0x01C20000:
                 errors.append(f"{name} is outside the radio DMA range")
-        if not sym("fm1_rf_burst_run") or sym("fm1_rf_burst_run") >= ram_start:
-            errors.append("radio calibration is outside RAMTEXT")
+        if not (0x01C68000 == sym("_rt_start") <= sym("fm1_rf_burst_run") < sym("_rt_end") == sym("_c1t_start") < sym("_c1t_end") <= sym("_guard0") == 0x01C74000):
+            errors.append("invalid R90 execution region or RF burst address")
+        if not (sym("_pool_end") <= sym("_c1_stack_lo") < sym("_c1_stack_hi") <= sym("_rt_start")):
+            errors.append("SRAM code overlaps the reserved pool")
     pool = sym("_pool_end") - 0x01C20000
     notes.append(f"image {len(img)} B of {APP_SLOT}; RAM .data+.bss {ram} B of {ram_limit}; pool {pool} B of 344064")
     pool_top = sym("_c1_stack_hi") - 0x01C20000

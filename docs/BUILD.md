@@ -1,6 +1,6 @@
 # Compilar e verificar
 
-Use os scripts a partir da raiz. Os alvos SMK compartilham arquivos intermediários. Compile um de cada vez. Não execute os scripts genéricos de projetos anteriores para gerar esta beta.
+Use os scripts a partir da raiz. Cada modelo usa seu próprio diretório de compilação. Cada execução gera FACTORY e UPDATE com a mesma aplicação e carregadores distintos. Não execute os scripts genéricos de projetos anteriores para gerar esta beta.
 
 ## Dependências de firmware
 
@@ -34,7 +34,7 @@ node --check web/install/bundle.js
 
 ## Site e ensaio sem instrumento
 
-O site é estático. O instalador incorpora as três imagens e valida cada seleção localmente. Edite web/install/{app,package,protocol}.js e gere novamente o bundle. A tabela MIDI vem das definições de ambas as plataformas. Mantenha as três páginas de entrada sincronizadas.
+O site é estático. O instalador baixa somente o pacote selecionado, verifica SHA-256, modelo e CRC antes da transferência e exige HTTPS ou localhost. Mantenha as três imagens da Beta 1 no servidor para retomar instalações anteriores. Edite web/install/{app,package,protocol}.js e gere novamente o bundle. A tabela MIDI vem das definições de ambas as plataformas. Mantenha as três páginas de entrada sincronizadas.
 
 ```sh
 python3 -m http.server 8737 --bind 127.0.0.1 --directory web
@@ -52,6 +52,6 @@ Os testes web abrem páginas locais, simulam as portas MIDI e silenciam o áudio
 
 ## GitHub Pages
 
-O [site da Beta 1](https://4t59m4f784-creator.github.io/AMBER37/) usa a raiz da branch `gh-pages`. A árvore dessa branch deve coincidir com a pasta `web` da revisão aprovada. Mantenha o arquivo `.nojekyll`. As alterações em `main` não são publicadas automaticamente.
+O [site da Beta 2](https://4t59m4f784-creator.github.io/AMBER37/) usa a raiz da branch `gh-pages`. A árvore dessa branch deve coincidir com a pasta `web` da revisão aprovada. Mantenha o arquivo `.nojekyll`. As alterações em `main` não são publicadas automaticamente.
 
-Para uma nova versão, confira `PUBLIC_BASE` e `SOURCE_URL` em `web/credits/generate.py`, gere as páginas com `python3 web/credits/generate.py` e confira os destinos e as licenças nos três idiomas. A branch `beta-1` identifica os fontes da distribuição R86 e F19. Compare os downloads servidos pelo site com `web/downloads/SHA256SUMS` e com o conteúdo incorporado ao instalador.
+Para uma nova versão, confira `PUBLIC_BASE` e `SOURCE_URL` em `web/credits/generate.py`, gere as páginas com `python3 web/credits/generate.py` e confira os destinos e as licenças nos três idiomas. A branch `beta-2` identifica os fontes da distribuição R92 e F25. Compare os downloads servidos pelo site com `web/downloads/SHA256SUMS` e com o manifesto incorporado ao instalador.

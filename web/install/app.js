@@ -11,9 +11,9 @@ const copy={
  eliteReview:eliteNotice,
  portHelp:t('Selecione apenas a porta do seu SMK ou FM-1. No SMK, prefira Private quando disponível. A consulta não grava dados.','Select only your SMK or FM-1 port. For SMK, prefer Private when available. This check does not write data.','Selecciona solo el puerto de tu SMK o FM-1. En el SMK, elige Private si está disponible. La consulta no graba datos.'),
  probe:t('Consultar porta selecionada','Check selected port','Consultar puerto seleccionado'),
- title:t('Primeira instalação','First installation','Primera instalación'),
- requires:t('Use Chrome ou Edge no computador com um único instrumento conectado por USB de dados. O SMK requer o firmware original V016. O FM-1 requer V015.','Use desktop Chrome or Edge with one instrument connected by USB data cable. The SMK requires stock V016. The FM-1 requires stock V015.','Usa Chrome o Edge de escritorio con un solo instrumento por USB de datos. El SMK requiere el firmware original V016. El FM-1 requiere V015.'),
- warning:t('A instalação substitui os sons e ajustes. Faça backup antes.','Installation replaces sounds and settings. Back up first.','La instalación sustituye sonidos y ajustes. Haz una copia antes.'),
+ title:t('Instalar ou atualizar','Install or update','Instalar o actualizar'),
+ requires:t('Use Chrome ou Edge no computador e conecte um instrumento por USB de dados. Para a primeira instalação, use o firmware original V016 no SMK ou V015 no FM-1. Se já usa a Beta 1, o instalador seleciona a atualização.','Use desktop Chrome or Edge and connect one instrument over USB data. First installation requires stock V016 on SMK or V015 on FM-1. For Beta 1, the installer selects the update.','Usa Chrome o Edge en un ordenador y conecta un instrumento por USB de datos. La primera instalación requiere el firmware original V016 en SMK o V015 en FM-1. Si usas la Beta 1, el instalador selecciona la actualización.'),
+ warning:t('Faça backup antes. A primeira instalação apaga os dados. A atualização mantém timbres e favoritos salvos.','Back up first. First installation erases data. Updates keep saved presets and favorites.','Haz una copia antes. La primera instalación borra los datos. La actualización conserva presets y favoritos guardados.'),
  before:t('Feche a DAW e outros aplicativos MIDI. Desligue a monitoração. Mantenha cabo e energia estáveis.','Close MIDI apps and mute monitoring. Keep power and USB stable.','Cierra las aplicaciones MIDI y silencia el monitoreo. Mantén la alimentación y el USB estables.'),
  guide:t('Consultar o manual','Read the manual','Consultar el manual'),
  status:t('A consulta identifica o instrumento sem gravar.','Identify the instrument without writing.','Identifica el instrumento sin grabar.'),
@@ -25,7 +25,7 @@ const copy={
  stockHeading:t('Firmware original necessário','Required stock firmware','Firmware original requerido'),
  downloadHeading:t('Download','Download','Descarga'),
  integrity:t('Verificação de integridade','Integrity check','Verificación de integridad'),
- checksums:t('↓ Baixar checksums SHA-256 dos três firmwares','↓ Download SHA-256 checksums for all three firmware files','↓ Descargar las sumas de verificación SHA-256 de los tres archivos de firmware'),
+ checksums:t('↓ Verificação SHA-256 dos pacotes','↓ Package checksums (SHA-256)','↓ Sumas SHA-256 de los paquetes'),
  resume:t('Se a conexão cair','If disconnected','Si se pierde la conexión'),
  rescue:t('Reabra esta página no mesmo navegador, com o mesmo aparelho, e consulte novamente. A retomada exige o registro desta instalação. Guarde o log caso a identificação falhe. Não experimente outro pacote.','Reopen this page in the same browser with the same device and identify it again. Resume requires the original installation record. Save the log if identification fails. Do not try another file.','Abre esta página en el mismo navegador con el mismo dispositivo e identifícalo de nuevo. La reanudación requiere el registro original. Guarda el registro si falla. No pruebes otro archivo.')
 }
@@ -34,7 +34,7 @@ const pending='amber37.beta1.factory.v1'
 let access,device,busy=false
 function log(v){$('log').textContent+=v+'\n'}
 function status(v){$('status').textContent=v;log(v)}
-for(const m of packages){
+for(const m of packages.filter(p=>p.kind==="FACTORY")){
  const label=m.key==='elite'?m.name+' · Experimental':m.name
  $('model').add(new Option(label,m.key))
  const row=$('links').insertRow()
@@ -44,11 +44,11 @@ for(const m of packages){
  row.append(model)
  const stock=row.insertCell()
  stock.dataset.label=copy.stockHeading
- stock.textContent=m.stock.split('_').pop()
+ stock.textContent=m.origins[0].split('_').pop()
  const a=document.createElement('a')
  a.download=m.file;a.href='../downloads/'+m.file
- a.textContent='↓ Amber 37 Beta 1'
- a.setAttribute('aria-label',t('Baixar','Download','Descargar')+' Amber 37 Beta 1 · '+m.name+' (.fwsc)')
+ a.textContent='↓ Amber 37 Beta 2'
+ a.setAttribute('aria-label',t('Baixar','Download','Descargar')+' Amber 37 Beta 2 · '+m.name+' (.fwsc)')
  if(m.key==='elite'){
   const note=document.createElement('span')
   note.id='eliteNotice'
@@ -58,8 +58,13 @@ for(const m of packages){
  }
  row.insertCell().append(a)
 }
-function detect(id,record){
- return packages.find(m=>id===m.stock||(id===m.loader&&record===m.sha))
+async function digest(bytes){
+ const raw=await crypto.subtle.digest('SHA-256',bytes)
+ return Array.from(new Uint8Array(raw),b=>b.toString(16).padStart(2,'0')).join('')
+}
+async function detect(id,record){
+ const hash=await digest(new TextEncoder().encode(id))
+ return [...packages,...legacy].find(m=>m.origins.includes(id)||(m.sourceHashes?.includes(hash)&&id.startsWith(m.name+'_'))||(id===m.loader&&record===m.sha))
 }
 function reset(){
  device=null;$('review').hidden=true;$('model').value='';$('ack').checked=false;$('write').disabled=true
@@ -78,7 +83,7 @@ function exclusive(fn){
    $('picker').hidden=true;$('details').open=true
    log(e.message)
    status(e.code==='ambiguous'?t('Há portas MIDI duplicadas ou mais de um aparelho compatível. Deixe só o instrumento a instalar conectado e consulte o log.','Duplicate MIDI ports or multiple compatible devices. Leave only the target connected and check the log.','Hay puertos MIDI duplicados o varios dispositivos compatibles. Deja conectado solo el instrumento que vas a instalar y revisa el registro.'):t('Operação interrompida. Consulte o log antes de tentar novamente.','Stopped. Read the log before retrying.','Operación detenida. Consulta el registro antes de reintentar.'))
-  }finally{busy=false;$('find').disabled=false;check()}
+  }finally{$('progress').hidden=true;busy=false;$('find').disabled=false;check()}
  }
 }
 const help={
@@ -126,29 +131,40 @@ async function identify(selected){
   return
  }
  dev.link.close()
- const id=dev.id.text,m=detect(id,localStorage.getItem(pending))
+ const id=dev.id.text,record=localStorage.getItem(pending)
+ const prior=[...packages,...legacy].find(x=>x.sha===record)
+ if(prior && (prior.product===id || prior.installedHash===await digest(new TextEncoder().encode(id))))localStorage.removeItem(pending)
+ const m=await detect(id,localStorage.getItem(pending))
  const installed=packages.some(x=>x.product===id)
  if(!m){
-  if(installed&&packages.some(x=>x.product===id&&x.sha===localStorage.getItem(pending)))localStorage.removeItem(pending)
-  status(id+' · '+(installed?t('Beta 1 instalado.','Beta 1 installed.','Beta 1 instalada.'):t('Esta origem não permite instalação.','Unsupported starting version.','Versión de origen no admitida.')))
+  status((installed?packages.find(x=>x.product===id).name:id)+' · '+(installed?t('Beta 2 instalado.','Beta 2 installed.','Beta 2 instalada.'):t('Esta origem não permite instalação.','Unsupported starting version.','Versión de origen no admitida.')))
   return
  }
  device={id,m,pair:dev.pair}
- status(id+' → '+m.product+' · '+t('Se a etiqueta e o USB divergirem, pare aqui.','Stop if the label and USB identity disagree.','Detente si la etiqueta y el USB no coinciden.'))
+ const update=m.kind==='UPDATE'
+ $('consent').textContent=update?t('Fiz backup e salvei minhas edições.','I backed up and saved my edits.','Hice una copia y guardé mis cambios.'):copy.consent
+ const action=update?t('Atualizar mantendo os dados salvos','Update and keep saved data','Actualizar y conservar los datos guardados'):t('Instalar e apagar dados','Install and erase data','Instalar y borrar datos')
+ status(m.name+' · '+action+' · '+t('Se a etiqueta e o USB divergirem, pare aqui.','Stop if the label and USB identity disagree.','Detente si la etiqueta y el USB no coinciden.'))
  $('eliteReview').hidden=m.key!=='elite'
  $('review').hidden=false
- $('write').textContent=id===m.loader?t('Retomar','Resume','Reanudar'):t('Instalar e apagar dados','Install and erase data','Instalar y borrar datos')
+ $('write').textContent=id===m.loader?t('Retomar','Resume','Reanudar'):action
 }
 async function verify(bytes,m){
- const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')
- if(bytes.length!==m.size||sha!==m.sha||productOf(bytes)!==m.product)throw Error('SHA-256 / model mismatch')
+ const sha=await digest(bytes)
+ if(bytes.length!==m.size||sha!==m.sha)throw Error('SHA-256 mismatch')
+ const product=productOf(bytes)
+ if(m.installedHash){
+  if(await digest(new TextEncoder().encode(product))!==m.installedHash)throw Error('Recovery model mismatch')
+ }else if(product!==m.product)throw Error('Model mismatch')
  const image=logicalImage(bytes)
  if(!filesOk(image))throw Error('CRC mismatch')
  return image
 }
-function guardFor(m,expected){
+async function guardFor(m,expected){
+ if(await detect(expected,localStorage.getItem(pending))!==m)throw Error('Unexpected source')
+
  return (stage,id,product)=>{
-  if(stage==='start'&&(id.text!==expected||id.text!==m.stock||product!==m.product))throw Error('Stock identity changed')
+  if(stage==='start'&&(id.text!==expected||expected===m.loader||product!==m.product))throw Error('Source identity changed')
   if(stage==='write'&&id.text!==m.loader)throw Error('Unexpected loader')
   if(!['start','write'].includes(stage)||localStorage.getItem(pending)!==m.sha)throw Error('No matching session')
  }
@@ -158,20 +174,33 @@ $('write').onclick=exclusive(async()=>{
  const {m,id,pair}=device
  reset()
  status(t('Verificando arquivo…','Checking file…','Verificando archivo…'))
- const image=await verify(Uint8Array.from(atob(m.payload),x=>x.charCodeAt(0)),m)
- const api=new Updater(access,log,{selected:pair,guard:guardFor(m,id)})
+ $('progress').hidden=false
+ $('progress').setAttribute('aria-label',copy.title)
+ const response=await fetch('../downloads/'+m.file,{cache:'no-store'})
+ if(!response.ok)throw Error('HTTP '+response.status)
+ const bytes=new Uint8Array(await response.arrayBuffer())
+ const image=await verify(bytes,m)
+ const api=new Updater(access,log,{selected:pair,guard:await guardFor(m,id)})
  const step=(name,value='')=>{
   if(typeof value==='number'&&value%50!==0)return
-  status(({start:'USB',loader:'Loader',verify:'CRC',write:'Flash',reboot:'Boot',done:'OK'})[name]+' '+value)
+  const stages={
+   start:t('Iniciando…','Starting…','Iniciando…'),
+   verify:t('Conferindo o pacote…','Checking the package…','Comprobando el paquete…'),
+   loader:t('Aguardando o carregador…','Waiting for the loader…','Esperando al cargador…'),
+   write:t('Gravando. Mantenha o cabo conectado.','Writing. Keep USB connected.','Grabando. Mantén el cable conectado.'),
+   reboot:t('Reiniciando…','Restarting…','Reiniciando…'),done:'OK'
+  }
+  if($('status').textContent!==stages[name])status(stages[name])
+  if(typeof value==='number')log(name+' · '+value)
  }
  const previous=localStorage.getItem(pending)
  if(id===m.loader){
-  if(previous!==m.sha||!await api.resume(image,step,{product:m.product}))throw Error('Resume failed')
+  if(previous!==m.sha||!await api.resume(image,step,{product:productOf(bytes)}))throw Error('Resume failed')
  }else{
   if(previous&&previous!==m.sha)throw Error('Another installation pending')
   localStorage.setItem(pending,m.sha)
   await api.install(image,m.product,step)
  }
  localStorage.removeItem(pending)
- status('✓ '+m.product)
+ status('✓ '+m.name+' · '+(legacy.includes(m)?'Beta 1':'Beta 2'))
 })

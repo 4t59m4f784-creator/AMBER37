@@ -1,3 +1,23 @@
+# Beta 2 · SMK-37 Pro e Elite R92 · FM-1 F25
+
+## Painel
+
+- Classic e Bronze ficam disponíveis no mesmo firmware. No SMK, Classic é o padrão. O fundo da abertura segue o tema salvo em toda a tela, corrigindo as faixas azuis no Bronze. No FM-1, Bronze é o padrão e a placa sobre fundo preto aparece na partida nos dois temas.
+- O Bronze combina osciloscópio, controles rotativos e indicadores de efeitos. As páginas de edição do FM-1 mostram os controles ativos. O desenho do envelope representa ataque e release em zero com segmentos verticais.
+- No SMK, abra GLOBAL, gire K2 e pressione PLAY para salvar o tema. No FM-1, abra GLO, gire SELECT e pressione PLAY para gravar as preferências.
+
+## Sincronismo
+
+- SMK-37 Pro e Elite enviam MIDI Clock a 24 pulsos por semínima na saída TRS. O relógio acompanha os quadros de áudio para evitar o afastamento progressivo entre pulsos e ataques. Em GLOBAL, K5 seleciona OFF, ARP (arpejador e sequenciador) ou ON (contínuo). K6 habilita Start e Stop. SAVE grava também os ajustes de partida.
+- FM-1 envia pulsos MIDI Clock pela USB durante o arpejador e o sequenciador. Em GLO, use K2 em ARP+SEQ. Não há envio de Start ou Stop no módulo.
+- A entrada de clock USB tem prioridade. Use uma única fonte de sincronismo.
+
+## Instalação
+
+- O instalador identifica o instrumento e separa primeira instalação de atualização. FACTORY apaga os dados e exige SMK original V016 ou FM-1 original V015. UPDATE mantém os timbres, favoritos e ajustes gravados da Beta 1. Faça backup e salve edições antes de começar.
+- A tela de gravação exibe AMBER 37, MARCUS PADRINI e o andamento. O firmware de origem pode exibir UPDATING antes da entrada do carregador. Aguarde a confirmação no navegador.
+- A coleção de 64 timbres e oito favoritos permanece a mesma. SMK-37 Elite continua experimental, sem teste em unidade física.
+
 # Beta 1 · R86 e F19
 
 ## FM-1 · F19 e ferramentas web

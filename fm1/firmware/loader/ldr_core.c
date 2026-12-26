@@ -9,7 +9,7 @@
  *   2. checks that the package's app area decrypts with THIS chip's key
  *      (taken from isd_config.ini in the device's own flash head), so a
  *      package for another key is refused before anything is erased;
- *   3. writes ONLY the app area [0x4000, 0x90000), sector by sector, skipping
+ *   3. writes ONLY the app area [0x4000, 0x90000), or to 0x78000 exclusive on update, sector by sector, skipping
  *      sectors that are already equal, and verifies each one; the flash head
  *      (SPL, isd_config) is never written;
  *   4. checks the CRC16 the package stores for flash.bin against everything it
@@ -38,7 +38,11 @@
 _Static_assert(LDR_APP_HI <= LDR_REC_LO && LDR_REC_HI <= 0xC0000u && LDR_APP_LO >= 0x4000u,
                "SMK loader windows must stay below BTIF / USRTRIM and above the head");
 #else
+#ifdef AMBER_UPDATE
+#define LDR_APP_HI 0x78000u
+#else
 #define LDR_APP_HI 0x90000u
+#endif
 #define LDR_REC_LO 0x93000u                     /* update records live above the app ... */
 #define LDR_REC_HI 0xFC000u                     /* ... and below Felucca's globals */
 #endif

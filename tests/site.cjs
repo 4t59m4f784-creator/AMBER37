@@ -4,7 +4,7 @@ const fs = require('node:fs'), assert = require('node:assert/strict')
 const {pathToFileURL} = require('node:url')
 const {chromium} = require('playwright')
 ;(async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,headless:true,args:['--mute-audio','--disable-background-networking']})
+ const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,headless:true,args:['--allow-file-access-from-files','--mute-audio','--disable-background-networking']})
  try{
  const page=await browser.newPage(), errors=[]
  await page.addInitScript(()=>Object.defineProperty(navigator,'requestMIDIAccess',{configurable:true,value:async()=>({inputs:new Map(),outputs:new Map()})}))
@@ -15,6 +15,7 @@ const {chromium} = require('playwright')
   if(why==='net::ERR_ABORTED'&&r.resourceType()==='media')return
   errors.push([r.url().slice(-55),why])
  })
+ await page.route('**/downloads/*.fwsc',route=>route.fulfill({path:'web/downloads/'+route.request().url().split('/').pop()}))
  const open=async file=>{await page.goto(pathToFileURL('web/'+file.split('?')[0]).href+(file.includes('?')?'?'+file.split('?')[1]:''));await page.waitForTimeout(100)}
  for (const [lang,file] of [['pt','index'],['en','en'],['es','es']]){
   for(const path of [file+'.html','manual/index.html?lang='+lang,'install/index.html?lang='+lang]){
@@ -63,11 +64,11 @@ const {chromium} = require('playwright')
     assert.match(notice,({pt:/unidade física/,en:/physical unit/,es:/unidad física/})[lang])
     const rows=page.locator('#links tr')
     assert.deepEqual(await rows.locator('td:first-of-type').allTextContents(),['016','016','015'])
-    assert.doesNotMatch(await rows.evaluateAll(rs=>rs.map(r=>r.innerText).join(' ')),/19844|19855/)
+    assert.doesNotMatch(await rows.evaluateAll(rs=>rs.map(r=>r.innerText).join(' ')),/\b\d{5}\b/)
     assert.equal(await page.locator('#links #eliteNotice').count(),1)
     for(const [i,key] of ['pro','elite','fm1'].entries()){
      const row=rows.nth(i), link=row.locator('a')
-     assert.equal(await link.getAttribute('href'),'../downloads/Amber37-Beta1-'+key+'-FACTORY.fwsc')
+     assert.equal(await link.getAttribute('href'),'../downloads/Amber37-Beta2-'+key+'-FACTORY.fwsc')
      assert.equal(await row.locator('#eliteNotice').count(),Number(key==='elite'))
      assert.equal(await link.getAttribute('aria-describedby'),key==='elite'?'eliteNotice':null)
     }
@@ -86,6 +87,7 @@ const {chromium} = require('playwright')
   function check(ok,why){if(!ok)throw Error(why)}
   const fails=f=>{try{f()}catch{return true}return false}
   const ids=text=>({text,model:text.split('_')[0]})
+  const stock=model=>packages.find(m=>m.kind==='FACTORY'&&m.name===model).origins[0]
   const port={name:'SMK-37 Pro'}, other={name:'Moog Sub 37'}
   const mock=inputs=>new Updater({inputs,outputs:[port]},()=>{})
   check(await mock([other]).find()===null,'Moog')
@@ -107,16 +109,16 @@ const {chromium} = require('playwright')
    const inputs=names.map(name=>({name,open:async()=>{}}))
    const outputs=names.map(name=>({name,open:async()=>{},send:bytes=>{
     sent.push([name,bytes])
-    const id=[0,0x59,0x11,0,0,0,...new TextEncoder().encode(model+'_016')]
+    const id=[0,0x59,0x11,0,0,0,...new TextEncoder().encode(stock(model))]
     while(id.length<34)id.push(0)
     inputs[2].onmidimessage({data:[240,...pack7(id),247]})
    }})).reverse()
    const d=await new Updater({inputs,outputs}).find()
-   check(d?.id.text===model+'_016'&&sent.length===1&&sent[0][0]===names[2]&&sent[0][1]===HS_QUERY,'Private handshake only')
+   check(d?.id.text===stock(model)&&sent.length===1&&sent[0][0]===names[2]&&sent[0][1]===HS_QUERY,'Private handshake only')
    d.link.close()
    check(await new Updater({inputs,outputs:outputs.concat(outputs)}).find().then(()=>false,e=>e.code==='ambiguous')&&sent.length===1,'duplicate outputs')
   }
-  const query=(model='SMK-37 Pro_016')=>{
+  const query=(model=stock(port.name))=>{
    const id=[0,0x59,0x11,0,0,0,...new TextEncoder().encode(model)]
    while(id.length<34)id.push(0)
    return {data:[240,...pack7(id),247]}
@@ -130,7 +132,7 @@ const {chromium} = require('playwright')
   }}))
   const usb={inputs,outputs}
   const found=await new Updater(usb).find()
-  check(found?.id.text==='SMK-37 Pro_016'&&found.pair.cable==='2'&&sent.length===3&&sent.every(a=>a[1]===HS_QUERY),'silent first cable')
+  check(found?.id.text===stock(port.name)&&found.pair.cable==='2'&&sent.length===3&&sent.every(a=>a[1]===HS_QUERY),'silent first cable')
   found.link.close()
   const again=new Updater(usb,null,{selected:found.pair})
   const retry=await again.find()
@@ -154,45 +156,66 @@ const {chromium} = require('playwright')
   $('ports').value='0';$('ports').onchange()
   await $('probe').onclick()
   check(queries===1&&!$('review').hidden&&$('picker').hidden&&$('write').disabled&&!$('ack').checked,'manual route needs model and consent')
-  unnamed.outputs[0].send=()=>unnamed.inputs[0].onmidimessage(query('SMK-37 Pro_015'))
+  unnamed.outputs[0].send=()=>unnamed.inputs[0].onmidimessage(query(port.name+'_unknown'))
   await $('find').onclick()
   $('ports').value='0';$('ports').onchange()
   await $('probe').onclick()
   check($('review').hidden&&$('write').disabled,'manual selection cannot bypass stock version')
-  check(packages.length===3,'models')
-  let n=0
+  check(packages.length===6,'models')
+  const sources={}
+  for(const prev of legacy){
+   const data=new Uint8Array(await (await fetch('../downloads/'+prev.file)).arrayBuffer())
+   await verify(data,prev)
+   sources[prev.key]=productOf(data)
+   check(await detect(prev.loader,prev.sha)===prev && (await detect(sources[prev.key]))?.kind==='UPDATE','legacy recovery')
+  }
   for(const m of packages){
-   const bytes=Uint8Array.from(atob(m.payload),x=>x.charCodeAt(0))
+   for(const id of [m.name+'_unknown',m.name,m.product+'0',stock(m.name)+' '])check(!await detect(id),'unknown source')
+  }
+  let n=0
+  for(const m of packages)for(const source of m.kind==="UPDATE"?[sources[m.key]]:m.origins){
+   const bytes=new Uint8Array(await (await fetch('../downloads/'+m.file)).arrayBuffer())
    const image=await verify(bytes,m)
    bytes[bytes.length-1]^=1
    check(await verify(bytes,m).then(()=>false,()=>true),'corrupt SHA')
-   check(detect(m.stock)===m && !detect(m.loader)&&detect(m.loader,m.sha)===m&&!detect(m.product),'origin')
-   const guard=guardFor(m,m.stock)
+   check(await detect(source)===m && !await detect(m.loader)&&await detect(m.loader,m.sha)===m&&!await detect(m.product),'origin')
+   const sibling=packages.find(x=>x.key===m.key&&x.kind!==m.kind)
+   check(await detect(m.loader,sibling.sha)===sibling,'resume package')
+   const guard=await guardFor(m,source)
    localStorage.removeItem(pending)
    check(fails(()=>guard('write',ids(m.loader))),'session')
    localStorage.setItem(pending,m.sha)
-   guard('start',ids(m.stock),m.product)
+   check(fails(()=>guard('start',ids(sibling.origins[0]||sources[m.key]),m.product)),'no mode switch')
+   guard('start',ids(source),m.product)
    guard('write',ids(m.loader))
-   for(const other of packages.filter(x=>x!==m)){
-    check(fails(()=>guard('start',ids(other.stock),m.product))&&fails(()=>guard('write',ids(other.loader)))&&!detect(m.loader,other.sha),'cross model')
+   for(const other of packages.filter(x=>x.key!==m.key)){
+    check(fails(()=>guard('start',ids(other.origins[0]||sources[other.key]),m.product))&&fails(()=>guard('write',ids(other.loader)))&&!await detect(m.loader,other.sha),'cross model')
    }
    localStorage.removeItem(pending)
    const link={close(){},send(){}}
-   Updater.prototype.find=async()=>({id:ids(m.stock),link})
+   Updater.prototype.find=async()=>({id:ids(source),link})
    Updater.prototype.waitFor=async f=>[m.loader,m.product].map(text=>({id:ids(text),link})).find(d=>f(d.id))
    const steps=[]
    Updater.prototype.serve=async(l,img,address)=>{check(img.length===image.length,'size');steps.push(address);return {finished:true}}
    await $('find').onclick()
+   check(($('consent').textContent===copy.consent)===(m.kind==='FACTORY'),'data warning')
    check($('eliteReview').hidden===(m.key!=='elite'),'Elite warning')
    check($('model').querySelector('option[value="elite"]').text.includes('Experimental'),'Elite option')
-   $('model').value=packages.find(x=>x!==m).key
+   $('model').value=packages.find(x=>x.key!==m.key).key
    $('ack').checked=true;checkUI()
    function checkUI(){$('ack').onchange()}
    check($('write').disabled,'label mismatch')
    $('model').value=m.key;checkUI()
    check(!$('write').disabled,'ready')
    await $('write').onclick()
-   check($('status').textContent==='✓ '+m.product&&steps.join()===[0xe0000000,0xf0000000].join()&&!localStorage.getItem(pending),$('log').textContent)
+   check($('status').textContent==='✓ '+m.name+' · Beta 2'&&steps.join()===[0xe0000000,0xf0000000].join()&&!localStorage.getItem(pending),$('log').textContent)
+   localStorage.setItem(pending,m.sha)
+   Updater.prototype.find=async()=>({id:ids(m.loader),link})
+   await $('find').onclick()
+   $('model').value=m.key;$('ack').checked=true;checkUI()
+   steps.length=0
+   await $('write').onclick()
+   check(steps.join()==='4026531840'&&!localStorage.getItem(pending),'resume')
    n++
   }
   return n+' two-stage simulations passed'

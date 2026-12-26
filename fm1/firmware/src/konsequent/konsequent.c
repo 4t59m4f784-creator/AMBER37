@@ -2586,3 +2586,11 @@ float ks_lfo_panel_phase(const ks_t *k, unsigned which)
 {
     return k->lfo[which & 1u].ph;
 }
+
+/* F22: read only. Same eligibility and rate as ks_render, Q8 BPM for USB. */
+unsigned ks_usb_clock_rate(const ks_t *k)
+{
+    if (k->midi_paused || !arp_active(k) || !k->nlatched ||
+        ((int)k->p[P_AR_PATTERN]==AP_SEQ && !k->seq_len)) return 0;
+    return (unsigned)(clock_bpm(k)*256.f+.5f);
+}

@@ -22,11 +22,28 @@ static volatile unsigned smk_controller_active;
 #define C_RED KC_ALERT
 #define C_CREAM KC_INK
 #define C_DIMT KC_DIM
-#include "smk_battery.h"
+
 
 #include "amber_program.h"
 enum { PG_PLAY, PG_OSC, PG_MIX, PG_FILTER, PG_ENV, PG_MOD1, PG_MOD2, PG_VOICE, PG_PRESET,
        PG_CHORUS, PG_DELAY, PG_REVERB, PG_ARP, PG_GLOBAL, PG_DIAG, PG_SAVE, PG_CAL, PG_COUNT };
+static unsigned bronze;
+enum { CL_BG=KC_BG, CL_INK=KC_INK, CL_DIM=KC_DIM, CL_LINE=KC_LINE, CL_ACCENT=KC_ACCENT, CL_ALERT=KC_ALERT };
+#undef KC_BG
+#define KC_BG (bronze?0x10a2u:CL_BG)
+#undef KC_INK
+#define KC_INK (bronze?0xff9bu:CL_INK)
+#undef KC_DIM
+#define KC_DIM (bronze?0xd613u:CL_DIM)
+#undef KC_LINE
+#define KC_LINE (bronze?0x62aau:CL_LINE)
+#undef KC_ACCENT
+#define KC_ACCENT (bronze?0xfdc5u:CL_ACCENT)
+#undef KC_ALERT
+#define KC_ALERT (bronze?0xfc48u:CL_ALERT)
+#if !defined(R88_SIM)
+#include "smk_battery.h"
+#endif
 static const char *const page_name[PG_COUNT] = {
     "PERFORMANCE", "OSCILLATORS", "MIXER", "FILTER", "ENVELOPES", "MODULATION 1", "MODULATION 2", "MONO / DUO",
     "PRESETS", "CHORUS", "DELAY", "REVERB", "ARP / SEQUENCE", "GLOBAL", "DIAGNOSTICS", "SAVE FAVORITE", "CALIBRATION"
@@ -65,7 +82,14 @@ typedef struct {
     uint32_t magic, serial;
     uint8_t used, have_boot, volume, bpm, midi, pad_level;
     saved_sound_t favorites[8], boot;
+    uint8_t clock_opts, clock_check; /* R86 trailing padding, same CRC window */
 } storage_t;
+_Static_assert(__builtin_offsetof(storage_t,clock_opts)==2426,"R86 settings");
+#include "amber_trs.h"
+unsigned ks_trs_snapshot(const ks_t *k);
+static volatile unsigned send_clock,send_st;
+
+static volatile unsigned trs_external,trs_stamp;
 
 typedef struct { uint8_t status, a, b, velocity; } event_t;
 
@@ -521,7 +545,7 @@ static void app_audio(int32_t *out, uint32_t n)
     static float mono[64];
     unsigned started = fm1_ticks();
 #ifdef AMBER_CONTROLLER
-    if (smk_controller_active || mm_wait_release) { memset(out,0,n*2u*sizeof(*out));return; }
+    if (smk_controller_active || mm_wait_release) { am_trs_block(0,started,n); memset(out,0,n*2u*sizeof(*out));return; }
 #endif
     if (!initialized) return;
     if (recover_seen != recover_epoch) {
@@ -542,11 +566,12 @@ static void app_audio(int32_t *out, uint32_t n)
         gain_q12 = 0;
         arp_export();
     }
-    if (fault_muted) return;
-    if (save_mute && gain_flat) return;
+    if (fault_muted) {am_trs_block(0,started,n);return;}
+    if (save_mute && gain_flat) {am_trs_block(0,started,n);return;}
     if (reload_seen != reload_epoch && gain_q12 == 0) {
         /* The DMA half is already zeroed. Give the preset its own silent half
            rather than charging the preset copy and the new voice to one deadline. */
+        am_trs_block(send_clock==2 && !trs_external && !ext_clock && !sync_pending ? am_trs_cmd & (AM_RUN-1u) : 0, started,n);
         set_engine_sound();
         patch_peak=patch_voice=patch_fx=patch_other=patch_blocks=patch_guard=patch_mask=0;
         patch_late_base=late_blocks; patch_bad_base=invalid_samples;
@@ -568,6 +593,12 @@ static void app_audio(int32_t *out, uint32_t n)
     xp_block();
     unsigned tempo = ext_clock ? ext_bpm : bpm;
     ks_transport(engine, sync_audio(started,n), 0.0, 0);
+    unsigned mode=send_clock, transport=send_st;
+    if((mode || transport) && !trs_external && !ext_clock && !sync_pending){
+        unsigned state=ks_trs_snapshot(engine);
+        unsigned rate=(mode==2 || (mode && (state&AM_RUN))) ? state&(AM_RUN-1u) : 0;
+        am_trs_block(rate | (transport ? state&AM_RUN : 0),started,n);
+    }else am_trs_block(0,started,n);
     int target = save_mute || reload_seen != reload_epoch || actual_quality != quality ? 0 : (int)(volume * volume * 34u / 100u);
     gain_flat = 0;
     int wet=load_guard!=2u && !flushing && !dual_locked;
@@ -853,6 +884,9 @@ static void storage_read(void)
         storage.bpm = 120;
         storage.pad_level = 65;
     }
+    unsigned opts=storage.clock_opts;
+    if((opts&0xe8u)!=0xc8u || (opts&3u)==3u || storage.clock_check!=(opts^255u))opts=0;
+    bronze=(opts>>4)&1u;send_clock=opts&3u;send_st=(opts>>2)&1u;
     travel = saved_arc(&storage);
     volume = limitu(storage.volume, 100);
     bpm = storage.bpm >= 40 && storage.bpm <= 240 ? storage.bpm : 120;
@@ -883,10 +917,13 @@ static int writable_sector(uint32_t addr)
     return 1;
 }
 
-enum { SAVE_FAV, SAVE_BOOT, SAVE_ARC, SAVE_PRESET };
+enum { SAVE_FAV, SAVE_BOOT, SAVE_ARC, SAVE_PRESET, SAVE_THEME };
 static void storage_write(unsigned mode)
 {
-    unsigned boot=mode==SAVE_BOOT, arc=mode==SAVE_ARC;
+    unsigned boot=mode==SAVE_BOOT, arc=mode==SAVE_ARC,theme=mode==SAVE_THEME;
+    unsigned saved=storage.clock_opts;
+    if((saved&0xe8u)!=0xc8u || (saved&3u)==3u || storage.clock_check!=(saved^255u))saved=0xc8u;
+    if(theme && ((saved>>4)&1)==bronze){say("THEME UNCHANGED");return;}
     unsigned arc_value=page==PG_CAL?arc_edit:travel;
     if (arc && learning) { say("K5 LEFT  SET ARC"); return; }
     if (arc && arc_value==saved_arc(&storage)) { say("ARC UNCHANGED"); return; }
@@ -911,8 +948,11 @@ static void storage_write(unsigned mode)
     static seq_bank_t pending_songs;
     next_state=storage;
     pending_songs=songs;
-    if(!arc) song_pack(&pending_songs.slot[boot?8u:save_slot],engine);
-    if (arc) {
+    if(!arc && !theme) song_pack(&pending_songs.slot[boot?8u:save_slot],engine);
+    if(theme){
+        next_state.clock_opts=(saved&0xefu)|(bronze<<4);
+        next_state.clock_check=next_state.clock_opts^255u;
+    }else if (arc) {
         next_state.boot.arc_byte=(uint8_t)(arc_value-12u);
         next_state.favorites[0].arc_byte=0xA7;
         next_state.favorites[1].arc_byte=next_state.boot.arc_byte^255u;
@@ -927,11 +967,16 @@ static void storage_write(unsigned mode)
     next_state.bpm = (uint8_t)bpm;
     next_state.midi = (uint8_t)midi_ch;
     next_state.pad_level = (uint8_t)pad_level;
+    if(boot){
+        next_state.clock_opts=0xc8u|send_clock|(send_st<<2)|(bronze<<4);
+        next_state.clock_check=next_state.clock_opts^255u;
+    }
     }
     next_state.serial++;
     int err = song_commit(at,&next_state,&pending_songs);
-    if (!err) { storage = next_state; songs=pending_songs; save_side = next; if(!arc)active_recall=recall_song=boot?8u:save_slot; }
+    if (!err) { storage = next_state; songs=pending_songs; save_side = next; if(!arc && !theme)active_recall=recall_song=boot?8u:save_slot; }
     save_mute = 0;
+    if(theme){say(err?"SAVE FAILED":"THEME SAVED");return;}
     if (arc) { if(!err)travel=arc_value; say(err ? "SAVE FAILED" : "ARC SAVED"); return; }
     if (!err && !boot) { pr_current=PR_NONE; favorite = save_slot; copy_name(panel.name, draft_name); clean_edit(); }
     goto_page(boot ? PG_GLOBAL : PG_PLAY);
@@ -1041,6 +1086,7 @@ static void poll_notes(void)
     unsigned count = 0;
     while (count++ < 64 && midi_get(&st,&a,&b)) {
         if (st == 0xF8u) {
+            trs_stamp=fm1_ms;trs_external=1;
             sync_receive(AM_RX_STAMP);
             if (sync_pending) {
                 queue_event(0xF5u,sync_pending,0);
@@ -1065,6 +1111,7 @@ static void poll_notes(void)
             queue_event(type,a,b);
 
     }
+    if (trs_external && fm1_ms-trs_stamp>500u) trs_external=0;
     if (ext_clock && fm1_ms-ext_stamp > 500u) { ext_clock=0; sync_count=0; }
     if (sync_pending && fm1_ms-sync_armed_at>500u) sync_pending=0;
     if (arp_lost) { arp_lost = 0; send_panic(); }
@@ -1359,12 +1406,15 @@ static void turn(unsigned knob, int step, int edges)
         ui_dirty=1;return;
     }
     if (page == PG_GLOBAL) {
+        if(knob==1 && step){bronze=step>0;message=0;}
         if (knob == 0) bpm = 40 + limitu((int)bpm-40+step,200);
         if (knob == 2) {
             unsigned next = limitu((int)midi_ch+step,16);
             if (next != midi_ch) { send_panic(); midi_ch = next; }
         }
         if (knob == 3) pad_level = limitu((int)pad_level+step*3,100);
+        if (knob == 4) send_clock=limitu((int)send_clock+(step>0)-(step<0),2);
+        if (knob == 5) send_st=limitu((int)send_st+step,1);
         ui_dirty = 1;
         return;
     }
@@ -1523,7 +1573,7 @@ static void panel_buttons(unsigned pressed, unsigned released)
     if (pressed & (1u<<BTN_ARP)) arp_button();
     if (pressed & (1u<<BTN_PLAY)) {
         if (page == PG_CAL) storage_write(SAVE_ARC);
-        else if(page==PG_GLOBAL) say("SAVE FOR BOOT");
+        else if(page==PG_GLOBAL) storage_write(SAVE_THEME);
         else if (page == PG_SAVE) confirm_save();
         else playback_button();
     }
@@ -1702,12 +1752,12 @@ static void pad_poll(void)
 
 static void cv_label(int x,int y,const char *text,uint16_t ink)
 {
-    cv_lcd_text(x,y,text,ink);
+    cv_lcd_text_on(x,y,text,ink,KC_BG);
 }
 
 static void draw_value(unsigned idx,const char *label,const char *value,unsigned use)
 {
-    int y = 9+(int)idx*25;
+    int y = page==PG_GLOBAL ? 1+(int)idx*20 : 9+(int)idx*25;
     cv_label(14,y,label,KC_DIM);
     int w = lcd_text_width(value);
     cv_label(w > 180 ? 8 : 225-w,y,value,use ? KC_ACCENT : KC_INK);
@@ -1790,7 +1840,7 @@ static void panel_service(void)
     led_stamp=now;
     panel_leds(gap);
 }
-static void panel_blit(unsigned y)
+static void panel_region(unsigned x,unsigned y)
 {
     /* 12 rows of RGB565 at 12 MHz take 3.84 ms plus window setup.
      * Keep the original pixel buffer immutable until the final DMA
@@ -1800,10 +1850,11 @@ static void panel_blit(unsigned y)
         if(rows>12u)rows=12u;
         lcd_sync();
         panel_service();
-        lcd_blit(0,y+r,cv_w,rows,cv_px+r*cv_w);
+        lcd_blit(x,y+r,cv_w,rows,cv_px+r*cv_w);
     }
 }
 
+static void panel_blit(unsigned y){panel_region(0,y);}
 static void seq_strip_update(void){
     unsigned state=seq_strip_state();
     if(state==strip_last){strip_draw_time=fm1_ms;return;}
@@ -1922,7 +1973,7 @@ static void draw_param_list(void)
     if (row+4 < count) cv_label(205,105,">",KC_ACCENT);
 }
 
-static void draw_scope(void)
+static void draw_scope(int y_center)
 {
     int16_t frame[64];
     unsigned irq = fm1__lock();
@@ -1934,11 +1985,11 @@ static void draw_scope(void)
         if (frame[i] < lo) lo = frame[i];
         if (frame[i] > hi) hi = frame[i];
     }
-    const int y_center = 68, height = 50, span = hi - lo;
+    const int height = bronze?44:50, span = hi - lo;
     const int gain = span > 2 ? (height << 20) / span : 0;
     const int base = gain ? y_center + height/2 : y_center;
     int y = base - (((frame[0] - lo) * gain) >> 20);
-    cv_rect(14,y_center,212,1,KC_LINE);
+    if(!bronze)cv_rect(14,y_center,212,1,KC_LINE);
     for (unsigned i = 1; i < 64; i++) {
         int next = base - (((frame[i] - lo) * gain) >> 20);
         cv_line(14+(int)(i-1u)*211/63,y,14+(int)i*211/63,next,KC_ACCENT);
@@ -1955,15 +2006,60 @@ static void stage_text(int x,int y,const char *s,int w,int h,unsigned c){
             if(LCD_DOTS[ch-32][j]&(16u>>i))cv_rect(x+i*w,y+j*h,w,h,c);
     }
 }
+/* R88: only the foreground owns this cache. Always repaint transient views.
+ * No framebuffer, no checksums, and no drawing from either audio core. */
+#include "bronze88.h"
+static unsigned ui_valid,trace_at;
 static void draw_ui(void)
 {
-    char v[24], slot[8];
-    int card=card_on && fm1_ms-card_at<900u && !fault_muted && !perf_visible() && !xp_visible();
+    char v[24],slot[8];
+    unsigned play=page==PG_PLAY,seq=seq_strip_active(),now=fm1_ms;
+    unsigned transient=perf_visible()||xp_visible();
+    unsigned card=play && card_on && now-card_at<900u && !fault_muted && !transient && !edited();
+    unsigned ordinary=play || (page>=PG_OSC && page<=PG_VOICE) ||
+        (page>=PG_CHORUS && page<=PG_GLOBAL && !seq_grid_active());
+    if(play && card && bronze)card=0;
+    unsigned gold_view=bronze && (ordinary || page==PG_CAL) && !card;
     const char *mode=panel.p[P_DUO]>.5f?"DUO":"MONO";
     if(pr_current<PR_NONE)pr_label(slot,pr_current);
     else if(favorite<8)fav_label(slot,favorite);
     else memcpy(slot,"---",4);
+    typedef struct {
+        unsigned theme,fastbank,mix,pg,sub,bat,card,slot,fav,dirty,duo,xp,dry,seq,external,tempo,mask;
+        int oct;
+        char name[17];
+    } heading;
+    static heading prev;
+    heading h={bronze,enc_bank,page==PG_REVERB?panel.fx[KF_REV_MIX]:page==PG_DELAY?panel.fx[KF_DLY_MIX]:0,page,row,smk_battery_level,card,pr_current,favorite,edited(),panel.p[P_DUO]>.5f,
+        xp_available()?1+xp_view:0,fx_dry,seq,seq?ext_clock:0,seq?(ext_clock?ext_bpm:bpm):0,panel.mask,local_octave,{0}};
+    memcpy(h.name,panel.name,sizeof h.name);
+    int full=!ordinary || !ui_valid || prev.theme!=bronze || prev.card!=card || prev.fastbank!=enc_bank || prev.pg!=page || prev.sub!=row;
+    int title=full || memcmp(&prev,&h,sizeof h);
+    prev=h;
+    ui_valid=ordinary;
+    static sound_t previous;
+    static unsigned setup[9];
+    unsigned values[]={bpm,ext_bpm,ext_clock,midi_ch,pad_level,send_clock,send_st,enc_bank,seq_record};
+    int body=title || (!play && (memcmp(&panel,&previous,sizeof panel) || memcmp(values,setup,sizeof values)));
+    if(!play && body){previous=panel;memcpy(setup,values,sizeof values);}
+    static unsigned footer[10];
+    unsigned f[]={volume,bank,enc_bank,ext_clock,ext_clock?ext_bpm:bpm,seq,load_guard,fault_muted,transient,midi_ch};
+    static const char *notice;
+    const char *msg=message && now-notice_start<2000u?message:0;
+    int bottom=full || (bronze && play && title) || transient || notice!=msg || memcmp(footer,f,sizeof f) || (!play && body);
+    if(gold_view && page==PG_FILTER){
+        static float slope88,track88;
+        bottom=full || transient || footer[8] || msg || notice || fault_muted || footer[7] ||
+            slope88!=panel.p[P_SLOPE] || track88!=panel.p[P_KBTRACK];
+        slope88=panel.p[P_SLOPE];track88=panel.p[P_KBTRACK];
+    }
+    notice=msg;memcpy(footer,f,sizeof f);
+    if(title){
     cv_begin(240,56,KC_BG);
+    if(gold_view){
+        bronze_top(seq);
+        if(play)bronze_title(slot);else bronze_page();
+    }else{
     cv_label(14,8,APP_NAME,KC_ACCENT);
     if(xp_available())cv_label(86,8,xp_view?"XP":"FAV",KC_ACCENT);
     if(fx_dry)cv_label(119,8,"FX DRY",KC_ALERT);
@@ -2004,14 +2100,28 @@ static void draw_ui(void)
         cv_rect(12,33,216,18,KC_ACCENT);
         cv_lcd_text_on(14,35,seq_grid_active()?"SEQUENCER":page_name[page],KC_BG,KC_ACCENT);
     }
+    }
     panel_blit(0);
-
+    }
+    if(gold_view){
+        if(play){
+            if(full || now-trace_at>=100u){
+                trace_at=now; cv_begin(240,52,KC_BG);
+                cv_rect(6,0,228,52,KC_LINE);
+                cv_rect(7,1,226,50,0x0841);
+                for(int j=1;j<8;j++)cv_rect(6+j*228/8,1,1,50,0x20e2);
+                for(int j=13;j<52;j+=13)cv_rect(7,j,226,1,0x3123);
+                draw_scope(26);panel_blit(56);
+            }
+            bronze_play(full);
+        }else if(body)knobs88(full);
+    }else if(body){
     cv_begin(240,120,KC_BG);
     if (page == PG_PLAY) {
         if(card){
             stage_text(-1,1,slot,7,7,KC_ACCENT);
             cv_label(79,100,mode,KC_ACCENT);
-        }else draw_scope();
+        }else draw_scope(68);
         stage_text(-1,card?58:13,panel.name,lcd_text_width(panel.name)<=96?3:2,card?4:3,KC_INK);
         char oct[]="OCT +0";
         if(local_octave<0)oct[4]='-';
@@ -2035,10 +2145,11 @@ static void draw_ui(void)
         }
     } else if (page == PG_GLOBAL) {
         numeric(v,bpm);draw_value(0,"K1  BPM",v,1);
-        numeric(v,ext_bpm);draw_value(1,ext_clock?"CLOCK EXT BPM":"CLOCK",ext_clock?v:"INTERNAL",1);
+        draw_value(1,"K2  THEME","CLASSIC",1);
         numeric(v,midi_ch);draw_value(2,"K3  MIDI",midi_ch?v:"OMNI",1);
         numeric(v,pad_level);draw_value(3,"K4  PAD LEVEL",v,1);
-        cv_label(14,104,"GLOBE  MIDI MODE",KC_DIM);
+        draw_value(4,"K5 SEND CLOCK",send_clock==2?"ON":send_clock?"ARP":"OFF",1);
+        draw_value(5,"K6 SEND ST/STP",send_st?"ON":"OFF",1);
     } else if (page == PG_CAL) {
         numeric(v,learning?(unsigned)(travel_count<0?-travel_count:travel_count):arc_edit);
         draw_value(0,learning?"K1  LEARN":arc_edit==travel?"K1  ARC":"K1  ARC *",v,1);
@@ -2087,7 +2198,15 @@ static void draw_ui(void)
         }
     } else draw_param_list();
     panel_blit(56);
-
+    if(play)trace_at=now;
+    }else if(play && !card && now-trace_at>=100u){
+        trace_at=now;
+        cv_begin(240,51,KC_BG); draw_scope(25); panel_blit(99);
+    }
+    if(!bottom){
+        if(seq && now-strip_draw_time>=8u)seq_strip_update();
+        return;
+    }
     cv_begin(240,64,KC_BG);
     cv_rect(14,0,212,1,KC_LINE);
     if(page==PG_SAVE && !fault_muted){
@@ -2103,6 +2222,7 @@ static void draw_ui(void)
         cv_label(12,37,"SCALE            HOME",KC_DIM);
         panel_blit(176);return;
     }
+    if(bronze && play && !transient && !msg)smk_battery_icon(136,10);
     if(seq_strip_active()){
         if(xp_visible())xp_draw();
         else if(perf_visible())perf_draw();
@@ -2118,6 +2238,10 @@ static void draw_ui(void)
     if(xp_visible()){xp_draw();panel_blit(176);return;}
     if(perf_visible()){
         perf_draw();panel_blit(176);return;
+    }
+    if(gold_view && !fault_muted && !msg &&
+       (page==PG_GLOBAL || page==PG_ENV || page==PG_FILTER || page==PG_MIX || (page==PG_OSC && row==4 && !enc_bank))){
+        bronze_bottom();panel_blit(176);return;
     }
     cv_label(14,9,bank_name[bank],KC_INK);
     numeric(v,volume);
@@ -2148,7 +2272,7 @@ static void draw_ui(void)
         } else cv_label(14,38,lat?"SCALE LATCH ON":"SCALE LATCH OFF",KC_DIM);
     } else if (page == PG_GLOBAL) cv_label(14,38,ext_clock?"EXT CLOCK ACTIVE":
 #ifdef AMBER_CONTROLLER
-        "SAVE BOOT   SCALE MIDI"
+        "PLAY THEME    SAVE BOOT"
 #else
         "SAVE FOR BOOT"
 #endif
@@ -2167,17 +2291,28 @@ static void draw_ui(void)
     } else if (page == PG_ENV) {
         int amp=row==0 || (row>=8 && row<20);
         const float *p=panel.p+(amp?P_AEG:P_FEG);
-        int a = 81+(int)(p[E_A]*32.0f), d = a+12+(int)(p[E_D]*25.0f);
-        int r = 214-(int)(p[E_R]*30.0f), h = 55-(int)(p[E_S]*28.0f);
+        int a = 70+(int)(p[E_A]*43.0f), d = a+(int)(p[E_D]*37.0f);
+        int r = 218-(int)(p[E_R]*34.0f), h = 55-(int)(p[E_S]*28.0f);
         cv_label(14,39,amp ? "AMP" : "FILTER",KC_DIM);
         cv_line(70,55,a,26,KC_ACCENT); cv_line(a,26,d,h,KC_ACCENT);
         cv_line(d,h,r,h,KC_ACCENT); cv_line(r,h,218,55,KC_ACCENT);
     }
     else {
         numeric(v,ext_clock ? ext_bpm : bpm);
-        cv_label(14,38,ext_clock ? "EXT BPM" : "BPM",KC_DIM);
-        cv_label(84,38,v,KC_INK);
-        cv_label(156,38,enc_bank ? "KNOB A" : "KNOBS",KC_DIM);
+        if(bronze && play){
+            cv_label(8,38,ext_clock?"EXT":"BPM",KC_DIM);
+            cv_label(39,38,v,KC_INK);
+            cv_label(73,38,"MIDI",KC_DIM);
+            numeric(v,midi_ch);
+            cv_label(111,38,midi_ch?v:"OMNI",KC_ACCENT);
+            char oct[]={local_octave<0?'-':'+',(char)('0'+(local_octave<0?-local_octave:local_octave)),0};
+            cv_label(154,38,oct,KC_INK);
+            cv_label(182,38,enc_bank?"KNOB A":"KNOBS",KC_DIM);
+        }else{
+            cv_label(14,38,ext_clock ? "EXT BPM" : "BPM",KC_DIM);
+            cv_label(84,38,v,KC_INK);
+            cv_label(156,38,enc_bank ? "KNOB A" : "KNOBS",KC_DIM);
+        }
     }
     panel_blit(176);
 }
@@ -2302,8 +2437,7 @@ static void app_idle(void)
     }
 }
 
-/* The LCD has already been cleared to KC_BG by platform.c.
- * Submit just the central strip by DMA. Normal polling continues. */
+/* lcd_init leaves the SMK panel black until storage_read selects the theme. */
 static const uint8_t splash_dots[26][7] = {
     {0x3f, 0x1c, 0x0e, 0xff, 0x9f, 0xf7, 0xfc},
     {0x7f, 0x9e, 0x1e, 0xff, 0xdf, 0xf7, 0xfe},
@@ -2334,8 +2468,12 @@ static const uint8_t splash_dots[26][7] = {
 };
 static void draw_splash(void)
 {
+    lcd_fill(0,0,240,240,KC_BG);
     cv_begin(240,104,KC_BG);
-    for (unsigned y=0;y<26;y++)
+    if(bronze){
+        for(unsigned y=0;y<18;y++)for(unsigned x=0;x<106;x++)cv_rect(14+2*x,22+2*y,2,2,gold_pixel(y*106+x));
+        cv_label(64,70,"MARCUS PADRINI",KC_INK);
+    }else for (unsigned y=0;y<26;y++)
         for (unsigned x=0;x<55;x++)
             if (splash_dots[y][x>>3] & (128u>>(x&7u))) {
                 cv_rect(10+4*x,4*y,4,4,RGB(64,96,128));
@@ -2351,8 +2489,11 @@ static void draw_splash(void)
 #endif
 }
 
+#include "init88.h"
 static void app_main(void)
 {
+    restore_fonts();
+    restore_band32();
 #ifdef AMBER_CORE_PROBE
     if(dual_request)draw_text_box(0,110,240,&FONT_S,"C1 SYNTH",C_WHITE,1);
 #endif
@@ -2380,7 +2521,7 @@ static void app_main(void)
         platform_poll();
         input_paused = 0;
 #ifdef AMBER_CONTROLLER
-        if (controller_service())continue;
+        if (controller_service()){ui_valid=0;continue;}
 #endif
         pad_poll();
         poll_notes();
@@ -2392,7 +2533,7 @@ static void app_main(void)
 #endif
         if (pressed) splash_active = 0;
 #ifdef AMBER_CONTROLLER
-        if(controller_entry(pressed))continue;
+        if(controller_entry(pressed)){ui_valid=0;continue;}
 #endif
         panel_buttons(pressed,released);
         if(!xp_live())xp_down=0;

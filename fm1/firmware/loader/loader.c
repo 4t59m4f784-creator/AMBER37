@@ -29,7 +29,11 @@
  * driver also refuses every protected range on its own, FL_GUARD) */
 #define FL_RANGE_OK(off, n) FL_LDR_RANGE_OK(off, n)
 #else
+#ifdef AMBER_UPDATE
+#define FL_RANGE_OK(off, n) (FL_IN(off, n, 0x4000u, 0x78000u) || FL_IN(off, n, 0x93000u, 0xb9000u) || FL_IN(off,n,0xdf000u,0xFC000u))
+#else
 #define FL_RANGE_OK(off, n) (FL_IN(off, n, 0x4000u, 0x90000u) || FL_IN(off, n, 0x93000u, 0xb9000u) || FL_IN(off,n,0xdf000u,0xFC000u))
+#endif
 #endif
 #include "fm1_flash.h"
 #include "../src/libc.c"

@@ -20,7 +20,11 @@
 #define T_ERASE_HI 0xC0000u                 /* nothing erased at or above (BTIF, USRTRIM, ...) */
 #else
 #define FELUCCA_ID "ota-FM-1_900"
+#ifdef AMBER_UPDATE
+#define T_APP_HI 0x78000u
+#else
 #define T_APP_HI 0x90000u
+#endif
 #define T_REC 0xE4F00u
 #define T_ERASE_HI 0xFC000u
 #endif
@@ -197,15 +201,15 @@ static int protect_ok(void)
     return 1;
 }
 #else
-static uint8_t guard1[0x3000],guard2[0x26000];
+static uint8_t guard1[0x93000u-T_APP_HI],guard2[0x26000];
 static void protect_fill(void) {
-    for(unsigned i=0x90000;i<0x93000;i++)nor[i]=(uint8_t)(i*3+15);
+    for(unsigned i=T_APP_HI;i<0x93000;i++)nor[i]=(uint8_t)(i*3+15);
     memset(nor+0xb9000,0xa5,sizeof guard2);
     put_record_at(0x7af00);put_record_at(0x89f00);put_record_at(0xb9f00);put_record_at(0xd2f00);
-    memcpy(guard1,nor+0x90000,sizeof guard1);memcpy(guard2,nor+0xb9000,sizeof guard2);
+    memcpy(guard1,nor+T_APP_HI,sizeof guard1);memcpy(guard2,nor+0xb9000,sizeof guard2);
 }
 static int protect_ok(void) {
-    return !memcmp(guard1,nor+0x90000,sizeof guard1) && !memcmp(guard2,nor+0xb9000,sizeof guard2);
+    return !memcmp(guard1,nor+T_APP_HI,sizeof guard1) && !memcmp(guard2,nor+0xb9000,sizeof guard2);
 }
 #endif
 
@@ -223,7 +227,9 @@ int main(int argc, char **argv)
     /* device: OLD installed, plus a valid update record at 0xE4F00 */
     memset(nor, 0xFF, sizeof nor);
     memcpy(nor, old + ofo, T_APP_HI);
+#ifndef AMBER_UPDATE
     memset(nor+0x5000,0x5a,T_APP_HI-0x5000);
+#endif
     protect_fill();
 
 #if !BOARD_SMK37

@@ -23,7 +23,7 @@ function btn(id,cls=''){return '<button id="'+id+'" class="'+cls+'">'+(buttons[i
 const local=tr('Lista local','Local list','Lista local')
 const stored=tr('No instrumento','On device','En el instrumento')
 const bankText=tr('Banco','Bank','Banco')
-$('app').innerHTML='<div class="title"><div><div class="cap">Amber 37 / Beta 1</div><h1>Librarian</h1></div><div class="row"><span class="connection" id="connection"></span>'+btn('connect','primary')+'</div></div>'+
+$('app').innerHTML='<div class="title"><div><div class="cap">Amber 37 / Beta 2</div><h1>Librarian</h1></div><div class="row"><span class="connection" id="connection"></span>'+btn('connect','primary')+'</div></div>'+
  '<p class="intro">'+tr('Ao conectar, a Librarian lê as 128 posições do instrumento. Sem conexão, explore os 64 timbres de fábrica e 64 posições INIT. O asterisco indica uma alteração local.','Connecting reads all 128 slots from the instrument. Offline, explore 64 factory presets and 64 INIT slots. An asterisk marks a local change.','Al conectar, Librarian lee las 128 posiciones del instrumento. Sin conexión, explora 64 sonidos de fábrica y 64 posiciones INIT. El asterisco indica un cambio local.')+'</p>'+
  '<div id="views" class="row" hidden><button id="saved">'+stored+'</button><button id="draft">'+local+'</button></div><div class="bar row">'+btn('import')+'<input type="file" accept=".json" hidden id="file">'+btn('group')+btn('export')+btn('restore')+btn('undo')+'</div>'+
  '<div class="row info"><p role="status" id="msg"></p><strong id="count"></strong></div>'+
@@ -34,7 +34,7 @@ $('app').innerHTML='<div class="title"><div><div class="cap">Amber 37 / Beta 1</
  '<div class="row bottom">'+btn('one')+btn('init')+'</div></aside></section>'+
  '<section class="hardware"><h2>USB MIDI · SMK-37 / FM-1</h2><p>'+tr('Conecte o FM-1 ou o SMK em modo synth por USB e leia as 128 posições antes de organizar os sons do instrumento. Exporte uma cópia de segurança. Os favoritos são independentes e ficam intactos.','Connect your FM-1 or your SMK in synth mode via USB and read all 128 slots before organizing the sounds on your instrument. Export a backup. Favorites are independent and remain untouched.','Conecta el FM-1 o el SMK en modo synth por USB y lee las 128 posiciones antes de organizar los sonidos del instrumento. Exporta una copia de seguridad. Los favoritos son independientes y quedan intactos.')+'</p>'+
  '<div class="row">'+btn('read')+btn('fetch')+btn('live')+btn('wheel')+btn('write')+btn('send','primary')+'</div><p id="usbInfo" aria-live="polite"></p>'+
- '<small>'+tr('Chrome ou Edge em HTTPS ou localhost. Use a F19 no FM-1 ou a R86 no SMK-37 Pro ou Elite. SMK-37 Elite experimental, sem teste físico.','Use Chrome or Edge over HTTPS or localhost. Use F19 on FM-1 or R86 on SMK-37 Pro or Elite. SMK-37 Elite is experimental and has not been tested on hardware.','Usa Chrome o Edge por HTTPS o localhost. Usa F19 en el FM-1 o R86 en el SMK-37 Pro o Elite. SMK-37 Elite experimental, sin prueba física.')+'</small></section>'
+ '<small>'+tr('Chrome ou Edge em HTTPS ou localhost. Use o modo synth no SMK-37. SMK-37 Elite experimental, sem teste físico.','Use Chrome or Edge over HTTPS or localhost. Use synth mode on the SMK-37. SMK-37 Elite is experimental and has not been tested on hardware.','Usa Chrome o Edge por HTTPS o localhost. Usa el modo synth en el SMK-37. SMK-37 Elite experimental, sin prueba física.')+'</small></section>'
 let pos=startSlot,bank=clone(factory),dirty=new Set(),busy=false,link,access,token=0
 let fromDevice=false
 const snapshot=[]
@@ -154,7 +154,7 @@ bind('play',()=>handoff(visible()[pos],pos,'simulator'))
 bind('one',()=>saveOne(visible()[pos],pos))
 function exportBank(group){
  const slots=visible().map(record),base=pos&~15
- download('Amber37-'+(group?label(pos)[0]:'128')+'-'+Date.now(),{format:group?'amber37-group-1':'amber37-bank-1',firmware:link?.family==='FM-1'?'F19':'R86',time:new Date().toISOString(),readFromDevice:known.size,localChanges:fromDevice?[]:[...dirty].map(label),slots:group?slots.slice(base,base+16):slots})
+ download('Amber37-'+(group?label(pos)[0]:'128')+'-'+Date.now(),{format:group?'amber37-group-1':'amber37-bank-1',firmware:link?.family||'Amber 37',time:new Date().toISOString(),readFromDevice:known.size,localChanges:fromDevice?[]:[...dirty].map(label),slots:group?slots.slice(base,base+16):slots})
  say(fromDevice?stored:tr('Lista local exportada.','Local list exported.','Lista local exportada.'))
 }
 bind('group',()=>exportBank(true));bind('export',()=>exportBank(false))
@@ -224,7 +224,7 @@ bind('connect',async()=>{
   const {family}=await request(0)
   if((prefix(input)==='FM1'&&family!=='FM-1')||(prefix(input).startsWith('SMK')&&family!=='SMK-37'))throw Error(disconnected)
   link.family=family
- }catch(e){link=null;throw Error(e.message+' '+tr('Confira a versão do firmware.','Check your firmware version.','Comprueba la versión del firmware.')+' FM-1 F19 · SMK-37 R86')}
+ }catch(e){link=null;throw Error(e.message+' '+tr('Confira a versão do firmware.','Check your firmware version.','Comprueba la versión del firmware.'))}
  access.onstatechange=()=>{
   if(link&&(input.state!=='connected'||output.state!=='connected')){
    link=null;known.clear();snapshot.length=0;fromDevice=false;showUSB(disconnected);if(!busy)redraw()

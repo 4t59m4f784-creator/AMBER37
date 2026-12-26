@@ -653,7 +653,7 @@ void fm1_cstart(void)
 #endif
     ota_boot_cleanup();
     lcd_init();
-    lcd_fill(0, 0, 240, 240, C_SYSTEM_BG);
+    lcd_fill(0, 0, 240, 240, 0 /* black splash */);
     fm1_input_init();
     fm1_adc_init();
 #if BOARD_SMK37

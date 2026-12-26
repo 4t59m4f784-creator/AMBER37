@@ -678,7 +678,9 @@ void fm1_cstart(void)
 #endif
     ota_boot_cleanup();
     lcd_init();
+#if !(KONSEQUENT_BOARD && BOARD_SMK37)
     lcd_fill(0, 0, 240, 240, C_SYSTEM_BG);
+#endif
     fm1_input_init();
     fm1_adc_init();
 #if BOARD_SMK37

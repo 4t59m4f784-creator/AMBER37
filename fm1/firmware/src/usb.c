@@ -162,6 +162,9 @@ static volatile uint32_t so_w, so_r;
 static uint32_t midi_in_q[MQ], midi_out_q[MQ];
 #if defined(KONSEQUENT_BOARD) && !defined(FELUCCA_LOADER)
 static unsigned am_clock_stamps[MQ], am_rx_stamp;
+#ifdef AMBER_USB_CLOCK
+#include "amber_usb_clock.h"
+#endif
 #define AM_RX_STAMP am_rx_stamp
 #endif
 static volatile uint32_t mi_w, mi_r, mo_w, mo_r;
@@ -838,6 +841,9 @@ static void midi_in_event(uint32_t pkt)
 #endif
     }
     if (cin == 0xFu && (st == 0xF8u || st == 0xFAu || st == 0xFBu || st == 0xFCu)) {   /* clock, transport */
+#ifdef AMBER_USB_CLOCK
+        am_clock_input(fm1_ticks());
+#endif
         if (mi_w - mi_r < MQ) {
 #if defined(KONSEQUENT_BOARD) && !defined(FELUCCA_LOADER)
             am_clock_stamps[mi_w % MQ]=fm1_ticks();
@@ -969,6 +975,12 @@ static void ota_frame_done(void)
 static void ep1_tx(void)
 {
     uint32_t csr, n = 0;
+#ifdef AMBER_USB_CLOCK
+    if(!am_send_clock || usb.suspended || mo_overflow || mo_recover)
+        am_usb_pending=0;
+    unsigned pulse=am_usb_pending && am_clock_ticket(fm1_ticks());
+    if(!pulse){
+#endif
 #if FELUCCA_OTA
 #if USB_TRS_ISOLATION
     if (!midi_out_pending() && so_w == so_r)
@@ -984,6 +996,9 @@ static void ep1_tx(void)
 #endif
         return;
 #endif
+#ifdef AMBER_USB_CLOCK
+    }
+#endif
     sie_wr(S_INDEX, 1);
     csr = sie_rd(S_TXCSR1);
     if (csr & 0x01u)
@@ -991,6 +1006,10 @@ static void ep1_tx(void)
     if (csr & 0x80u)
         sie_wr(S_TXCSR1, csr & ~0x80u);
 #if FELUCCA_OTA
+#ifdef AMBER_USB_CLOCK
+    /* USB-MIDI CIN F, cable 0. Realtime may interleave with SysEx. */
+    if(pulse){am_usb_pending=0;ep1tx[0]=0x0f;ep1tx[1]=0xf8;ep1tx[2]=0;ep1tx[3]=0;n=4;}
+#endif
     while (so_r != so_w && n < 64u) {                   /* SysEx first, never split by notes */
         uint32_t pkt = sx_out_q[so_r % SXQ];
         ep1tx[n] = (uint8_t)pkt;
@@ -1338,6 +1357,9 @@ static void usb_poll(void)                              /* TIMER5 ISR, 2 kHz */
         usb.suspended = 0;
     if (iu & 0x04u) {                                   /* bus reset */
         usb.resets++;
+#ifdef AMBER_USB_CLOCK
+        am_usb_pending=am_usb_inhibit=0;
+#endif
         sie_wr(S_FADDR, 0);
         usb.config = 0;
         usb.suspended = 0;

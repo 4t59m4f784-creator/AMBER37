@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Factory images for Beta 1. Use a separate process for each model."""
+"""Factory and update images for Beta 2. Use a separate process for each model."""
 from pathlib import Path
 import os,sys,hashlib,subprocess
 from argparse import ArgumentParser
 root=Path(__file__).resolve().parents[1]
 args=ArgumentParser()
 args.add_argument('model',choices=['pro','elite','fm1'])
+args.add_argument('--stage',choices=['all','loaders','app','pack'],default='all')
 a=args.parse_args()
 smk=a.model!='fm1'
 a.target='smk37' if smk else 'fm1'
@@ -22,14 +23,17 @@ class Runner:
 b.subprocess=Runner
 b.BOARD=a.target
 b.fm1pkg_make.set_board(a.target)
-b.PRODUCT='SMK-37 Pro_19844' if smk else 'FM-1_19855'
-b.VERSION='0.2.0-R86' if smk else '0.2.0-F19'
+b.PRODUCT='SMK-37 Pro_19865' if smk else 'FM-1_19866'
+b.VERSION='0.2.0-R92' if smk else '0.2.0-F25'
 b.APP_SLOT=b.fm1pkg_make.APP_SLOT=0x3c000 if smk else 0x72000
 b.BOARD_DEFS[b.BOARD]=['-DBOARD_SMK37='+str(int(smk)),*(['-DAMBER_CONTROLLER=1'] if smk else []),'-DKONSEQUENT_BOARD=1','-DAMBER_FIXED_1X=1','-DOBV_EXPERIMENTAL=1']
 if a.model=='elite':
-    b.PRODUCT="SMK-37 Elite_19844"
+    b.PRODUCT="SMK-37 Elite_19865"
     b.BOARD_DEFS[b.BOARD].append('-DSMK_MODEL="SMK-37 Elite"')
 os.environ['OBV_DATA_FAMILY']='OBERVAV'
+b.OUT=src/"build"/a.model
+b.GEN=b.OUT/"gen"
+b.LDR=b.OUT/"loader"
 b.OUT.mkdir(exist_ok=True,parents=True)
 errors=b.mmio_check()
 if errors:sys.exit('\n'.join(errors))
@@ -72,29 +76,41 @@ def link():
     for note in notes:print(note)
     if errors:sys.exit('\n'.join(errors))
     return img
-# First installation owns the stock app region. Do not apply update-only layout guards.
-b.KONSEQUENT=False
-ota=b.build_loader()
-loader=(b.LDR/'loader.bin').read_bytes()
-for title in (b'AMBER 37', b'MARCUS PADRINI', b'UPDATE MODE', b'WRITING'):
-    if title+b'\0' not in loader:
-        sys.exit(f'Missing loader text {title!r}')
-if b'SMKSYNTH' in loader or b'thefirmwarehub.com' in loader:
-    sys.exit('Stale loader screen name')
-img=link()
-b.fm1pkg_make.SDK=Path(os.environ['AC79_SDK'])
-for rel,sha in b.SDK_SHA256.items():
-    if hashlib.sha256(b.fm1pkg_make.sdk_file(rel)).hexdigest()!=sha:sys.exit('SDK mismatch '+rel)
-flash=b.fm1pkg_make.flash_image(img,b.fm1pkg_make.KEY)
-if smk:
-    assert len(flash)==0x9D000 and flash[0x41000:]==bytes([255])*0x5c000
-    seed=(src/'factory/seed.bin').read_bytes()
-    assert len(seed)==40960
-    flash=flash[:0x41000]+seed+flash[0x4b000:]
-else:
-    assert len(flash)==0x93000 and flash[0x78000:]==bytes([255])*0x1b000
-(b.OUT/'flash.bin').write_bytes(flash)
-pkg=b.fm1pkg_make.ufw(flash,ota,b.PRODUCT)
-out=root/'web'/'downloads'/('Amber37-Beta1-'+a.model+'-FACTORY.fwsc')
-out.write_bytes(pkg)
-print(out.name,len(pkg),hashlib.sha256(pkg).hexdigest())
+base_flags=list(b.BOARD_DEFS[b.BOARD])
+if a.stage in ('all','app'):
+    img=link()
+    (OUT/'checked.bin').write_bytes(img)
+for kind in ('FACTORY','UPDATE'):
+    update=kind=='UPDATE'
+    b.LDR=OUT/('loader-'+kind.lower())
+    if a.stage in ('all','loaders'):
+        b.KONSEQUENT=smk and update
+        b.BOARD_DEFS[b.BOARD]=base_flags+(['-DAMBER_UPDATE=1'] if update else [])+(['-DAMBER_ELITE=1'] if a.model=='elite' else [])
+        b.build_loader()
+    if a.stage=='app':continue
+    loader=(b.LDR/'loader.bin').read_bytes()
+    for title in (b'AMBER 37', b'MARCUS PADRINI', b'UPDATE MODE', b'WRITING'):
+        if title+b'\0' not in loader:
+            sys.exit(f'Missing loader text {title!r}')
+    if b'SMKSYNTH' in loader or b'thefirmwarehub.com' in loader:sys.exit('Stale loader screen')
+    if a.stage=='loaders':continue
+    img=(OUT/'checked.bin').read_bytes()
+    assert b.PRODUCT.encode() in img and b.VERSION.encode() in img
+    ota=(b.LDR/'ota.bin').read_bytes()
+    b.fm1pkg_make.SDK=Path(os.environ['AC79_SDK'])
+    for rel,sha in b.SDK_SHA256.items():
+        if hashlib.sha256(b.fm1pkg_make.sdk_file(rel)).hexdigest()!=sha:sys.exit('SDK mismatch '+rel)
+    flash=b.fm1pkg_make.flash_image(img,b.fm1pkg_make.KEY)
+    if smk:
+        assert len(flash)==0x9D000 and flash[0x41000:]==bytes([255])*0x5c000
+        if not update:
+            seed=(src/'factory/seed.bin').read_bytes()
+            assert len(seed)==40960
+            flash=flash[:0x41000]+seed+flash[0x4b000:]
+    else:
+        assert len(flash)==0x93000 and flash[0x78000:]==bytes([255])*0x1b000
+    (OUT/('flash-'+kind+'.bin')).write_bytes(flash)
+    pkg=b.fm1pkg_make.ufw(flash,ota,b.PRODUCT)
+    out=root/'web'/'downloads'/f'Amber37-Beta2-{a.model}-{kind}.fwsc'
+    out.write_bytes(pkg)
+    print(out.name,len(pkg),hashlib.sha256(pkg).hexdigest())

@@ -1,4 +1,14 @@
-# Beta 1 · o que foi verificado
+# Beta 2 · validação e recuperação
+
+A saída TRS foi validada pelo músico no SMK-37 Pro. Na bancada de desenvolvimento, o Pro completou 22.057 blocos nos dois temas e o FM-1 completou 20.591 blocos na rodada de performance com USB CLOCK. Não houve atraso de renderização nem FX BYPASS nessas rodadas. Estes dados são da validação dos recursos em desenvolvimento. A verificação dos pacotes finais é feita em computador. O **Elite permanece experimental**, sem ensaio em unidade física.
+
+O instalador confere origem, modelo e integridade antes de iniciar. Guarde um backup. A primeira instalação substitui os dados. Quem usa a Beta 1 deve escolher a atualização pelo navegador. Não use um arquivo FACTORY para atualizar.
+
+Se o cabo cair durante a gravação, mantenha o aparelho alimentado, use o mesmo computador, navegador e perfil e consulte o instrumento novamente no mesmo site. A retomada exige o registro local do pacote correspondente. Não apague o armazenamento do site, não troque de modelo e não tente outro arquivo. Se o instrumento já voltar identificado como Beta 2, não reinstale. Se a retomada falhar, guarde o log e abra um chamado.
+
+## Histórico da Beta 1
+
+### Verificações da versão anterior
 
 As aplicações R86 do SMK-37 Pro e F19 do FM-1 foram testadas em aparelhos físicos. Os três pacotes de primeira instalação FACTORY foram verificados em simulação. **O SMK-37 Elite é experimental e ainda não foi testado em uma unidade física.**
 
