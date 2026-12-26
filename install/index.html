@@ -1,9 +1,9 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Amber 37 • Beta 2</title>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Amber 37 • Beta 3</title>
 <!-- preview -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Amber 37">
 <meta property="og:url" content="https://4t59m4f784-creator.github.io/AMBER37/install/">
-<meta property="og:title" content="Amber 37 · Beta 2 · Web Installer">
+<meta property="og:title" content="Amber 37 · Beta 3 · Web Installer">
 <meta property="og:description" content="M-VAVE SMK-37 Pro · SMK-37 Elite · FM-1">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:image" content="https://4t59m4f784-creator.github.io/AMBER37/assets/amber37-preview.jpg">
@@ -23,23 +23,22 @@
 .panel label{display:block;margin:16px 0}
 .panel p{margin-top:0;color:#ffd48e;overflow-wrap:anywhere}
 input{accent-color:var(--gold);width:18px;height:18px;vertical-align:middle}
-#downloads thead{font-size:14px}
-#downloads th,#downloads td{padding:14px 8px}
-#downloads tr>:first-child{width:43%;padding-left:0}
-#downloads tr>:last-child{padding-right:0;text-align:right}
-#links td{font-size:17px;font-variant-numeric:tabular-nums}
-#links a,#checksums{display:inline-block;padding:10px 0;font-weight:600}
-#links a{white-space:nowrap}
-#eliteNotice{display:block;color:var(--rust);font-size:14px;font-weight:400;line-height:1.4;margin-top:4px}
+.downloads thead{font-size:14px}
+.downloads th,.downloads td{padding:14px 8px}
+.downloads tr>:first-child{width:43%;padding-left:0}
+.downloads tr>:last-child{padding-right:0;text-align:right}
+.downloads tbody td{font-size:17px;font-variant-numeric:tabular-nums}
+.downloads tbody a,#checksums{display:inline-block;padding:10px 0;font-weight:600}
+.downloads tbody a{white-space:nowrap}
 #integrity{margin:26px 0 0;font-size:20px}
 #checksums{font-size:16px;font-weight:400}
 @media(max-width:680px){
- #downloads thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
- #downloads,#links{display:block}
- #links tr{display:grid;padding:16px 0 6px;border-bottom:1px solid var(--rule)}
- #downloads #links tr>*{width:auto;text-align:left;padding:0;border:0}
- #links td[data-label]{font-size:15px;margin-top:6px}
- #links td[data-label]::before{content:attr(data-label) " · ";font-size:14px}
+ .downloads thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .downloads,.downloads tbody{display:block}
+ .downloads tbody tr{display:grid;padding:16px 0 6px;border-bottom:1px solid var(--rule)}
+ .downloads tbody tr>*{width:auto;text-align:left;padding:0;border:0}
+ .downloads tbody td[data-label]{font-size:15px;margin-top:6px}
+ .downloads tbody td[data-label]::before{content:attr(data-label) " · ";font-size:14px}
 }
 pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:230px;overflow:auto}summary{cursor:pointer}details{margin-top:24px}
 @media(max-width:760px){.stage{grid-template-columns:1fr}main{padding-top:32px}}
@@ -48,17 +47,23 @@ footer [data-language]{display:none}
 html:lang(pt) [data-language=pt],html:lang(en) [data-language=en],html:lang(es) [data-language=es]{display:block}
 </style>
 </head><header><a href="../index.html"><img src="../assets/amber37.svg" alt="Amber 37"></a><nav class="lang"><a href="?lang=pt">PT</a><a href="?lang=en">EN</a><a href="?lang=es">ES</a></nav></header>
-<main><div class="kicker">Amber 37 · Beta 2</div><h1 id="title"></h1>
+<main><div class="kicker">Amber 37 · Beta 3</div><h1 id="title"></h1>
 <section class="stage"><div><p id="requires"></p><strong id="warning"></strong><p id="before"></p><a id="guide" href="../manual/index.html"></a></div>
 <div class="panel"><p role="status" id="status"></p><progress id="progress" hidden style="width:100%;accent-color:#ffb338"></progress><button id="find"></button>
 <div id="picker" hidden><label for="ports" id="portHelp"></label><select id="ports"></select><button id="probe" disabled></button></div>
-<div id="review" hidden><p id="eliteReview" hidden></p><label for="model" id="modelLabel"></label><select id="model"><option value="">—</option></select>
+<div id="review" hidden><label for="model" id="modelLabel"></label><select id="model"><option value="">—</option></select>
 <label><input type="checkbox" id="ack"> <span id="consent"></span></label><button id="write" disabled></button></div>
 <details id="details"><summary>Log</summary><pre id="log"></pre></details></div></section>
 <section><h2 id="flasher">M-Flasher</h2><p id="manual"></p>
-<table id="downloads" aria-labelledby="flasher">
+<h3 id="firstTitle"></h3><p id="firstNote"></p>
+<table class="downloads" id="downloads" aria-labelledby="firstTitle">
 <thead><tr><th scope="col" id="modelHeading"></th><th scope="col" id="stockHeading"></th><th scope="col" id="downloadHeading"></th></tr></thead>
 <tbody id="links"></tbody>
+</table>
+<h3 id="updateTitle"></h3><p id="updateNote"></p>
+<table class="downloads" aria-labelledby="updateTitle">
+<thead><tr><th scope="col" id="updateModel"></th><th scope="col" id="updateSource"></th><th scope="col" id="updateFile"></th></tr></thead>
+<tbody id="updates"></tbody>
 </table>
 <h3 id="integrity"></h3>
 <a id="checksums" href="../downloads/SHA256SUMS" download="SHA256SUMS"></a></section>
@@ -68,4 +73,4 @@ html:lang(pt) [data-language=pt],html:lang(en) [data-language=en],html:lang(es) 
 <div data-language="en"><a href="../en.html">← Amber 37</a><nav class="credit-nav" aria-label="Full credits"><a href="../credits/en.html">Full credits</a> <a href="../credits/en.html#licencas">Licenses</a> <a href="../credits/en.html#codigo">Source code</a></nav></div>
 <div data-language="es"><a href="../es.html">← Amber 37</a><nav class="credit-nav" aria-label="Créditos completos"><a href="../credits/es.html">Créditos completos</a> <a href="../credits/es.html#licencas">Licencias</a> <a href="../credits/es.html#codigo">Código fuente</a></nav></div>
 <!-- /credit-nav --></footer>
-<script src="bundle.js?v=beta2-1"></script></html>
+<script src="bundle.js?v=beta3-1"></script></html>

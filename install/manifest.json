@@ -2,84 +2,87 @@
   {
     "key": "pro",
     "name": "SMK-37 Pro",
-    "file": "Amber37-Beta2-pro-FACTORY.fwsc",
-    "sha": "b1bafbd9758074ab4e34555dfb84c43bd9a91cb6b9e31fb420d225dc9ff79a58",
+    "file": "Amber37-Beta3-pro-FACTORY.fwsc",
+    "sha": "2b30b2da10adf7827e2c0461b35e3bef34c57c0f16df7be7dc927261cddf5282",
     "size": 654328,
     "kind": "FACTORY",
     "origins": [
       "SMK-37 Pro_016"
     ],
-    "product": "SMK-37 Pro_19865",
+    "product": "SMK-37 Pro_19867",
     "loader": "ota-SMK-37 Pro_900"
   },
   {
     "key": "pro",
     "name": "SMK-37 Pro",
-    "file": "Amber37-Beta2-pro-UPDATE.fwsc",
-    "sha": "7ea99acd4458770967641365e96ef1dbb64c7155ef3045c2257897dcf8e86fe3",
-    "size": 654473,
+    "file": "Amber37-Beta3-pro-UPDATE.fwsc",
+    "sha": "25ea0b17bc5a9eec7d5ac19b0a3beb493b5770492a3c2f53c27f49a5df3328fb",
+    "size": 654609,
     "kind": "UPDATE",
     "origins": [],
-    "product": "SMK-37 Pro_19865",
+    "product": "SMK-37 Pro_19867",
     "loader": "ota-SMK-37 Pro_900",
     "sourceHashes": [
       "a66be5d901b335ac2843f888a45a755dcfd9f35d3e86d9ae987a180c452a7871",
-      "08d5dafec37c6470a712b4a47929caa7a35f8426e4c33c44b6ee270a5cfb6c2e"
+      "08d5dafec37c6470a712b4a47929caa7a35f8426e4c33c44b6ee270a5cfb6c2e",
+      "ee4e960c8cc1f2d3732b34a09459b9d4841303aeeec74b2358b71493ef8b6fc6"
     ]
   },
   {
     "key": "elite",
     "name": "SMK-37 Elite",
-    "file": "Amber37-Beta2-elite-FACTORY.fwsc",
-    "sha": "f76cae1085790c5d86a34bc7a4d621b7a80a30cd4ff690334f80db22f5eb42f0",
+    "file": "Amber37-Beta3-elite-FACTORY.fwsc",
+    "sha": "9a1ea09026c0b835d86c3d062b84052a48048b8d838c997355e3317006c1e599",
     "size": 654332,
     "kind": "FACTORY",
     "origins": [
       "SMK-37 Elite_016"
     ],
-    "product": "SMK-37 Elite_19865",
+    "product": "SMK-37 Elite_19867",
     "loader": "ota-SMK-37 Elite_900"
   },
   {
     "key": "elite",
     "name": "SMK-37 Elite",
-    "file": "Amber37-Beta2-elite-UPDATE.fwsc",
-    "sha": "9b692c49a03834adf108b4c066683bb545a34d7c125d6b77d83348cc5eff8aa6",
-    "size": 654366,
+    "file": "Amber37-Beta3-elite-UPDATE.fwsc",
+    "sha": "c6f1d6bafc9953545e4bd618a45331c13f5ac67ee23fc22a79ce1bbee0c6fb6b",
+    "size": 654543,
     "kind": "UPDATE",
     "origins": [],
-    "product": "SMK-37 Elite_19865",
+    "product": "SMK-37 Elite_19867",
     "loader": "ota-SMK-37 Elite_900",
     "sourceHashes": [
-      "40b11b6b1304b6f845c4a12bc312428a54f82d8bc3611281421cb3b1fecc50c7"
+      "40b11b6b1304b6f845c4a12bc312428a54f82d8bc3611281421cb3b1fecc50c7",
+      "9d5c78b25181d112bb84074cf4311524ec1bb24469f4613f4ad596e95c8aa925"
     ]
   },
   {
     "key": "fm1",
     "name": "FM-1",
-    "file": "Amber37-Beta2-fm1-FACTORY.fwsc",
-    "sha": "3d0ae10d13ef2e196522af293515849dc90961c34f17312fa2ce711c3686e4db",
+    "file": "Amber37-Beta3-fm1-FACTORY.fwsc",
+    "sha": "08a9f9f518ec055f4c762d1cee41ab3f3cd19eba58cfaaec31e004296879e16c",
     "size": 612233,
     "kind": "FACTORY",
     "origins": [
       "FM-1_015"
     ],
-    "product": "FM-1_19866",
+    "product": "FM-1_19868",
     "loader": "ota-FM-1_900"
   },
   {
     "key": "fm1",
     "name": "FM-1",
-    "file": "Amber37-Beta2-fm1-UPDATE.fwsc",
-    "sha": "b32ae1891faef653f4db097c4f2009f139c532f2ead1fd0327b756fbff8a86b0",
+    "file": "Amber37-Beta3-fm1-UPDATE.fwsc",
+    "sha": "0f9212dda4d46b003e0de3582ed8913161dc38b4847358adce8f20cda144c9b4",
     "size": 612233,
     "kind": "UPDATE",
     "origins": [],
-    "product": "FM-1_19866",
+    "product": "FM-1_19868",
     "loader": "ota-FM-1_900",
     "sourceHashes": [
       "c5b2d2942d71677acd4a37de9e975013614c6d1d0ed7004da68e8f2470a9a591",
-      "54782e17b6071860e4426372b630a7256ec7ff511ca9bf6e682e9c6031e78adb"
+      "54782e17b6071860e4426372b630a7256ec7ff511ca9bf6e682e9c6031e78adb",
+      "04ed1c496db97db9c7d462b177c8072164857b6fe77100d01c2faf4cf2c1ca0c"
     ]
   }
 ]

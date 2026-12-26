@@ -9,7 +9,7 @@ import re
 HERE = Path(__file__).resolve().parent
 WEB = HERE.parent
 PUBLIC_BASE = 'https://4t59m4f784-creator.github.io/AMBER37/'
-SOURCE_URL = 'https://github.com/4t59m4f784-creator/AMBER37/tree/beta-2'
+SOURCE_URL = 'https://github.com/4t59m4f784-creator/AMBER37/tree/beta-3'
 for url in (PUBLIC_BASE, SOURCE_URL):
     if url and (urlsplit(url).scheme != 'https' or not urlsplit(url).netloc):
         raise ValueError(url)
@@ -68,7 +68,7 @@ def shared():
         ('Felucca + felucca-bsp','Leo Kuroshita / Hügelton Instruments '+team,t('Suporte ao hardware e drivers de rádio dos SMK.','Hardware support and SMK radio drivers.','Soporte de hardware y controladores de radio de los SMK.')),
         ('GenkiGenki','M. Geisler '+team,t('Suporte ao SMK-37 e adaptações do leitor de pacotes e do protocolo MIDI de Leo Kuroshita.','SMK-37 support and adaptations of Leo Kuroshita’s package reader and MIDI protocol.','Soporte para SMK-37 y adaptaciones del lector de paquetes y del protocolo MIDI de Leo Kuroshita.'))]),
       (t('Conectividade e infraestrutura','Connectivity and infrastructure','Conectividad e infraestructura'),[
-        ('fm1-base','Charles Vestal '+team,t('Integração das pilhas de rádio usadas no modo controlador dos SMK.','Integration of the radio stacks used in SMK controller mode.','Integración de las pilas de radio del modo controlador de los SMK.')),
+        ('fm1-base','Charles Vestal '+team,t('Rádio no modo controlador dos SMK e referência para os níveis da bateria do FM-1.','Radio stacks for SMK controller mode and reference thresholds for the FM-1 battery meter.','Radio para el modo controlador de los SMK y referencia para los niveles de batería del FM-1.')),
         ('Optimist','Henri David',t('Base do Bluetooth MIDI e do Wi-Fi dos SMK.','Foundation for Bluetooth MIDI and Wi-Fi on the SMK models.','Base del Bluetooth MIDI y del Wi-Fi de los SMK.')),
         ('SLOOP','isod89 '+team,t('Infraestrutura herdada de USB e atualização.','Inherited USB and update infrastructure.','Infraestructura heredada de USB y actualización.'))])]
 
@@ -158,9 +158,9 @@ def detailed():
         'SMK-37 port and tools. Leo Kuroshita wrote the installer’s package reader and MIDI protocol, adapted by GenkiGenki. Amber checks device and package identities and handles recovery. Controller mappings follow Geisler’s '+project('Snoop37')+' conventions. His MIDI UART TX driver came through ',
         'Adaptación al SMK-37 y herramientas. Leo Kuroshita creó el lector de paquetes y el protocolo MIDI del instalador, adaptados por GenkiGenki. Amber verifica la identidad y el paquete y gestiona la reanudación. El controlador sigue las convenciones de '+project('Snoop37')+' de Geisler. Su controlador MIDI UART TX llegó a través de ')+project('tonitor-smk37')+' (nzimas).',gpl+' · package.js, protocol.js, smk_midi_mode.h, smk_uart_tx.h · '+project('fm1-to-smk37')))
     text.append(row(project('fm1-base')+' · Charles Vestal '+t('e colaboradores','and contributors','y colaboradores')+' / '+project('felucca-bsp')+' · Leo Kuroshita '+t('e colaboradores','and contributors','y colaboradores'),t(
-        'Exclusivamente no modo controlador dos SMK, o Amber usa a camada de rádio e as implementações de BLE MIDI e Wi-Fi do fm1-base. Do BSP vêm o relógio, os registradores, a calibração de RF e os drivers de Bluetooth LE e Wi-Fi. O FM-1 usa a base de hardware herdada do Felucca e não inclui esse modo controlador.',
-        'Only SMK controller mode uses the radio layer and BLE MIDI and Wi-Fi implementations from fm1-base. The BSP provides clock support, registers, RF calibration and Bluetooth LE and Wi-Fi drivers. The FM-1 uses the hardware platform inherited from Felucca and does not include this controller mode.',
-        'Solo el modo controlador de los SMK usa la capa de radio y las implementaciones de BLE MIDI y Wi-Fi de fm1-base. El BSP aporta el reloj, los registros, la calibración de RF y los controladores Bluetooth LE y Wi-Fi. El FM-1 usa la base de hardware heredada de Felucca y no incluye este modo controlador.'),
+        'Os níveis do indicador de bateria do FM-1 seguem a referência de plat_fm1.c. Exclusivamente no modo controlador dos SMK, o Amber usa a camada de rádio e as implementações de BLE MIDI e Wi-Fi do fm1-base. Do BSP vêm o relógio, os registradores, a calibração de RF e os drivers de Bluetooth LE e Wi-Fi. O FM-1 usa a base de hardware herdada do Felucca e não inclui esse modo controlador.',
+        'The FM-1 battery meter uses the thresholds documented in plat_fm1.c. Only SMK controller mode uses the radio layer and BLE MIDI and Wi-Fi implementations from fm1-base. The BSP provides clock support, registers, RF calibration and Bluetooth LE and Wi-Fi drivers. The FM-1 uses the hardware platform inherited from Felucca and does not include this controller mode.',
+        'El indicador de batería del FM-1 utiliza los umbrales de plat_fm1.c. Solo el modo controlador de los SMK usa la capa de radio y las implementaciones de BLE MIDI y Wi-Fi de fm1-base. El BSP aporta el reloj, los registros, la calibración de RF y los controladores Bluetooth LE y Wi-Fi. El FM-1 usa la base de hardware heredada de Felucca y no incluye este modo controlador.'),
         mpl+' · radio.c, bt_own.c, wifi_own.c, plat_lock.c · Apache-2.0 · fm1_rf_cal.h, ble_rf_tables_v15.h, fm1_wifi_wlc.h'))
     text.append(row('Charles Vestal / Leo Kuroshita',t(
         'Nos SMK, o Amber adapta a rotina de fm1_sys.h do BSP para alimentar o rádio.',
@@ -233,12 +233,12 @@ def metadata(section=''):
 
 def details_page(main):
     statement=main.split('<!-- /credit-nav -->')[-1].split('</div></footer>')[0].strip()
-    summary=t('Autoria, fontes e licenças do Amber 37 Beta 2.','Contributors, sources and licenses for Amber 37 Beta 2.','Autoría, fuentes y licencias de Amber 37 Beta 2.')
+    summary=t('Autoria, fontes e licenças do Amber 37 Beta 3.','Contributors, sources and licenses for Amber 37 Beta 3.','Autoría, fuentes y licencias de Amber 37 Beta 3.')
     policy=t('O conjunto do firmware e as ferramentas GPL seguem a GPL-3.0-only. Cada arquivo conserva sua licença e seus avisos. Os timbres, favoritos, gravações, imagens e a marca são materiais distintos do código. Esta página não altera suas condições de uso. Os documentos abaixo preservam os textos originais.',
              'The combined firmware and GPL tools are licensed under GPL-3.0-only. Individual files retain their licenses and notices. Presets, favorites, recordings, images and branding are separate from the code. This page does not change their terms of use. The documents below preserve the original texts.',
              'El firmware en su conjunto y las herramientas GPL se distribuyen bajo GPL-3.0-only. Cada archivo conserva su licencia y sus avisos. Sonidos, favoritos, grabaciones, imágenes y marca son materiales distintos del código. Esta página no modifica sus condiciones de uso. Los documentos conservan los textos originales.')
     alt=main.split('property="og:image:alt" content="')[1].split('"')[0]
-    status=link(SOURCE_URL,source+' · Beta 2') if SOURCE_URL else t(
+    status=link(SOURCE_URL,source+' · Beta 3') if SOURCE_URL else t(
         'O repositório AMBER37 é privado. O código-fonte correspondente aos três pacotes FACTORY ainda não está disponível ao público.',
         'The AMBER37 repository is private. Corresponding source for the three FACTORY packages is not yet publicly available.',
         'El repositorio AMBER37 es privado. El código fuente correspondiente a los tres paquetes FACTORY aún no está disponible para el público.')
@@ -259,12 +259,12 @@ def details_page(main):
 </head><body class="ledger">
 <header class="page"><a class="brand" href="../{page}"><img src="../assets/amber37.svg" alt="Amber 37"></a>
 <nav class="langs" aria-label="{t('Idioma','Language','Idioma')}">{switch}</nav></header>
-<main class="page"><div class="cap"><i class="bands"></i> Amber 37 / Beta 2</div>
+<main class="page"><div class="cap"><i class="bands"></i> Amber 37 / Beta 3</div>
 <h1>{full}</h1>{credits_nav('')}
 <div class="entries">{detailed()}</div>
 <section id="licencas"><h2>{licenses}</h2><p>{policy}</p><ul>{documents()}</ul></section>
 <section id="codigo"><h2>{source}</h2><p>{status}</p>
-<p>Beta 2 · SMK-37 Pro / Elite R92 · FM-1 F25<br><code>AMBER37 · R92 / F25 · 19865 / 19866</code></p></section>
+<p>Beta 3 · SMK-37 Pro / Elite R93 · FM-1 F26<br><code>AMBER37 · R93 / F26 · 19867 / 19868</code></p></section>
 {back}</main>
 <footer class="page"><div class="credits">{credits_nav('')}{statement}</div></footer>
 <script src="language.js"></script></body></html>
@@ -302,7 +302,7 @@ p.write_text(replace_block(p.read_text(),'credit-nav','\n'.join(installer)))
 
 # Link previews are fetched without JavaScript. Keep shared tool URLs language-neutral.
 for route,title in {
-    'install/':'Amber 37 · Beta 2 · Web Installer',
+    'install/':'Amber 37 · Beta 3 · Web Installer',
     'manual/':'Amber 37 · Manual',
     'manual/midi.html':'Amber 37 · Mapa MIDI',
     'manual/midi-en.html':'Amber 37 · MIDI chart',
