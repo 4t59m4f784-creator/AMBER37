@@ -56,7 +56,7 @@
 <main id="inicio">
 <section class="hero">
 <div class="intro">
-<div class="cap"><i class="light"></i> Beta 2 firmware &nbsp; / &nbsp; Independent project</div>
+<div class="cap"><i class="light"></i> Beta 3 firmware &nbsp; / &nbsp; Independent project</div>
 <h1><img src="assets/amber37.svg" alt="Amber 37"></h1>
 <p class="lead">A virtual analog synthesizer inspired by the sound and expressiveness of the <span>Moog Sub 37</span>.</p>
 <p class="process">Over 70 prototypes, thousands of measurements and listening comparisons with the original instrument shaped <span>Amber 37</span>, from the way the oscillators behave to the response of the filter and the smooth transitions between notes.</p>
@@ -155,7 +155,7 @@
 </div></div>
 </section>
 <section class="page" id="themes" aria-labelledby="theme-title">
-<div class="cap"><i class="bands"></i> Beta 2 &nbsp; / &nbsp; Classic + Bronze</div>
+<div class="cap"><i class="bands"></i> Beta 3 &nbsp; / &nbsp; Classic + Bronze</div>
 <h2 id="theme-title">Two themes. The same sound.</h2>
 <p>Bronze shows each turn of the encoders on a dark panel. Classic keeps the light background and clear lettering of the original Amber. Switch themes across the instrument without changing your sounds.</p>
 <div class="theme-strip">
@@ -163,8 +163,8 @@
 <figure><img loading="lazy" width="240" height="240" src="assets/theme-bronze.png" alt="SMK-37 · Bronze · PLAY"><figcaption>SMK-37 · Bronze<span>PLAY</span></figcaption></figure>
 <figure><img loading="lazy" width="240" height="240" src="assets/theme-fm1.png" alt="FM-1 · Bronze · FILTER"><figcaption>FM-1 · Bronze<span>FILTER</span></figcaption></figure>
 <figure><img loading="lazy" width="240" height="240" src="assets/theme-envelope.png" alt="FM-1 · Bronze · AMP ENV"><figcaption>FM-1 · Bronze<span>AMP ENV</span></figcaption></figure>
-</div><div class="theme-help"><p><strong>SMK-37 Pro / Elite</strong><br>Classic is the default. In GLOBAL, turn K2 to choose a theme and press PLAY to save it. The startup screen follows your choice.</p><p><strong>FM-1</strong><br>Bronze is the default. In GLO, turn SELECT and press PLAY to save. The bronze nameplate appears at startup with either theme.</p></div>
-<p style="margin-top:1.5em">The arpeggiator and sequencer can now send MIDI Clock over TRS on SMK and USB on FM-1.</p><a href="install/index.html?lang=en">Install or update →</a>
+</div><div class="theme-help"><p><strong>SMK-37 Pro / Elite</strong><br>Classic is the default. In GLOBAL, turn K2 to choose a theme and press PLAY to save it. The startup screen follows your choice.</p><p><strong>FM-1</strong><br>Bronze is the default. In GLO, turn SELECT and press PLAY to save. The bronze nameplate appears at startup with either theme. Both themes show the battery level on the PLAY screen.</p></div>
+<p style="margin-top:1.5em">Sync your setup to the arpeggiator and sequencer. Send MIDI Clock over TRS, USB or both on the SMK-37, and over USB on the FM-1. Start and Stop are optional on both instruments.</p><a href="install/index.html?lang=en">Install or update →</a>
 </section>
 <section id="hardware" class="page block hardware">
 <div class="cap"><i class="bands"></i> Instruments &nbsp; / &nbsp; development</div><h2>Keyboard and module.</h2>
@@ -173,12 +173,12 @@
 <article><picture><source type="image/webp" sizes="(max-width: 820px) 90vw, 42vw" srcset="assets/webp/fm1-640.webp 640w, assets/webp/fm1-1024.webp 1024w, assets/webp/fm1-1536.webp 1536w"><img width="1536" height="1024" loading="lazy" src="assets/fm1.png" id="fm" alt="FM-1 concept with Amber 37 on screen"></picture><h3>FM-1</h3><p>Play from an external MIDI keyboard. The module has its own controls and receives MIDI channel pressure.</p>
 </article>
 </div>
-<p class="note">Tested on SMK-37 Pro and FM-1 hardware. SMK-37 Elite support is experimental and has yet to be tested on a physical unit. AI-generated concept images. Firmware does not change the hardware finish.</p>
+<p class="note">AI-generated concept images. Firmware does not change the hardware finish.</p>
 </section>
-<section class="page block toolsarea" id="ferramentas"><div class="cap"><i class="bands"></i> Beta 2</div><h2>Tools</h2>
+<section class="page block toolsarea" id="ferramentas"><div class="cap"><i class="bands"></i> Beta 3</div><h2>Tools</h2>
 <a href="simulator/index.html?lang=en"><b>Simulator</b><span>Explore all 64 presets in your browser, with or without a MIDI keyboard.</span><svg><use href="#arrow"/></svg></a>
 <a href="librarian/index.html?lang=en"><b>Librarian</b><span>Organize banks, export presets and connect your SMK-37 or FM-1 via USB.</span><svg><use href="#arrow"/></svg></a>
-<a href="install/index.html?lang=en"><b>Beta 2 installer</b><span>First installation, updates and M-Flasher downloads.</span><svg><use href="#arrow"/></svg></a>
+<a href="install/index.html?lang=en"><b>Beta 3 installer</b><span>First installation, updates and M-Flasher downloads.</span><svg><use href="#arrow"/></svg></a>
 <a href="manual/index.html?lang=en"><b>Manual</b><span>SMK, FM-1 and MIDI map.</span><svg><use href="#arrow"/></svg></a>
 <a href="https://4t59m4f784-creator.github.io/AMBER37-MPC/en.html"><b>Amber 37 for MPC</b><span>Plugin for first-generation standalone MPCs.</span><svg><use href="#arrow"/></svg></a>
 <div class="quick-guides" id="quick-guides">
@@ -203,7 +203,7 @@
 <dt><a href="https://genkigenki.github.io/smk37/">GenkiGenki</a> <span>· M. Geisler and contributors</span></dt><dd>SMK-37 support and adaptations of Leo Kuroshita’s package reader and MIDI protocol.</dd>
 </dl></div>
 <div class="credit-group"><h3>Connectivity and infrastructure</h3><dl>
-<dt><a href="https://github.com/charlesvestal/fm1-base/tree/1842e0b8ba8210474712ef7a00f8c50e0c84411a">fm1-base</a> <span>· Charles Vestal and contributors</span></dt><dd>Integration of the radio stacks used in SMK controller mode.</dd>
+<dt><a href="https://github.com/charlesvestal/fm1-base/tree/1842e0b8ba8210474712ef7a00f8c50e0c84411a">fm1-base</a> <span>· Charles Vestal and contributors</span></dt><dd>Radio stacks for SMK controller mode and reference thresholds for the FM-1 battery meter.</dd>
 <dt><a href="https://github.com/w0ts/optimist">Optimist</a> <span>· Henri David</span></dt><dd>Foundation for Bluetooth MIDI and Wi-Fi on the SMK models.</dd>
 <dt><a href="https://github.com/isod89/sloop-fm1">SLOOP</a> <span>· isod89 and contributors</span></dt><dd>Inherited USB and update infrastructure.</dd>
 </dl></div>

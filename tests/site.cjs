@@ -58,19 +58,18 @@ const {chromium} = require('playwright')
     }
    }else if(path.startsWith('manual'))assert.ok((await page.locator('article').innerText()).length>1100)
    else{
-    const notice=await page.innerText('#eliteNotice')
-    assert.match(notice,/SMK-37 Elite/i)
-    assert.match(notice,/experimental/i)
-    assert.match(notice,({pt:/unidade física/,en:/physical unit/,es:/unidad física/})[lang])
+    assert.doesNotMatch(await page.innerText('body'),/experimental/i)
     const rows=page.locator('#links tr')
     assert.deepEqual(await rows.locator('td:first-of-type').allTextContents(),['016','016','015'])
-    assert.doesNotMatch(await rows.evaluateAll(rs=>rs.map(r=>r.innerText).join(' ')),/\b\d{5}\b/)
-    assert.equal(await page.locator('#links #eliteNotice').count(),1)
-    for(const [i,key] of ['pro','elite','fm1'].entries()){
-     const row=rows.nth(i), link=row.locator('a')
-     assert.equal(await link.getAttribute('href'),'../downloads/Amber37-Beta2-'+key+'-FACTORY.fwsc')
-     assert.equal(await row.locator('#eliteNotice').count(),Number(key==='elite'))
-     assert.equal(await link.getAttribute('aria-describedby'),key==='elite'?'eliteNotice':null)
+    for(const [id,kind] of [['links','FACTORY'],['updates','UPDATE']]){
+     const group=page.locator('#'+id+' tr')
+     assert.equal(await group.count(),3)
+     assert.doesNotMatch(await group.evaluateAll(rs=>rs.map(r=>r.innerText).join(' ')),/\b\d{5}\b/)
+     for(const [i,key] of ['pro','elite','fm1'].entries()){
+      const link=group.nth(i).locator('a')
+      assert.equal(await link.getAttribute('href'),'../downloads/Amber37-Beta3-'+key+'-'+kind+'.fwsc')
+      assert.ok((await link.innerText()).includes(kind))
+     }
     }
     assert.equal(await page.locator('#checksums').getAttribute('href'),'../downloads/SHA256SUMS')
     assert.equal(await page.locator('#links #checksums').count(),0)
@@ -166,14 +165,14 @@ const {chromium} = require('playwright')
   for(const prev of legacy){
    const data=new Uint8Array(await (await fetch('../downloads/'+prev.file)).arrayBuffer())
    await verify(data,prev)
-   sources[prev.key]=productOf(data)
-   check(await detect(prev.loader,prev.sha)===prev && (await detect(sources[prev.key]))?.kind==='UPDATE','legacy recovery')
+   ;(sources[prev.key]??=new Set()).add(productOf(data))
+   check(await detect(prev.loader,prev.sha)===prev && (await detect(productOf(data)))?.kind==='UPDATE','legacy recovery')
   }
   for(const m of packages){
    for(const id of [m.name+'_unknown',m.name,m.product+'0',stock(m.name)+' '])check(!await detect(id),'unknown source')
   }
   let n=0
-  for(const m of packages)for(const source of m.kind==="UPDATE"?[sources[m.key]]:m.origins){
+  for(const m of packages)for(const source of m.kind==="UPDATE"?sources[m.key]:m.origins){
    const bytes=new Uint8Array(await (await fetch('../downloads/'+m.file)).arrayBuffer())
    const image=await verify(bytes,m)
    bytes[bytes.length-1]^=1
@@ -185,11 +184,11 @@ const {chromium} = require('playwright')
    localStorage.removeItem(pending)
    check(fails(()=>guard('write',ids(m.loader))),'session')
    localStorage.setItem(pending,m.sha)
-   check(fails(()=>guard('start',ids(sibling.origins[0]||sources[m.key]),m.product)),'no mode switch')
+   check(fails(()=>guard('start',ids(sibling.origins[0]||Array.from(sources[m.key])[0]),m.product)),'no mode switch')
    guard('start',ids(source),m.product)
    guard('write',ids(m.loader))
    for(const other of packages.filter(x=>x.key!==m.key)){
-    check(fails(()=>guard('start',ids(other.origins[0]||sources[other.key]),m.product))&&fails(()=>guard('write',ids(other.loader)))&&!await detect(m.loader,other.sha),'cross model')
+    check(fails(()=>guard('start',ids(other.origins[0]||Array.from(sources[other.key])[0]),m.product))&&fails(()=>guard('write',ids(other.loader)))&&!await detect(m.loader,other.sha),'cross model')
    }
    localStorage.removeItem(pending)
    const link={close(){},send(){}}
@@ -199,8 +198,7 @@ const {chromium} = require('playwright')
    Updater.prototype.serve=async(l,img,address)=>{check(img.length===image.length,'size');steps.push(address);return {finished:true}}
    await $('find').onclick()
    check(($('consent').textContent===copy.consent)===(m.kind==='FACTORY'),'data warning')
-   check($('eliteReview').hidden===(m.key!=='elite'),'Elite warning')
-   check($('model').querySelector('option[value="elite"]').text.includes('Experimental'),'Elite option')
+   check($('model').querySelector('option[value="elite"]').text==='SMK-37 Elite','Elite option')
    $('model').value=packages.find(x=>x.key!==m.key).key
    $('ack').checked=true;checkUI()
    function checkUI(){$('ack').onchange()}
@@ -208,7 +206,7 @@ const {chromium} = require('playwright')
    $('model').value=m.key;checkUI()
    check(!$('write').disabled,'ready')
    await $('write').onclick()
-   check($('status').textContent==='✓ '+m.name+' · Beta 2'&&steps.join()===[0xe0000000,0xf0000000].join()&&!localStorage.getItem(pending),$('log').textContent)
+   check($('status').textContent==='✓ '+m.name+' · Beta 3'&&steps.join()===[0xe0000000,0xf0000000].join()&&!localStorage.getItem(pending),$('log').textContent)
    localStorage.setItem(pending,m.sha)
    Updater.prototype.find=async()=>({id:ids(m.loader),link})
    await $('find').onclick()

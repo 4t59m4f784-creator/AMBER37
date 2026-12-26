@@ -401,7 +401,8 @@ static void bronze_bottom(void){
     }else if(page==PG_GLOBAL){
         cv_label(6,9,"K5 CLK",KC_DIM);cv_label(65,9,send_clock==2?"ON":send_clock?"ARP":"OFF",KC_INK);
         cv_label(106,9,"K6 ST/STP",KC_DIM);cv_label(198,9,send_st?"ON":"OFF",KC_INK);
-        cv_label(6,37,"PLAY THEME   SAVE BOOT",KC_ACCENT);
+        cv_label(6,35,"K7 OUT",KC_DIM);cv_label(65,35,route_name(),KC_INK);
+        cv_label(106,35,"PLAY THEME",KC_ACCENT);
     }else if(page==PG_OSC){
         cv_label(8,10,"K1 SEMITONES",KC_DIM);cv_label(8,36,"K6 CENTS    K7 VAR",KC_INK);
     }

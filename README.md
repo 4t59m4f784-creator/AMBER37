@@ -1,4 +1,4 @@
-# Amber 37 · Beta 2
+# Amber 37 · Beta 3
 
 ![Amber 37, ilustração conceitual do teclado branco em nogueira](web/assets/estudio.png)
 
@@ -14,7 +14,7 @@ Dois osciladores com morphing, filtro ladder, modo Duo e sequências de até 64 
 
 [Mophotribe](web/assets/escuta/A08.wav) · [Lead Duo MP](web/assets/escuta/A02.wav) · [Taurjam Bass](web/assets/escuta/A13.wav)
 
-## Beta 2
+## Beta 3
 
 **Classic e Bronze** agora convivem no mesmo firmware. O SMK inicia em Classic, com a abertura do tema salvo. No FM-1, Bronze é o padrão e a placa de bronze aparece ao ligar nos dois temas.
 
@@ -22,12 +22,13 @@ Dois osciladores com morphing, filtro ladder, modo Duo e sequências de até 64 
 | --- | --- | --- | --- |
 | ![Performance Classic](web/assets/theme-classic.png) | ![Performance Bronze](web/assets/theme-bronze.png) | ![Filtro](web/assets/theme-fm1.png) | ![Envelope](web/assets/theme-envelope.png) |
 
-- **SMK-37 Pro e Elite · R92** — Em GLOBAL, K2 escolhe o tema e PLAY o salva. K5 envia MIDI Clock por TRS em ARP (arpejador e sequenciador) ou ON (contínuo). K6 controla Start e Stop. SAVE grava as opções de partida e clock.
-- **FM-1 · F25** — Em GLO, gire SELECT para escolher o tema. K2 em ARP+SEQ envia MIDI Clock por USB, sem Start ou Stop. PLAY salva as preferências.
+- **SMK-37 Pro e Elite · R93** — Em GLOBAL, K7 escolhe TRS, USB ou BOTH para enviar MIDI Clock pelas duas saídas. K5 em ARP acompanha o arpejador e o sequenciador. ON envia pulsos contínuos. K6 habilita Start e Stop. PLAY salva o tema escolhido em K2. SAVE grava também as opções de clock e o timbre de partida.
+- **FM-1 · F26** — Em GLO, K2 em ARP+SEQ mantém o envio de clock por USB. CLK+ST acrescenta Start e Stop. PLAY salva essas preferências e o tema escolhido com SELECT. Em PLAY, os dois temas mostram o nível aproximado da bateria entre MIDI e VOL.
+- Para USB MIDI, use um computador ou host compatível. Desative o retorno de clock para o Amber e evite enviar dois fluxos ao mesmo receptor.
 
 [Novidades](CHANGELOG.md) · [Resultados e limites dos testes](docs/BETA.md)
 
-> **SMK-37 Elite · Experimental.** O instalador está disponível, mas ainda não testamos o firmware em uma unidade física do Elite.
+Agradecemos aos beta testers que validaram o Amber 37 no SMK-37 Elite.
 
 O código do firmware e as adaptações do projeto seguem a [GPL-3.0-only](LICENSE). Consulte [Créditos](CREDITS.md), [Licenças dos componentes](LICENSING.md) e [Compilação e execução local](docs/BUILD.md).
 
@@ -40,7 +41,7 @@ O código do firmware e as adaptações do projeto seguem a [GPL-3.0-only](LICEN
 
 ## Librarian
 
-Conecte um instrumento por vez. A [Librarian](web/librarian/index.html) lê as 128 posições salvas por USB MIDI. No SMK-37 Pro ou Elite, use o modo synth. Há suporte às Betas 1 e 2. A porta pode aparecer como Felucca. Use Chrome ou Edge em localhost ou HTTPS e permita o acesso MIDI com SysEx. A lista local permite renomear, organizar e ouvir os sons no [simulador](web/simulator/index.html). Exporte uma cópia antes de substituir timbres. Favoritos e ARC são independentes da biblioteca.
+Conecte um instrumento por vez. A [Librarian](web/librarian/index.html) lê as 128 posições salvas por USB MIDI. No SMK-37 Pro ou Elite, use o modo synth. Há suporte às Betas 1, 2 e 3. A porta pode aparecer como Felucca. Use Chrome ou Edge em localhost ou HTTPS e permita o acesso MIDI com SysEx. A lista local permite renomear, organizar e ouvir os sons no [simulador](web/simulator/index.html). Exporte uma cópia antes de substituir timbres. Favoritos e ARC são independentes da biblioteca.
 
 ## Navegação do FM-1
 
@@ -48,22 +49,28 @@ Na performance, gire **PRESETS** para trocar de timbre, pressione **SEL** para a
 
 ## Instalar ou atualizar
 
-**Faça backup antes. Os pacotes FACTORY substituem timbres e configurações.** Use apenas a versão original e o modelo indicados. Já usa o Amber 37 Beta 1? Salve suas edições e use o [instalador web](https://4t59m4f784-creator.github.io/AMBER37/install/?lang=pt). Ele seleciona automaticamente o pacote UPDATE para manter os dados salvos. Outros firmwares alternativos exigem a restauração prévia do original compatível.
+**Faça backup antes. Os pacotes FACTORY substituem timbres e configurações.** Use apenas a versão original e o modelo indicados. Já usa o Amber 37 Beta 1 ou 2? Salve suas edições e use o [instalador web](https://4t59m4f784-creator.github.io/AMBER37/install/?lang=pt). Ele seleciona automaticamente o pacote UPDATE para manter os dados salvos. Outros firmwares alternativos exigem a restauração prévia do original compatível.
 
-### Primeira instalação pelo M-Flasher
+### M-Flasher · Primeira instalação com firmware original
 
 | Instrumento | Origem USB | Identificação final | M-Flasher |
 |---|---|---|---|
-| SMK-37 Pro | `SMK-37 Pro_016` | `SMK-37 Pro_19865` | [Pro R92](https://4t59m4f784-creator.github.io/AMBER37/downloads/Amber37-Beta2-pro-FACTORY.fwsc) |
-| SMK-37 Elite **(experimental)** | `SMK-37 Elite_016` | `SMK-37 Elite_19865` | [Elite R92](https://4t59m4f784-creator.github.io/AMBER37/downloads/Amber37-Beta2-elite-FACTORY.fwsc) |
-| FM-1 | `FM-1_015` | `FM-1_19866` | [FM-1 F25](https://4t59m4f784-creator.github.io/AMBER37/downloads/Amber37-Beta2-fm1-FACTORY.fwsc) |
+| SMK-37 Pro | `SMK-37 Pro_016` | `SMK-37 Pro_19867` | [Pro R93](https://4t59m4f784-creator.github.io/AMBER37/downloads/Amber37-Beta3-pro-FACTORY.fwsc) |
+| SMK-37 Elite | `SMK-37 Elite_016` | `SMK-37 Elite_19867` | [Elite R93](https://4t59m4f784-creator.github.io/AMBER37/downloads/Amber37-Beta3-elite-FACTORY.fwsc) |
+| FM-1 | `FM-1_015` | `FM-1_19868` | [FM-1 F26](https://4t59m4f784-creator.github.io/AMBER37/downloads/Amber37-Beta3-fm1-FACTORY.fwsc) |
+
+### M-Flasher · Atualização da Beta 1 ou Beta 2
+
+Use o arquivo **UPDATE** do modelo exato para preservar timbres e favoritos. A instalação manual dispensa as verificações do navegador.
+
+[SMK-37 Pro · UPDATE](https://4t59m4f784-creator.github.io/AMBER37/downloads/Amber37-Beta3-pro-UPDATE.fwsc) · [SMK-37 Elite · UPDATE](https://4t59m4f784-creator.github.io/AMBER37/downloads/Amber37-Beta3-elite-UPDATE.fwsc) · [FM-1 · UPDATE](https://4t59m4f784-creator.github.io/AMBER37/downloads/Amber37-Beta3-fm1-UPDATE.fwsc)
 
 ### Cuidados durante a instalação
 
 1. Guarde o backup e obtenha previamente o firmware de recuperação do fabricante para o modelo exato. Feche a DAW e os editores MIDI. Desligue a monitoração.
 2. Use um único instrumento, alimentação estável e cabo USB de dados. No instalador em Chrome ou Edge, permita MIDI com SysEx. **Identificar** só consulta. Compare o nome com a etiqueta do aparelho. Se divergirem, interrompa o processo.
 3. Selecione o modelo físico, confirme o backup e só então autorize a gravação. Aguarde a identificação final. Não troque de aparelho, feche a página ou desligue durante a escrita.
-4. Para M-Flasher, baixe o arquivo exato na tabela acima. Confira [SHA-256](web/downloads/SHA256SUMS). A instalação manual não passa pelas verificações do navegador.
+4. Para M-Flasher, baixe o arquivo exato na seção correspondente. Confira [SHA-256](web/downloads/SHA256SUMS). A instalação manual não passa pelas verificações do navegador.
 5. Se houver falha, preserve a alimentação e o registro. Consulte [recuperação e limites](docs/BETA.md) antes de tentar outra operação.
 
 ## Para tocar

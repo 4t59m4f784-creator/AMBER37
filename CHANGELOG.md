@@ -1,3 +1,13 @@
+# Beta 3 · SMK-37 Pro e Elite R93 · FM-1 F26
+
+- **SMK-37 Pro e Elite · R93** — Em GLOBAL, K7 escolhe TRS, USB ou BOTH para enviar MIDI Clock pelas duas saídas. K5 em ARP acompanha o arpejador e o sequenciador. ON envia pulsos contínuos. K6 habilita Start e Stop. PLAY salva o tema escolhido em K2. SAVE grava também as opções de clock e o timbre de partida.
+- **FM-1 · F26** — Em GLO, K2 em ARP+SEQ mantém o envio de clock por USB. CLK+ST acrescenta Start e Stop. PLAY salva essas preferências e o tema escolhido com SELECT. Em PLAY, os dois temas mostram o nível aproximado da bateria entre MIDI e VOL.
+- Para USB MIDI, use um computador ou host compatível. Desative o retorno de clock para o Amber e evite enviar dois fluxos ao mesmo receptor.
+- O FM-1 limpa as bordas do osciloscópio ao trocar de tema. Os limiares do indicador de bateria seguem a referência do [fm1-base](https://github.com/charlesvestal/fm1-base/blob/1842e0b8ba8210474712ef7a00f8c50e0c84411a/device/plat_fm1.c#L45-L64), de Charles Vestal e colaboradores.
+- O SMK-37 Elite passa a ter o mesmo suporte do Pro após os testes da comunidade.
+- Os seis arquivos do M-Flasher estão separados por modelo e finalidade. **FACTORY** exige o firmware original V016 no SMK ou V015 no FM-1 e apaga os dados. **UPDATE** aceita as Betas 1 e 2 e preserva timbres e favoritos. Faça backup antes.
+- Síntese, efeitos, 64 timbres e oito favoritos de fábrica permanecem iguais aos da Beta 2.
+
 # Beta 2 · SMK-37 Pro e Elite R92 · FM-1 F25
 
 ## Painel
@@ -16,7 +26,7 @@
 
 - O instalador identifica o instrumento e separa primeira instalação de atualização. FACTORY apaga os dados e exige SMK original V016 ou FM-1 original V015. UPDATE mantém os timbres, favoritos e ajustes gravados da Beta 1. Faça backup e salve edições antes de começar.
 - A tela de gravação exibe AMBER 37, MARCUS PADRINI e o andamento. O firmware de origem pode exibir UPDATING antes da entrada do carregador. Aguarde a confirmação no navegador.
-- A coleção de 64 timbres e oito favoritos permanece a mesma. SMK-37 Elite continua experimental, sem teste em unidade física.
+- A coleção de 64 timbres e oito favoritos permanece a mesma.
 
 # Beta 1 · R86 e F19
 
@@ -36,7 +46,7 @@ Use o pacote FACTORY exclusivamente no FM-1 com firmware original compatível. E
 
 ## Instrumentos e coleção
 
-- SMK-37 Pro R86 e FM-1 F19 testados em hardware. O SMK-37 Elite R86 tem identificação própria e continua **experimental**, sem teste em unidade física. A instalação permanece disponível por USB e M-Flasher.
+- SMK-37 Pro R86 e FM-1 F19 testados em hardware. O SMK-37 Elite R86 tem identificação própria e foi validado pela comunidade em testes posteriores. A instalação permanece disponível por USB e M-Flasher.
 - Instalação inicial com 64 sons, 64 espaços para o músico e oito favoritos. Primeiro som A01. Atalho PATCH no SMK para alternar favoritos e pads de expressão.
 - Distribuição web em português, inglês e espanhol. Player por timbre e três comparações A/B. Manuais, mapa MIDI, calculadora e pacotes para M-Flasher.
 - [Limites conhecidos e ensaios](docs/BETA.md). Sem atualização incremental nesta distribuição.

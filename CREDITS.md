@@ -13,3 +13,7 @@
 - A tabela MIDI usa como referência a [documentação pública do Sub 37](https://cdn.inmusicbrands.com/Moog/BackOffice/SUB_37_MANUAL_v1.1_0.pdf#page=52). Os dados de cada comando do Amber vêm das tabelas do firmware.
 
 As gravações comparam instrumentos físicos. Para os exemplos de escuta, os efeitos do Amber foram desativados, os níveis ajustados e a interferência de fundo da referência reduzida. Os gráficos usam as capturas originais. Não se reivindica equivalência integral entre instrumentos.
+
+## Indicador de bateria do FM-1
+
+A F26 usa o canal de bateria da plataforma e os limiares de 531, 561 e 591 com margem de quatro unidades documentados no [fm1-base de Charles Vestal e colaboradores](https://github.com/charlesvestal/fm1-base/blob/1842e0b8ba8210474712ef7a00f8c50e0c84411a/device/plat_fm1.c#L45-L64). O nível exibido é aproximado.

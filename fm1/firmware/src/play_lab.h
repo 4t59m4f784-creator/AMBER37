@@ -8,6 +8,7 @@ typedef struct {
 } play_title_t;
 typedef struct {
     unsigned fault, bypass, seq, midi, master, input, tempo, external, perf;
+    int battery;
     const char *notice;
 } play_status_t;
 static play_title_t old_title;
@@ -116,12 +117,17 @@ static void draw_ui(void){
     memcpy(a.name,panel.name,sizeof a.name);
     play_status_t b={fault_muted,load_guard==2u,seq,midi_ch,fm_master,
         fm_received && now-fm_activity<180u,ext_clock?ext_bpm:bpm,ext_clock,
-        perf_visible(),message && now-notice_start<2000u?message:0};
+        perf_visible(),bat_level,message && now-notice_start<2000u?message:0};
     int title=!play_valid || changed_bytes(&a,&old_title,sizeof a);
     int status=!play_valid || b.perf || changed_bytes(&b,&old_status,sizeof b);
     int trace=!play_valid || now-scope_stamp>=100u;
     if(bronze){
     if(title)bronze_head(&a);
+    if(!play_valid){
+        /* Scope updates cover x=6..233. Clear any old header/body at the
+         * edges once on entry, never on the recurring trace refresh. */
+        cv_begin(6,52,KC_BG);panel_region(0,56);panel_region(234,56);
+    }
     if(trace || (title && (seq || old_title.seq))){scope_stamp=now;play_trace();}
     bronze_dials(!play_valid);
     }else{

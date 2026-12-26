@@ -7,7 +7,7 @@ details{margin:10px 0;padding:15px}summary{font-weight:600}output{display:block;
 @media(max-width:730px){nav{position:static;gap:6px}#q{flex-basis:100%}thead{display:none}tr{display:grid;grid-template-columns:auto 1fr;border-bottom:1px solid var(--line);padding:10px 0}td{border:0;padding:3px 6px}td:first-child,td:last-child{width:auto;grid-column:1/-1}.quick{grid-template-columns:repeat(2,1fr)}select{font-size:14px}}
 @media print{body{--fg:black;--gold:#533000;--bg:white;--muted:#333;color:black;padding:0;font-size:11px}nav,.quick,details{display:none}td,td:nth-child(3),td:nth-child(2){color:black;font-size:11px;padding:4px}tr{break-inside:avoid}}
 </style>
-<header><a href="index.html"><img src="../assets/amber37.svg" width="175" alt="Amber 37" style="filter:brightness(0) invert(1)"></a><span>FM-1 · F25 &nbsp; / &nbsp; SMK-37 Pro + Elite · R92</span></header>
+<header><a href="index.html"><img src="../assets/amber37.svg" width="175" alt="Amber 37" style="filter:brightness(0) invert(1)"></a><span>FM-1 · F26 &nbsp; / &nbsp; SMK-37 Pro + Elite · R93</span></header>
 <h1>Mapa MIDI</h1>
 <p>Entrada do sintetizador · OMNI ou canal 1–16. As alterações ficam na edição atual. Para guardar um timbre, use SAVE no instrumento. Os botões abaixo filtram a tabela.</p>
 <div class="quick"><button data-find="cutoff">Cutoff<b>CC 19</b></button><button data-find="resonance">Ressonância<b>CC 21</b></button><button data-find="multidrive">Drive<b>CC 18</b></button><button data-find="FILTER KB">KB Track<b>CC 22</b></button><button data-find="OSC 1 WAVE">OSC 1 Wave<b>CC 9</b></button><button data-find="OSC 2 WAVE">OSC 2 Wave<b>CC 14</b></button></div>
@@ -19,7 +19,7 @@ details{margin:10px 0;padding:15px}summary{font-weight:600}output{display:block;
 </details>
 <details id="calc"><summary>Calculadora de NRPN</summary><div class="line"><label>Parâmetro <input id="nn" type="number" min="0" max="16383" value="499"></label><label>Valor <input id="vv" type="number" min="0" max="16383" value="8192"></label></div><output id="result"></output><p id="bounds"></p></details>
 <details><summary>Sincronismo e compatibilidade</summary>
-<p>No Beta 2 o CC 10 fica livre, o 14 atua na forma do OSC 2, o 16 controla MOD 2 → filtro e o 22 atua no tracking. Os CCs 110–112 também seguem a nova tabela em DIAGNOSTICS.</p>
+<p>No Beta 3 o CC 10 fica livre, o 14 atua na forma do OSC 2, o 16 controla MOD 2 → filtro e o 22 atua no tracking. Os CCs 110–112 também seguem a nova tabela em DIAGNOSTICS.</p>
 <p>Com LFO em SYNC, CC 3 e 8 selecionam uma divisão. Para NRPN 413, 427, 452 e 518, use os índices de 0 a 20. A sequência efetiva no Amber é 4, 2, 2, 1, 1, 1/2., 1/2T, 1/4., 1/4., 1/2T, 1/4, 1/8., 1/4T, 1/8, 1/16., 1/8T, 1/16, 1/16T, 1/32, 1/32T, 1/32T. Ponto indica nota pontuada e T indica tercina. Para 1/16, use índice 16 ou CC de 98 a 103. Para 1/8, índice 13 ou CC de 80 a 85.</p>
 <p>A tabela segue as atribuições publicadas quando há equivalente. Faixas de LFO, divisões, intervalos de bend e alguns destinos são aproximados. A matriz PGM usa os endereços próprios do Amber. Transposição CC 119, Local Control CC 122 e importação de SysEx do Sub 37 ficam fora deste mapa. O modo controlador independente do SMK mantém suas próprias rotas.</p>
 </details>

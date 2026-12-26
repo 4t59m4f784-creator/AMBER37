@@ -22,7 +22,7 @@ details{margin:10px 0;padding:15px}summary{font-weight:600}output{display:block;
 @media(max-width:730px){nav{position:static;gap:6px}#q{flex-basis:100%}thead{display:none}tr{display:grid;grid-template-columns:auto 1fr;border-bottom:1px solid var(--line);padding:10px 0}td{border:0;padding:3px 6px}td:first-child,td:last-child{width:auto;grid-column:1/-1}.quick{grid-template-columns:repeat(2,1fr)}select{font-size:14px}}
 @media print{body{--fg:black;--gold:#533000;--bg:white;--muted:#333;color:black;padding:0;font-size:11px}nav,.quick,details{display:none}td,td:nth-child(3),td:nth-child(2){color:black;font-size:11px;padding:4px}tr{break-inside:avoid}}
 </style>
-</head><header><a href="index.html?lang=es"><img src="../assets/amber37.svg" width="175" alt="Amber 37" style="filter:brightness(0) invert(1)"></a><span>FM-1 · F25 &nbsp; / &nbsp; SMK-37 Pro + Elite · R92</span></header>
+</head><header><a href="index.html?lang=es"><img src="../assets/amber37.svg" width="175" alt="Amber 37" style="filter:brightness(0) invert(1)"></a><span>FM-1 · F26 &nbsp; / &nbsp; SMK-37 Pro + Elite · R93</span></header>
 <h1>Mapa MIDI</h1>
 <p>Entrada del sintetizador · OMNI o canal 1–16. Los cambios afectan la edición actual. Usa SAVE en el instrumento para guardarlos. Los botones filtran la tabla.</p>
 <div class="quick"><button data-find="cutoff">Cutoff<b>CC 19</b></button><button data-find="resonance">Resonancia<b>CC 21</b></button><button data-find="multidrive">Drive<b>CC 18</b></button><button data-find="FILTER KB">KB Track<b>CC 22</b></button><button data-find="OSC 1 WAVE">OSC 1 Wave<b>CC 9</b></button><button data-find="OSC 2 WAVE">OSC 2 Wave<b>CC 14</b></button></div>
@@ -34,7 +34,7 @@ details{margin:10px 0;padding:15px}summary{font-weight:600}output{display:block;
 </details>
 <details id="calc"><summary>Calculadora de NRPN</summary><div class="line"><label>Parámetro <input id="nn" type="number" min="0" max="16383" value="499"></label><label>Valor <input id="vv" type="number" min="0" max="16383" value="8192"></label></div><output id="result"></output><p id="bounds"></p></details>
 <details><summary>Sincronización y compatibilidad</summary>
-<p>En Beta 2 CC 10 queda libre. CC 14 ajusta la onda del OSC 2, CC 16 controla MOD 2 → filtro y CC 22 el seguimiento. CC 110–112 usan esta tabla también en DIAGNOSTICS.</p>
+<p>En Beta 3 CC 10 queda libre. CC 14 ajusta la onda del OSC 2, CC 16 controla MOD 2 → filtro y CC 22 el seguimiento. CC 110–112 usan esta tabla también en DIAGNOSTICS.</p>
 <p>Con LFO SYNC, CC 3 y 8 eligen una división. NRPN 413, 427, 452 y 518 usan índices 0–20 en este orden — 4, 2, 2, 1, 1, 1/2., 1/2T, 1/4., 1/4., 1/2T, 1/4, 1/8., 1/4T, 1/8, 1/16., 1/8T, 1/16, 1/16T, 1/32, 1/32T, 1/32T. El punto indica puntillo y T tresillo. Para 1/16 usa índice 16 o CC 98–103. Para 1/8 usa 13 o CC 80–85.</p>
 <p>Usamos las asignaciones publicadas cuando hay equivalencia. Los rangos de LFO, divisiones, intervalos de bend y algunos destinos son aproximados. La matriz PGM usa direcciones Amber. Quedan fuera CC 119 de transposición, CC 122 Local Control e importación SysEx del Sub 37. El controlador independiente del SMK tiene sus propias rutas.</p>
 </details>

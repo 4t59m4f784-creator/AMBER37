@@ -85,7 +85,7 @@ static void edit_cell(edit_cell_t *c,unsigned k,const uint8_t *ids,unsigned coun
         if(!k){
             unsigned t=ext_clock?ext_bpm:bpm;
             edit_set(c,ext_clock?"EXT BPM":"BPM",limitu((int)t-40,200),200,0); numeric(c->text,t);
-        }else if(k==1)edit_set(c,"USB CLK",am_send_clock,1,!am_send_clock?"OFF":ext_clock?"EXT HOLD":"ARP+SEQ");
+        }else if(k==1)edit_set(c,"USB CLK",am_send_clock,2,!am_send_clock?"OFF":ext_clock?"EXT HOLD":am_send_clock==2?"CLK+ST":"ARP+SEQ");
         else if(k==2)edit_set(c,"MIDI",midi_ch,16,midi_ch?0:"OMNI");
         else edit_on(c,"LED",pad_level);
     }else if(page==PG_CAL){

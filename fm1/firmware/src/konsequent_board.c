@@ -892,8 +892,8 @@ static void storage_read(void)
     volume = 100; /* physical ADC master */
     /* The legacy FM-1 never reads its saved volume. Preserve the R43
        layout and use a tag outside 0..100 for global preferences. */
-    unsigned pref=(storage.volume&0xfcu)==0xd0u ? storage.volume : 1u;
-    bronze=pref&1u;am_send_clock=(pref>>1)&1u;
+    unsigned pref=(storage.volume&0xf8u)==0xd0u && (storage.volume&6u)!=6u ? storage.volume : 1u;
+    bronze=pref&1u;am_send_clock=(pref>>1)&3u;
     bpm = storage.bpm >= 40 && storage.bpm <= 240 ? storage.bpm : 120;
     midi_ch = limitu(storage.midi, 16);
     pad_level = limitu(storage.pad_level, 100);
@@ -1341,7 +1341,7 @@ static void turn(unsigned knob, int step, int edges)
     }
     if (page == PG_GLOBAL) {
         if (knob == 0) bpm = 40 + limitu((int)bpm-40+step,200);
-        if (knob == 1){am_send_clock=step>0;message=0;}
+        if (knob == 1 && step){am_send_clock=limitu((int)am_send_clock+(step>0?1:-1),2);message=0;}
         if (knob == 4){bronze=step>0;message=0;}
         if (knob == 2) {
             unsigned next = limitu((int)midi_ch+step,16);
@@ -1948,7 +1948,7 @@ static void draw_body(void){
         }
     } else if (page == PG_GLOBAL) {
         numeric(v,ext_clock?ext_bpm:bpm);draw_value(0,ext_clock?"EXT BPM":"K1  BPM",v,1);
-        draw_value(1,"K2 USB CLOCK",!am_send_clock?"OFF":ext_clock?"EXT HOLD":"ARP+SEQ",1);
+        draw_value(1,"K2 USB CLOCK",!am_send_clock?"OFF":ext_clock?"EXT HOLD":am_send_clock==2?"CLK+ST":"ARP+SEQ",1);
         numeric(v,midi_ch);draw_value(2,"K3  MIDI",midi_ch?v:"OMNI",1);
         draw_value(3,"K4  STEP LED",pad_level?"ON":"OFF",1);
         cv_label(14,103,"SEL THEME",KC_DIM);
@@ -2012,6 +2012,7 @@ static void draw_body(void){
     } else draw_param_list();
     panel_blit(56);
 }
+#include "amber_battery.h"
 static void draw_footer(void){
     char v[24];
 
@@ -2028,7 +2029,7 @@ static void draw_footer(void){
         else if(message && fm1_ms-notice_start<2000u)cv_label(14,9,message,KC_ACCENT);
         else {
             numeric(v,midi_ch);cv_label(14,9,fm_received && fm1_ms-fm_activity<180u?"MIDI IN":"MIDI",KC_INK);cv_label(82,9,midi_ch?v:"OMNI",KC_ACCENT);
-            numeric(v,fm_master);cv_label(166,9,"VOL",KC_DIM);
+            bat_draw();numeric(v,fm_master);cv_label(166,9,"VOL",KC_DIM);
             cv_label(219-lcd_text_width(v),9,v,KC_INK);
         }
         seq_strip_draw(34,seq_strip_state());
@@ -2038,7 +2039,7 @@ static void draw_footer(void){
         perf_draw();panel_blit(176);return;
     }
     numeric(v,midi_ch);cv_label(14,9,fm_received && fm1_ms-fm_activity<180u?"MIDI IN":"MIDI",KC_INK);cv_label(82,9,midi_ch?v:"OMNI",KC_ACCENT);
-    numeric(v,fm_master);
+    bat_draw();numeric(v,fm_master);
     cv_label(166,9,"VOL",KC_DIM);
     cv_label(219-lcd_text_width(v),9,v,KC_INK);
     if (fault_muted) {
@@ -2197,6 +2198,11 @@ static void app_main(void)
         uint32_t released, pressed;
         input_paused = 1;
         platform_poll();
+        /* Only the foreground uses the shared ADC. Leave MASTER untouched. */
+        if(fm1_ms-bat_at>=500u){
+            bat_at=fm1_ms;
+            if(bat_sample(fm1_adc_read(FM1_ADC_BATT)) && page==PG_PLAY)ui_dirty=1;
+        }
         input_paused = 0;
         poll_notes();
         pressed = fm1_input_edges(&released);

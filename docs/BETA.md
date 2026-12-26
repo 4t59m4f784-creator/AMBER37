@@ -1,21 +1,29 @@
-# Beta 2 · validação e recuperação
+# Beta 3 · Validação e recuperação
 
-A saída TRS foi validada pelo músico no SMK-37 Pro. Na bancada de desenvolvimento, o Pro completou 22.057 blocos nos dois temas e o FM-1 completou 20.591 blocos na rodada de performance com USB CLOCK. Não houve atraso de renderização nem FX BYPASS nessas rodadas. Estes dados são da validação dos recursos em desenvolvimento. A verificação dos pacotes finais é feita em computador. O **Elite permanece experimental**, sem ensaio em unidade física.
+A comunidade testou o Amber 37 no SMK-37 Elite e confirmou o funcionamento do modelo. Os resultados quantitativos abaixo são simulações da R93 e da F26. A precisão da leitura de bateria, o tempo de resposta em USB e o consumo de CPU destas compilações ainda precisam de medição física.
 
-O instalador confere origem, modelo e integridade antes de iniciar. Guarde um backup. A primeira instalação substitui os dados. Quem usa a Beta 1 deve escolher a atualização pelo navegador. Não use um arquivo FACTORY para atualizar.
+- Na simulação do SMK em BOTH a 120 BPM, cada saída enviou 28.800 pulsos em dez minutos. A simulação do FM-1 em CLK+ST verificou uma mensagem de início e uma de parada por execução do arpejador e do sequenciador.
+- A comparação dos 64 timbres em computador produziu áudio idêntico ao da Beta 2. Os objetos compilados da síntese e dos efeitos coincidem com os da versão anterior.
+- A aplicação ocupa 244.816 de 245.760 bytes no Pro, 244.824 de 245.760 no Elite e 193.792 de 466.944 no FM-1. A margem de flash não mede a folga de processamento.
+- O instalador separa a primeira instalação da atualização e verifica modelo, origem e integridade. Faça backup. Instalações FACTORY substituem os dados. Use UPDATE para atualizar a Beta 1 ou 2.
 
-Se o cabo cair durante a gravação, mantenha o aparelho alimentado, use o mesmo computador, navegador e perfil e consulte o instrumento novamente no mesmo site. A retomada exige o registro local do pacote correspondente. Não apague o armazenamento do site, não troque de modelo e não tente outro arquivo. Se o instrumento já voltar identificado como Beta 2, não reinstale. Se a retomada falhar, guarde o log e abra um chamado.
+Se a conexão cair durante a gravação, mantenha o aparelho alimentado e reabra o site no mesmo computador, navegador e perfil. Identifique o instrumento novamente. A retomada exige o registro local do pacote correspondente. Mantenha os dados do site e não troque de aparelho. Se o instrumento já indicar Beta 3, não reinstale. Se a retomada falhar, guarde o log e abra um chamado.
+
+## Histórico da Beta 2
+
+
+A saída TRS foi validada pelo músico no SMK-37 Pro. Na bancada de desenvolvimento, o Pro completou 22.057 blocos nos dois temas e o FM-1 completou 20.591 blocos na rodada de performance com USB CLOCK. Não houve atraso de renderização nem FX BYPASS nessas rodadas. Estes dados são da validação dos recursos em desenvolvimento. A verificação dos pacotes finais é feita em computador.
 
 ## Histórico da Beta 1
 
 ### Verificações da versão anterior
 
-As aplicações R86 do SMK-37 Pro e F19 do FM-1 foram testadas em aparelhos físicos. Os três pacotes de primeira instalação FACTORY foram verificados em simulação. **O SMK-37 Elite é experimental e ainda não foi testado em uma unidade física.**
+As aplicações R86 do SMK-37 Pro e F19 do FM-1 foram testadas em aparelhos físicos. Os três pacotes de primeira instalação FACTORY foram verificados em simulação.
 
 | Alvo | Evidência | Ainda precisa de teste |
 |---|---|---|
 | SMK-37 Pro | A aplicação R86 passou pela coleção no SMK vermelho. As gravações e os gráficos da página são dessa aplicação. | Instalação pelo novo site desde V016, partida a frio, gravação e releitura nos dois tipos de flash. |
-| SMK-37 Elite (experimental) | Compilação com identificação própria. O objeto de síntese coincide com o da R86 Pro de referência. | Identidade USB de fábrica, primeira instalação, pads, teclado, áudio, rádio e persistência em um Elite físico. |
+| SMK-37 Elite | Compilação com identificação própria. O objeto de síntese coincide com o da R86 Pro de referência. | Identidade USB de fábrica, primeira instalação, pads, teclado, áudio, rádio e persistência em um Elite físico. |
 | FM-1 | F19 (19855) testada no módulo por USB, incluindo leitura e restauração de timbres pela Librarian. O pacote FACTORY usa a mesma aplicação e foi verificado em simulação. | Primeira instalação física desde V015 com o pacote FACTORY da F19. |
 
 ## Resultados de bancada

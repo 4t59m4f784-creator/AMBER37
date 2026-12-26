@@ -865,6 +865,10 @@ static unsigned saved_arc(const storage_t *s)
     return s->favorites[0].arc_byte==0xA7 && s->favorites[1].arc_byte==(v^255u) && v<=244u
         ? v+12u : ARC_DEFAULT;
 }
+static int valid_clock(unsigned v){
+    return (v&0x88u)==0x88u && (v&0xe0u)!=0xa0u && (v&3u)!=3u && storage.clock_check==(v^255u);
+}
+static const char *route_name(void){return am_dest==2?"BOTH":am_dest?"USB":"TRS";}
 static void storage_read(void)
 {
     pr_scan();
@@ -885,7 +889,10 @@ static void storage_read(void)
         storage.pad_level = 65;
     }
     unsigned opts=storage.clock_opts;
-    if((opts&0xe8u)!=0xc8u || (opts&3u)==3u || storage.clock_check!=(opts^255u))opts=0;
+    /* R92 used 0xc8. Keep its tag as TRS and encode the other routes
+       in the tag itself. Do not change the record size or CRC span. */
+    if(!valid_clock(opts))opts=0xc8u;
+    am_dest=(opts^0xc8u)>>5;
     bronze=(opts>>4)&1u;send_clock=opts&3u;send_st=(opts>>2)&1u;
     travel = saved_arc(&storage);
     volume = limitu(storage.volume, 100);
@@ -922,7 +929,7 @@ static void storage_write(unsigned mode)
 {
     unsigned boot=mode==SAVE_BOOT, arc=mode==SAVE_ARC,theme=mode==SAVE_THEME;
     unsigned saved=storage.clock_opts;
-    if((saved&0xe8u)!=0xc8u || (saved&3u)==3u || storage.clock_check!=(saved^255u))saved=0xc8u;
+    if(!valid_clock(saved))saved=0xc8u;
     if(theme && ((saved>>4)&1)==bronze){say("THEME UNCHANGED");return;}
     unsigned arc_value=page==PG_CAL?arc_edit:travel;
     if (arc && learning) { say("K5 LEFT  SET ARC"); return; }
@@ -968,7 +975,7 @@ static void storage_write(unsigned mode)
     next_state.midi = (uint8_t)midi_ch;
     next_state.pad_level = (uint8_t)pad_level;
     if(boot){
-        next_state.clock_opts=0xc8u|send_clock|(send_st<<2)|(bronze<<4);
+        next_state.clock_opts=(0xc8u^(am_dest<<5))|send_clock|(send_st<<2)|(bronze<<4);
         next_state.clock_check=next_state.clock_opts^255u;
     }
     }
@@ -1415,6 +1422,7 @@ static void turn(unsigned knob, int step, int edges)
         if (knob == 3) pad_level = limitu((int)pad_level+step*3,100);
         if (knob == 4) send_clock=limitu((int)send_clock+(step>0)-(step<0),2);
         if (knob == 5) send_st=limitu((int)send_st+step,1);
+        if (knob == 6) am_dest=limitu((int)am_dest+(step>0)-(step<0),2);
         ui_dirty = 1;
         return;
     }
@@ -2038,8 +2046,8 @@ static void draw_ui(void)
     prev=h;
     ui_valid=ordinary;
     static sound_t previous;
-    static unsigned setup[9];
-    unsigned values[]={bpm,ext_bpm,ext_clock,midi_ch,pad_level,send_clock,send_st,enc_bank,seq_record};
+    static unsigned setup[10];
+    unsigned values[]={bpm,ext_bpm,ext_clock,midi_ch,pad_level,send_clock,send_st,am_dest,enc_bank,seq_record};
     int body=title || (!play && (memcmp(&panel,&previous,sizeof panel) || memcmp(values,setup,sizeof values)));
     if(!play && body){previous=panel;memcpy(setup,values,sizeof values);}
     static unsigned footer[10];
@@ -2243,7 +2251,9 @@ static void draw_ui(void)
        (page==PG_GLOBAL || page==PG_ENV || page==PG_FILTER || page==PG_MIX || (page==PG_OSC && row==4 && !enc_bank))){
         bronze_bottom();panel_blit(176);return;
     }
-    cv_label(14,9,bank_name[bank],KC_INK);
+    if(page==PG_GLOBAL){
+        cv_label(14,9,"K7 CLOCK OUT",KC_DIM);cv_label(119,9,route_name(),KC_INK);
+    }else cv_label(14,9,bank_name[bank],KC_INK);
     numeric(v,volume);
     cv_label(166,9,"VOL",KC_DIM);
     cv_label(219-lcd_text_width(v),9,v,KC_INK);

@@ -978,8 +978,9 @@ static void ep1_tx(void)
 #ifdef AMBER_USB_CLOCK
     if(!am_send_clock || usb.suspended || mo_overflow || mo_recover)
         am_usb_pending=0;
-    unsigned pulse=am_usb_pending && am_clock_ticket(fm1_ticks());
-    if(!pulse){
+    unsigned rt=!usb.suspended && !mo_overflow && !mo_recover &&
+        (am_usb_pending || am_usb_sent!=am_usb_run || (am_usb_inhibit && am_usb_sent));
+    if(!rt){
 #endif
 #if FELUCCA_OTA
 #if USB_TRS_ISOLATION
@@ -1008,7 +1009,7 @@ static void ep1_tx(void)
 #if FELUCCA_OTA
 #ifdef AMBER_USB_CLOCK
     /* USB-MIDI CIN F, cable 0. Realtime may interleave with SysEx. */
-    if(pulse){am_usb_pending=0;ep1tx[0]=0x0f;ep1tx[1]=0xf8;ep1tx[2]=0;ep1tx[3]=0;n=4;}
+    if(rt){n=am_usb_bytes(ep1tx,fm1_ticks());}
 #endif
     while (so_r != so_w && n < 64u) {                   /* SysEx first, never split by notes */
         uint32_t pkt = sx_out_q[so_r % SXQ];
@@ -1358,7 +1359,7 @@ static void usb_poll(void)                              /* TIMER5 ISR, 2 kHz */
     if (iu & 0x04u) {                                   /* bus reset */
         usb.resets++;
 #ifdef AMBER_USB_CLOCK
-        am_usb_pending=am_usb_inhibit=0;
+        am_usb_pending=am_usb_inhibit=am_usb_sent=0;
 #endif
         sie_wr(S_FADDR, 0);
         usb.config = 0;

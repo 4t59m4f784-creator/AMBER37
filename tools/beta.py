@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Factory and update images for Beta 2. Use a separate process for each model."""
+"""Factory and update images for Beta 3. Use a separate process for each model."""
 from pathlib import Path
 import os,sys,hashlib,subprocess
 from argparse import ArgumentParser
@@ -23,12 +23,12 @@ class Runner:
 b.subprocess=Runner
 b.BOARD=a.target
 b.fm1pkg_make.set_board(a.target)
-b.PRODUCT='SMK-37 Pro_19865' if smk else 'FM-1_19866'
-b.VERSION='0.2.0-R92' if smk else '0.2.0-F25'
+b.PRODUCT='SMK-37 Pro_19867' if smk else 'FM-1_19868'
+b.VERSION='0.2.0-R93' if smk else '0.2.0-F26'
 b.APP_SLOT=b.fm1pkg_make.APP_SLOT=0x3c000 if smk else 0x72000
 b.BOARD_DEFS[b.BOARD]=['-DBOARD_SMK37='+str(int(smk)),*(['-DAMBER_CONTROLLER=1'] if smk else []),'-DKONSEQUENT_BOARD=1','-DAMBER_FIXED_1X=1','-DOBV_EXPERIMENTAL=1']
 if a.model=='elite':
-    b.PRODUCT="SMK-37 Elite_19865"
+    b.PRODUCT="SMK-37 Elite_19867"
     b.BOARD_DEFS[b.BOARD].append('-DSMK_MODEL="SMK-37 Elite"')
 os.environ['OBV_DATA_FAMILY']='OBERVAV'
 b.OUT=src/"build"/a.model
@@ -111,6 +111,6 @@ for kind in ('FACTORY','UPDATE'):
         assert len(flash)==0x93000 and flash[0x78000:]==bytes([255])*0x1b000
     (OUT/('flash-'+kind+'.bin')).write_bytes(flash)
     pkg=b.fm1pkg_make.ufw(flash,ota,b.PRODUCT)
-    out=root/'web'/'downloads'/f'Amber37-Beta2-{a.model}-{kind}.fwsc'
+    out=root/'web'/'downloads'/f'Amber37-Beta3-{a.model}-{kind}.fwsc'
     out.write_bytes(pkg)
     print(out.name,len(pkg),hashlib.sha256(pkg).hexdigest())

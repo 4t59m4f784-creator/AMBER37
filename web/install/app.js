@@ -6,13 +6,11 @@ document.documentElement.lang=t('pt-BR','en','es')
 document.querySelectorAll('.lang a')[Math.max(0,lang)].setAttribute('aria-current','true')
 $('guide').search='?lang='+t('pt','en','es')
 document.querySelector('header a').href='../'+t('index','en','es')+'.html'
-const eliteNotice=t('SMK-37 Elite experimental. Ainda sem teste em unidade física.','Experimental SMK-37 Elite support. Not yet tested on a physical unit.','SMK-37 Elite experimental. Aún sin pruebas en una unidad física.')
 const copy={
- eliteReview:eliteNotice,
  portHelp:t('Selecione apenas a porta do seu SMK ou FM-1. No SMK, prefira Private quando disponível. A consulta não grava dados.','Select only your SMK or FM-1 port. For SMK, prefer Private when available. This check does not write data.','Selecciona solo el puerto de tu SMK o FM-1. En el SMK, elige Private si está disponible. La consulta no graba datos.'),
  probe:t('Consultar porta selecionada','Check selected port','Consultar puerto seleccionado'),
  title:t('Instalar ou atualizar','Install or update','Instalar o actualizar'),
- requires:t('Use Chrome ou Edge no computador e conecte um instrumento por USB de dados. Para a primeira instalação, use o firmware original V016 no SMK ou V015 no FM-1. Se já usa a Beta 1, o instalador seleciona a atualização.','Use desktop Chrome or Edge and connect one instrument over USB data. First installation requires stock V016 on SMK or V015 on FM-1. For Beta 1, the installer selects the update.','Usa Chrome o Edge en un ordenador y conecta un instrumento por USB de datos. La primera instalación requiere el firmware original V016 en SMK o V015 en FM-1. Si usas la Beta 1, el instalador selecciona la actualización.'),
+ requires:t('Use Chrome ou Edge no computador e conecte um instrumento por USB de dados. Para a primeira instalação, use o firmware original V016 no SMK ou V015 no FM-1. Se já usa a Beta 1 ou 2, o instalador seleciona a atualização.','Use desktop Chrome or Edge and connect one instrument over USB data. First installation requires stock V016 on SMK or V015 on FM-1. For Beta 1 or 2, the installer selects the update.','Usa Chrome o Edge en un ordenador y conecta un instrumento por USB de datos. La primera instalación requiere el firmware original V016 en SMK o V015 en FM-1. Si usas la Beta 1 ou 2, el instalador selecciona la actualización.'),
  warning:t('Faça backup antes. A primeira instalação apaga os dados. A atualização mantém timbres e favoritos salvos.','Back up first. First installation erases data. Updates keep saved presets and favorites.','Haz una copia antes. La primera instalación borra los datos. La actualización conserva presets y favoritos guardados.'),
  before:t('Feche a DAW e outros aplicativos MIDI. Desligue a monitoração. Mantenha cabo e energia estáveis.','Close MIDI apps and mute monitoring. Keep power and USB stable.','Cierra las aplicaciones MIDI y silencia el monitoreo. Mantén la alimentación y el USB estables.'),
  guide:t('Consultar o manual','Read the manual','Consultar el manual'),
@@ -20,7 +18,14 @@ const copy={
  find:t('Identificar instrumento','Identify instrument','Identificar instrumento'),
  modelLabel:t('Confirme o modelo impresso no aparelho','Confirm the model printed on the unit','Confirma el modelo impreso en el equipo'),
  consent:t('Fiz backup e aceito apagar os dados.','I have a backup and accept data loss.','Hice una copia y acepto borrar los datos.'),
- manual:t('Arquivos de fábrica para uso manual. Confira o modelo e a versão de origem. Nunca use para atualizar.','Factory files for manual installation. Check the model and stock version. Never use for an update.','Archivos de fábrica para instalación manual. Comprueba el modelo y la versión original. Nunca los uses para actualizar.'),
+ manual:t('Confirme o modelo e a versão instalada antes de baixar. O M-Flasher não faz as mesmas verificações do instalador automático.','Check the model and installed version before downloading. M-Flasher does not perform the same checks as the automatic installer.','Comprueba el modelo y la versión instalada antes de descargar. M-Flasher no realiza las mismas comprobaciones que el instalador automático.'),
+ firstTitle:t('Primeira instalação','First installation','Primera instalación'),
+ firstNote:t('FACTORY apaga os timbres e ajustes. Use apenas com o firmware original indicado.','FACTORY erases presets and settings. Use only with the stock firmware listed below.','FACTORY borra los presets y ajustes. Úsalo solo con el firmware original indicado.'),
+ updateTitle:t('Atualização','Update','Actualización'),
+ updateNote:t('UPDATE preserva timbres e favoritos salvos. Para quem já usa o Amber 37 Beta 1 ou 2.','UPDATE keeps your saved presets and favorites. For instruments running Amber 37 Beta 1 or 2.','UPDATE conserva los presets y favoritos guardados. Para instrumentos con Amber 37 Beta 1 o 2.'),
+ updateModel:t('Modelo','Model','Modelo'),
+ updateSource:t('Versão instalada','Installed version','Versión instalada'),
+ updateFile:t('Download','Download','Descarga'),
  modelHeading:t('Modelo','Model','Modelo'),
  stockHeading:t('Firmware original necessário','Required stock firmware','Firmware original requerido'),
  downloadHeading:t('Download','Download','Descarga'),
@@ -34,28 +39,22 @@ const pending='amber37.beta1.factory.v1'
 let access,device,busy=false
 function log(v){$('log').textContent+=v+'\n'}
 function status(v){$('status').textContent=v;log(v)}
-for(const m of packages.filter(p=>p.kind==="FACTORY")){
- const label=m.key==='elite'?m.name+' · Experimental':m.name
- $('model').add(new Option(label,m.key))
- const row=$('links').insertRow()
+for(const m of packages){
+ const first=m.kind==='FACTORY'
+ if(first)$('model').add(new Option(m.name,m.key))
+ const row=$(first?'links':'updates').insertRow()
  const model=document.createElement('th')
  model.scope='row'
  model.textContent=m.name
  row.append(model)
  const stock=row.insertCell()
- stock.dataset.label=copy.stockHeading
- stock.textContent=m.origins[0].split('_').pop()
+ stock.dataset.label=first?copy.stockHeading:copy.updateSource
+ stock.textContent=first?m.origins[0].split('_').pop():t('Beta 1 ou 2','Beta 1 or 2','Beta 1 o 2')
  const a=document.createElement('a')
- a.download=m.file;a.href='../downloads/'+m.file
- a.textContent='↓ Amber 37 Beta 2'
- a.setAttribute('aria-label',t('Baixar','Download','Descargar')+' Amber 37 Beta 2 · '+m.name+' (.fwsc)')
- if(m.key==='elite'){
-  const note=document.createElement('span')
-  note.id='eliteNotice'
-  note.textContent=eliteNotice
-  model.append(note)
-  a.setAttribute('aria-describedby',note.id)
- }
+ a.download=m.file
+ a.href='../downloads/'+m.file
+ a.textContent='↓ '+m.kind+' · '+(m.key==='fm1'?'F26':'R93')
+ a.setAttribute('aria-label',t('Baixar','Download','Descargar')+' Amber 37 Beta 3 · '+m.name+' · '+m.kind+' (.fwsc)')
  row.insertCell().append(a)
 }
 async function digest(bytes){
@@ -137,7 +136,7 @@ async function identify(selected){
  const m=await detect(id,localStorage.getItem(pending))
  const installed=packages.some(x=>x.product===id)
  if(!m){
-  status((installed?packages.find(x=>x.product===id).name:id)+' · '+(installed?t('Beta 2 instalado.','Beta 2 installed.','Beta 2 instalada.'):t('Esta origem não permite instalação.','Unsupported starting version.','Versión de origen no admitida.')))
+  status((installed?packages.find(x=>x.product===id).name:id)+' · '+(installed?t('Beta 3 instalado.','Beta 3 installed.','Beta 3 instalada.'):t('Esta origem não permite instalação.','Unsupported starting version.','Versión de origen no admitida.')))
   return
  }
  device={id,m,pair:dev.pair}
@@ -145,7 +144,6 @@ async function identify(selected){
  $('consent').textContent=update?t('Fiz backup e salvei minhas edições.','I backed up and saved my edits.','Hice una copia y guardé mis cambios.'):copy.consent
  const action=update?t('Atualizar mantendo os dados salvos','Update and keep saved data','Actualizar y conservar los datos guardados'):t('Instalar e apagar dados','Install and erase data','Instalar y borrar datos')
  status(m.name+' · '+action+' · '+t('Se a etiqueta e o USB divergirem, pare aqui.','Stop if the label and USB identity disagree.','Detente si la etiqueta y el USB no coinciden.'))
- $('eliteReview').hidden=m.key!=='elite'
  $('review').hidden=false
  $('write').textContent=id===m.loader?t('Retomar','Resume','Reanudar'):action
 }
@@ -202,5 +200,5 @@ $('write').onclick=exclusive(async()=>{
   await api.install(image,m.product,step)
  }
  localStorage.removeItem(pending)
- status('✓ '+m.name+' · '+(legacy.includes(m)?'Beta 1':'Beta 2'))
+ status('✓ '+m.name+' · '+(legacy.includes(m)?'Beta '+m.release:'Beta 3'))
 })

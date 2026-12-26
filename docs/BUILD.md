@@ -26,7 +26,8 @@ Confira os hashes **antes** de atualizar o manifesto, caso esteja reproduzindo u
 ```sh
 (cd web/downloads && shasum -a 256 -c SHA256SUMS)
 python3 -B tests/collection.py
-EXHAUSTIVE=1 sh tests/loaders.sh pro elite fm1
+FROM_BETA=1 EXHAUSTIVE=1 sh tests/loaders.sh pro elite fm1
+FROM_BETA=2 EXHAUSTIVE=1 sh tests/loaders.sh pro elite fm1
 python3 -B tools/midi/reference.py
 python3 -B tools/installer.py
 node --check web/install/bundle.js
@@ -34,7 +35,7 @@ node --check web/install/bundle.js
 
 ## Site e ensaio sem instrumento
 
-O site é estático. O instalador baixa somente o pacote selecionado, verifica SHA-256, modelo e CRC antes da transferência e exige HTTPS ou localhost. Mantenha as três imagens da Beta 1 no servidor para retomar instalações anteriores. Edite web/install/{app,package,protocol}.js e gere novamente o bundle. A tabela MIDI vem das definições de ambas as plataformas. Mantenha as três páginas de entrada sincronizadas.
+O site é estático. O instalador baixa somente o pacote selecionado, verifica SHA-256, modelo e CRC antes da transferência e exige HTTPS ou localhost. Mantenha os três pacotes da Beta 1 e os seis da Beta 2 no servidor para retomar instalações anteriores. Edite web/install/{app,package,protocol}.js e gere novamente o bundle. A tabela MIDI vem das definições de ambas as plataformas. Mantenha as três páginas de entrada sincronizadas.
 
 ```sh
 python3 -m http.server 8737 --bind 127.0.0.1 --directory web
@@ -52,6 +53,6 @@ Os testes web abrem páginas locais, simulam as portas MIDI e silenciam o áudio
 
 ## GitHub Pages
 
-O [site da Beta 2](https://4t59m4f784-creator.github.io/AMBER37/) usa a raiz da branch `gh-pages`. A árvore dessa branch deve coincidir com a pasta `web` da revisão aprovada. Mantenha o arquivo `.nojekyll`. As alterações em `main` não são publicadas automaticamente.
+O [site da Beta 3](https://4t59m4f784-creator.github.io/AMBER37/) usa a raiz da branch `gh-pages`. A árvore dessa branch deve coincidir com a pasta `web` da revisão aprovada. Mantenha o arquivo `.nojekyll`. As alterações em `main` não são publicadas automaticamente.
 
-Para uma nova versão, confira `PUBLIC_BASE` e `SOURCE_URL` em `web/credits/generate.py`, gere as páginas com `python3 web/credits/generate.py` e confira os destinos e as licenças nos três idiomas. A branch `beta-2` identifica os fontes da distribuição R92 e F25. Compare os downloads servidos pelo site com `web/downloads/SHA256SUMS` e com o manifesto incorporado ao instalador.
+Para uma nova versão, confira `PUBLIC_BASE` e `SOURCE_URL` em `web/credits/generate.py`, gere as páginas com `python3 web/credits/generate.py` e confira os destinos e as licenças nos três idiomas. A branch `beta-3` identifica os fontes da distribuição R93 e F26. Compare os downloads servidos pelo site com `web/downloads/SHA256SUMS` e com o manifesto incorporado ao instalador.

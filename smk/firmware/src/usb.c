@@ -163,6 +163,8 @@ static uint32_t midi_in_q[MQ], midi_out_q[MQ];
 #if defined(KONSEQUENT_BOARD) && !defined(FELUCCA_LOADER)
 static unsigned am_clock_stamps[MQ], am_rx_stamp;
 #define AM_RX_STAMP am_rx_stamp
+#include "amber_trs.h"
+#define AM_SMK_TX 1
 #endif
 static volatile uint32_t mi_w, mi_r, mo_w, mo_r;
 #if BOARD_SMK37 && !defined(FELUCCA_LOADER)
@@ -800,6 +802,9 @@ static void midi_in_event(uint32_t pkt)
 #endif
     }
     if (cin == 0xFu && (st == 0xF8u || st == 0xFAu || st == 0xFBu || st == 0xFCu)) {   /* clock, transport */
+#ifdef AM_SMK_TX
+        am_usb_rx_time=fm1_ticks(); am_usb_hold=1;
+#endif
         if (mi_w - mi_r < MQ) {
 #if defined(KONSEQUENT_BOARD) && !defined(FELUCCA_LOADER)
             am_clock_stamps[mi_w % MQ]=fm1_ticks();
@@ -931,6 +936,11 @@ static void ota_frame_done(void)
 static void ep1_tx(void)
 {
     uint32_t csr, n = 0;
+#ifdef AM_SMK_TX
+    unsigned ready=!usb.suspended && !mo_overflow && !mo_recover;
+    unsigned rt=ready && ((am_dest?am_wire:0)!=(am_usb.sent|am_usb.run) || (am_usb_hold && am_usb.run));
+    if(!rt){
+#endif
 #if FELUCCA_OTA
 #if USB_TRS_ISOLATION
     if (!midi_out_pending() && so_w == so_r)
@@ -946,6 +956,9 @@ static void ep1_tx(void)
 #endif
         return;
 #endif
+#ifdef AM_SMK_TX
+    }
+#endif
     sie_wr(S_INDEX, 1);
     csr = sie_rd(S_TXCSR1);
     if (csr & 0x01u)
@@ -953,6 +966,9 @@ static void ep1_tx(void)
     if (csr & 0x80u)
         sie_wr(S_TXCSR1, csr & ~0x80u);
 #if FELUCCA_OTA
+#ifdef AM_SMK_TX
+    if(rt)n=am_usb_bytes(ep1tx,fm1_ticks());
+#endif
     while (so_r != so_w && n < 64u) {                   /* SysEx first, never split by notes */
         uint32_t pkt = sx_out_q[so_r % SXQ];
         ep1tx[n] = (uint8_t)pkt;
@@ -1306,6 +1322,9 @@ static void usb_poll(void)                              /* TIMER5 ISR, 2 kHz */
         mo_r = mo_w;                                    /* nothing stale for the next host */
 #if USB_TRS_ISOLATION
         mo_overflow = mo_recover = 0;
+#ifdef AM_SMK_TX
+        am_usb.run=am_usb.sent=am_usb_hold=0;
+#endif
 #endif
         usb.sx_on = 0;
 #if FELUCCA_OTA
