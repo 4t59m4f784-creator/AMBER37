@@ -456,19 +456,23 @@ const copy={
  portHelp:t('Selecione apenas a porta do seu SMK ou FM-1. No SMK, prefira Private quando disponível. A consulta não grava dados.','Select only your SMK or FM-1 port. For SMK, prefer Private when available. This check does not write data.','Selecciona solo el puerto de tu SMK o FM-1. En el SMK, elige Private si está disponible. La consulta no graba datos.'),
  probe:t('Consultar porta selecionada','Check selected port','Consultar puerto seleccionado'),
  title:t('Instalar ou atualizar','Install or update','Instalar o actualizar'),
- requires:t('Use Chrome ou Edge no computador e conecte um instrumento por USB de dados. Para a primeira instalação, use o firmware original V016 no SMK ou V015 no FM-1. Se já usa a Beta 1 ou 2, o instalador seleciona a atualização.','Use desktop Chrome or Edge and connect one instrument over USB data. First installation requires stock V016 on SMK or V015 on FM-1. For Beta 1 or 2, the installer selects the update.','Usa Chrome o Edge en un ordenador y conecta un instrumento por USB de datos. La primera instalación requiere el firmware original V016 en SMK o V015 en FM-1. Si usas la Beta 1 ou 2, el instalador selecciona la actualización.'),
- warning:t('Faça backup antes. A primeira instalação apaga os dados. A atualização mantém timbres e favoritos salvos.','Back up first. First installation erases data. Updates keep saved presets and favorites.','Haz una copia antes. La primera instalación borra los datos. La actualización conserva presets y favoritos guardados.'),
+ requires:t('Use Chrome ou Edge no computador e conecte um instrumento por USB de dados. Para a primeira instalação, use o firmware original V016 no SMK ou V015 no FM-1. Se já usa a Beta 1 ou 2, o instalador seleciona a atualização.','Use desktop Chrome or Edge and connect one instrument over USB data. First installation requires stock V016 on SMK or V015 on FM-1. For Beta 1 or 2, the installer selects the update.','Usa Chrome o Edge en un ordenador y conecta un instrumento por USB de datos. La primera instalación requiere el firmware original V016 en SMK o V015 en FM-1. Si usas la Beta 1 o 2, el instalador selecciona la actualización.'),
+ warning:t("Faça backup antes. A primeira instalação apaga os dados. Para atualizar, prefira este instalador web.","Back up first. First installation erases data. We recommend this web installer for updates.","Haz una copia de seguridad. La primera instalación borra los datos. Para actualizar, recomendamos este instalador web."),
  before:t('Feche a DAW e outros aplicativos MIDI. Desligue a monitoração. Mantenha cabo e energia estáveis.','Close MIDI apps and mute monitoring. Keep power and USB stable.','Cierra las aplicaciones MIDI y silencia el monitoreo. Mantén la alimentación y el USB estables.'),
  guide:t('Consultar o manual','Read the manual','Consultar el manual'),
  status:t('A consulta identifica o instrumento sem gravar.','Identify the instrument without writing.','Identifica el instrumento sin grabar.'),
  find:t('Identificar instrumento','Identify instrument','Identificar instrumento'),
  modelLabel:t('Confirme o modelo impresso no aparelho','Confirm the model printed on the unit','Confirma el modelo impreso en el equipo'),
  consent:t('Fiz backup e aceito apagar os dados.','I have a backup and accept data loss.','Hice una copia y acepto borrar los datos.'),
- manual:t('Confirme o modelo e a versão instalada antes de baixar. O M-Flasher não faz as mesmas verificações do instalador automático.','Check the model and installed version before downloading. M-Flasher does not perform the same checks as the automatic installer.','Comprueba el modelo y la versión instalada antes de descargar. M-Flasher no realiza las mismas comprobaciones que el instalador automático.'),
+ manual:t("Para atualizar pelo M-Flasher, use somente o arquivo com MFLASHER-UPDATE no nome. Os arquivos UPDATE antigos das Betas 2 e 3 podem apagar seus timbres.","For M-Flasher updates, use only the file with MFLASHER-UPDATE in its name. Earlier Beta 2 and 3 UPDATE files can erase your presets.","Para actualizar con M-Flasher, usa solo el archivo que lleva MFLASHER-UPDATE en el nombre. Los archivos UPDATE anteriores de las betas 2 y 3 pueden borrar tus presets."),
+ layout:t("O M-Flasher pode avisar que o mapa de memória mudou. O arquivo ficou menor. Se houver dúvida sobre o aviso ou o modelo, cancele e use o instalador web.","M-Flasher may flag a change in memory layout because the image is shorter. If unsure about the warning or model, cancel and use the web installer.","M-Flasher puede avisar de un cambio en el mapa de memoria porque la imagen es más corta. Si dudas del aviso o del modelo, cancela y usa el instalador web."),
+ recovery:t("Se os timbres já sumiram, não reinstale. Guarde a cópia anterior à atualização em Backups no M-Flasher. O novo arquivo não recupera dados apagados.","If presets are missing, do not reinstall. Keep the pre-update copy in M-Flasher’s Backups. The new file cannot restore erased data.","Si ya faltan presets, no reinstales. Conserva la copia anterior en Backups de M-Flasher. El archivo nuevo no recupera los datos borrados."),
+ manualLink:t("Downloads para M-Flasher","M-Flasher downloads","Descargas para M-Flasher"),
+ manualSums:t("↓ SHA-256 das atualizações manuais","↓ Manual update checksums (SHA-256)","↓ SHA-256 de actualizaciones manuales"),
  firstTitle:t('Primeira instalação','First installation','Primera instalación'),
  firstNote:t('FACTORY apaga os timbres e ajustes. Use apenas com o firmware original indicado.','FACTORY erases presets and settings. Use only with the stock firmware listed below.','FACTORY borra los presets y ajustes. Úsalo solo con el firmware original indicado.'),
- updateTitle:t('Atualização','Update','Actualización'),
- updateNote:t('UPDATE preserva timbres e favoritos salvos. Para quem já usa o Amber 37 Beta 1 ou 2.','UPDATE keeps your saved presets and favorites. For instruments running Amber 37 Beta 1 or 2.','UPDATE conserva los presets y favoritos guardados. Para instrumentos con Amber 37 Beta 1 o 2.'),
+ updateTitle:t("Atualizar para a Beta 3","Update to Beta 3","Actualizar a la Beta 3"),
+ updateNote:t("Faça backup e confira o modelo. Estes pacotes terminam antes dos bancos. A gravação foi simulada com o código do M-Flasher e ainda não foi testada no aparelho.","Back up and check the model. These packages stop before the preset banks. Writes were simulated with M-Flasher code and have yet to be tested on hardware.","Haz una copia y comprueba el modelo. Los paquetes terminan antes de los bancos. Se simuló la escritura con el código de M-Flasher. Falta probarla en el equipo físico."),
  updateModel:t('Modelo','Model','Modelo'),
  updateSource:t('Versão instalada','Installed version','Versión instalada'),
  updateFile:t('Download','Download','Descarga'),
@@ -476,7 +480,7 @@ const copy={
  stockHeading:t('Firmware original necessário','Required stock firmware','Firmware original requerido'),
  downloadHeading:t('Download','Download','Descarga'),
  integrity:t('Verificação de integridade','Integrity check','Verificación de integridad'),
- checksums:t('↓ Verificação SHA-256 dos pacotes','↓ Package checksums (SHA-256)','↓ Sumas SHA-256 de los paquetes'),
+ checksums:t("↓ SHA-256 dos pacotes FACTORY e do instalador web","↓ FACTORY and web installer checksums (SHA-256)","↓ SHA-256 de los paquetes FACTORY y del instalador web"),
  resume:t('Se a conexão cair','If disconnected','Si se pierde la conexión'),
  rescue:t('Reabra esta página no mesmo navegador, com o mesmo aparelho, e consulte novamente. A retomada exige o registro desta instalação. Guarde o log caso a identificação falhe. Não experimente outro pacote.','Reopen this page in the same browser with the same device and identify it again. Resume requires the original installation record. Save the log if identification fails. Do not try another file.','Abre esta página en el mismo navegador con el mismo dispositivo e identifícalo de nuevo. La reanudación requiere el registro original. Guarda el registro si falla. No pruebes otro archivo.')
 }
@@ -497,10 +501,11 @@ for(const m of packages){
  stock.dataset.label=first?copy.stockHeading:copy.updateSource
  stock.textContent=first?m.origins[0].split('_').pop():t('Beta 1 ou 2','Beta 1 or 2','Beta 1 o 2')
  const a=document.createElement('a')
- a.download=m.file
- a.href='../downloads/'+m.file
- a.textContent='↓ '+m.kind+' · '+(m.key==='fm1'?'F26':'R93')
- a.setAttribute('aria-label',t('Baixar','Download','Descargar')+' Amber 37 Beta 3 · '+m.name+' · '+m.kind+' (.fwsc)')
+ const filename=first?m.file:'Amber37-Beta3-'+m.key+'-MFLASHER-UPDATE.fwsc'
+ a.download=filename
+ a.href='../downloads/'+(first?'':'mflasher/')+filename
+ a.textContent='↓ '+(first?m.kind:'MFLASHER-UPDATE')+' · '+(m.key==='fm1'?'F26':'R93')
+ a.setAttribute('aria-label',t('Baixar','Download','Descargar')+' Amber 37 Beta 3 · '+m.name+' · '+(first?m.kind:'MFLASHER-UPDATE')+' (.fwsc)')
  row.insertCell().append(a)
 }
 async function digest(bytes){
