@@ -45,25 +45,30 @@ pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:230px;
 footer .credit-nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:15px;font-size:14px}
 footer [data-language]{display:none}
 html:lang(pt) [data-language=pt],html:lang(en) [data-language=en],html:lang(es) [data-language=es]{display:block}
+#mflasher{scroll-margin-top:22px}#mflasher p,#manual{max-width:78ch}#manual{display:block;color:var(--accent,#a73a0b)}
+#firstTitle{border-top:1px solid var(--rule);padding-top:32px;margin-top:36px}
+#manualSums{display:inline-block;font-size:16px;padding:8px 0}
+#updates a{font-size:clamp(14px,1.9vw,17px);white-space:normal}
 </style>
 </head><header><a href="../index.html"><img src="../assets/amber37.svg" alt="Amber 37"></a><nav class="lang"><a href="?lang=pt">PT</a><a href="?lang=en">EN</a><a href="?lang=es">ES</a></nav></header>
 <main><div class="kicker">Amber 37 · Beta 3</div><h1 id="title"></h1>
-<section class="stage"><div><p id="requires"></p><strong id="warning"></strong><p id="before"></p><a id="guide" href="../manual/index.html"></a></div>
+<section class="stage"><div><p id="requires"></p><strong id="warning"></strong><p id="before"></p><a id="guide" href="../manual/index.html"></a><br><a id="manualLink" href="#mflasher"></a></div>
 <div class="panel"><p role="status" id="status"></p><progress id="progress" hidden style="width:100%;accent-color:#ffb338"></progress><button id="find"></button>
 <div id="picker" hidden><label for="ports" id="portHelp"></label><select id="ports"></select><button id="probe" disabled></button></div>
 <div id="review" hidden><label for="model" id="modelLabel"></label><select id="model"><option value="">—</option></select>
 <label><input type="checkbox" id="ack"> <span id="consent"></span></label><button id="write" disabled></button></div>
 <details id="details"><summary>Log</summary><pre id="log"></pre></details></div></section>
-<section><h2 id="flasher">M-Flasher</h2><p id="manual"></p>
-<h3 id="firstTitle"></h3><p id="firstNote"></p>
-<table class="downloads" id="downloads" aria-labelledby="firstTitle">
-<thead><tr><th scope="col" id="modelHeading"></th><th scope="col" id="stockHeading"></th><th scope="col" id="downloadHeading"></th></tr></thead>
-<tbody id="links"></tbody>
-</table>
+<section id="mflasher"><h2 id="flasher">M-Flasher</h2><strong id="manual"></strong><p id="recovery"></p>
 <h3 id="updateTitle"></h3><p id="updateNote"></p>
 <table class="downloads" aria-labelledby="updateTitle">
 <thead><tr><th scope="col" id="updateModel"></th><th scope="col" id="updateSource"></th><th scope="col" id="updateFile"></th></tr></thead>
 <tbody id="updates"></tbody>
+</table>
+<p id="layout"></p><a id="manualSums" href="../downloads/mflasher/SHA256SUMS" download="MFLASHER-SHA256SUMS"></a>
+<h3 id="firstTitle"></h3><p id="firstNote"></p>
+<table class="downloads" id="downloads" aria-labelledby="firstTitle">
+<thead><tr><th scope="col" id="modelHeading"></th><th scope="col" id="stockHeading"></th><th scope="col" id="downloadHeading"></th></tr></thead>
+<tbody id="links"></tbody>
 </table>
 <h3 id="integrity"></h3>
 <a id="checksums" href="../downloads/SHA256SUMS" download="SHA256SUMS"></a></section>
@@ -73,4 +78,4 @@ html:lang(pt) [data-language=pt],html:lang(en) [data-language=en],html:lang(es) 
 <div data-language="en"><a href="../en.html">← Amber 37</a><nav class="credit-nav" aria-label="Full credits"><a href="../credits/en.html">Full credits</a> <a href="../credits/en.html#licencas">Licenses</a> <a href="../credits/en.html#codigo">Source code</a></nav></div>
 <div data-language="es"><a href="../es.html">← Amber 37</a><nav class="credit-nav" aria-label="Créditos completos"><a href="../credits/es.html">Créditos completos</a> <a href="../credits/es.html#licencas">Licencias</a> <a href="../credits/es.html#codigo">Código fuente</a></nav></div>
 <!-- /credit-nav --></footer>
-<script src="bundle.js?v=beta3-1"></script></html>
+<script src="bundle.js?v=beta3-mf1"></script></html>

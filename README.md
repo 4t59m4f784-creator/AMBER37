@@ -1,5 +1,11 @@
 # Amber 37 · Beta 3
 
+> **M-Flasher · [Baixe a atualização corrigida](https://4t59m4f784-creator.github.io/AMBER37/install/?lang=pt&v=beta3-mf1#mflasher).** Para atualizar da Beta 1 ou 2, faça backup e use apenas o arquivo do seu modelo com `MFLASHER-UPDATE` no nome. Os arquivos antigos `-UPDATE.fwsc` sem `MFLASHER` podem apagar os timbres no M-Flasher.
+>
+> **[English](https://4t59m4f784-creator.github.io/AMBER37/install/?lang=en&v=beta3-mf1#mflasher)** · Back up first. For M-Flasher updates from Beta 1 or 2, use only the new `MFLASHER-UPDATE` file for your model. Older UPDATE files may erase presets.
+>
+> **[Español](https://4t59m4f784-creator.github.io/AMBER37/install/?lang=es&v=beta3-mf1#mflasher)** · Haz una copia de seguridad. Para actualizar desde las betas 1 o 2 con M-Flasher, usa solo el nuevo archivo `MFLASHER-UPDATE` de tu modelo. Los UPDATE anteriores pueden borrar presets.
+
 ![Amber 37, ilustração conceitual do teclado branco em nogueira](web/assets/estudio.png)
 
 **Sintetizador virtual analógico inspirado no som e na expressividade do Moog Sub 37.** Firmware independente de Marcus Padrini para M-VAVE SMK-37 Pro, SMK-37 Elite e FM-1.
@@ -51,6 +57,12 @@ Na performance, gire **PRESETS** para trocar de timbre, pressione **SEL** para a
 
 **Faça backup antes. Os pacotes FACTORY substituem timbres e configurações.** Use apenas a versão original e o modelo indicados. Já usa o Amber 37 Beta 1 ou 2? Salve suas edições e use o [instalador web](https://4t59m4f784-creator.github.io/AMBER37/install/?lang=pt). Ele seleciona automaticamente o pacote UPDATE para manter os dados salvos. Outros firmwares alternativos exigem a restauração prévia do original compatível.
 
+### M-Flasher · Atualizar da Beta 1 ou 2 para a Beta 3
+
+[SMK-37 Pro ↓](https://4t59m4f784-creator.github.io/AMBER37/downloads/mflasher/Amber37-Beta3-pro-MFLASHER-UPDATE.fwsc) · [SMK-37 Elite ↓](https://4t59m4f784-creator.github.io/AMBER37/downloads/mflasher/Amber37-Beta3-elite-MFLASHER-UPDATE.fwsc) · [FM-1 ↓](https://4t59m4f784-creator.github.io/AMBER37/downloads/mflasher/Amber37-Beta3-fm1-MFLASHER-UPDATE.fwsc) · [SHA-256](web/downloads/mflasher/SHA256SUMS)
+
+O M-Flasher pode indicar uma mudança no mapa de memória porque o arquivo termina antes dos bancos. Se tiver dúvida, cancele e use o instalador web. Os novos pacotes foram validados em simulação com o código do M-Flasher, sem gravação física. Se você já perdeu timbres, preserve o backup anterior em **Backups**. Reinstalar não recupera dados apagados.
+
 ### M-Flasher · Primeira instalação com firmware original
 
 | Instrumento | Origem USB | Identificação final | M-Flasher |
@@ -59,18 +71,12 @@ Na performance, gire **PRESETS** para trocar de timbre, pressione **SEL** para a
 | SMK-37 Elite | `SMK-37 Elite_016` | `SMK-37 Elite_19867` | [Elite R93](https://4t59m4f784-creator.github.io/AMBER37/downloads/Amber37-Beta3-elite-FACTORY.fwsc) |
 | FM-1 | `FM-1_015` | `FM-1_19868` | [FM-1 F26](https://4t59m4f784-creator.github.io/AMBER37/downloads/Amber37-Beta3-fm1-FACTORY.fwsc) |
 
-### M-Flasher · Atualização da Beta 1 ou Beta 2
-
-Use o arquivo **UPDATE** do modelo exato para preservar timbres e favoritos. A instalação manual dispensa as verificações do navegador.
-
-[SMK-37 Pro · UPDATE](https://4t59m4f784-creator.github.io/AMBER37/downloads/Amber37-Beta3-pro-UPDATE.fwsc) · [SMK-37 Elite · UPDATE](https://4t59m4f784-creator.github.io/AMBER37/downloads/Amber37-Beta3-elite-UPDATE.fwsc) · [FM-1 · UPDATE](https://4t59m4f784-creator.github.io/AMBER37/downloads/Amber37-Beta3-fm1-UPDATE.fwsc)
-
 ### Cuidados durante a instalação
 
 1. Guarde o backup e obtenha previamente o firmware de recuperação do fabricante para o modelo exato. Feche a DAW e os editores MIDI. Desligue a monitoração.
 2. Use um único instrumento, alimentação estável e cabo USB de dados. No instalador em Chrome ou Edge, permita MIDI com SysEx. **Identificar** só consulta. Compare o nome com a etiqueta do aparelho. Se divergirem, interrompa o processo.
 3. Selecione o modelo físico, confirme o backup e só então autorize a gravação. Aguarde a identificação final. Não troque de aparelho, feche a página ou desligue durante a escrita.
-4. Para M-Flasher, baixe o arquivo exato na seção correspondente. Confira [SHA-256](web/downloads/SHA256SUMS). A instalação manual não passa pelas verificações do navegador.
+4. Use FACTORY apenas para a primeira instalação com firmware original. Confira [SHA-256 de FACTORY e do instalador web](web/downloads/SHA256SUMS). A instalação manual não passa pelas verificações do navegador.
 5. Se houver falha, preserve a alimentação e o registro. Consulte [recuperação e limites](docs/BETA.md) antes de tentar outra operação.
 
 ## Para tocar

@@ -5,7 +5,7 @@ A comunidade testou o Amber 37 no SMK-37 Elite e confirmou o funcionamento do mo
 - Na simulação do SMK em BOTH a 120 BPM, cada saída enviou 28.800 pulsos em dez minutos. A simulação do FM-1 em CLK+ST verificou uma mensagem de início e uma de parada por execução do arpejador e do sequenciador.
 - A comparação dos 64 timbres em computador produziu áudio idêntico ao da Beta 2. Os objetos compilados da síntese e dos efeitos coincidem com os da versão anterior.
 - A aplicação ocupa 244.816 de 245.760 bytes no Pro, 244.824 de 245.760 no Elite e 193.792 de 466.944 no FM-1. A margem de flash não mede a folga de processamento.
-- O instalador separa a primeira instalação da atualização e verifica modelo, origem e integridade. Faça backup. Instalações FACTORY substituem os dados. Use UPDATE para atualizar a Beta 1 ou 2.
+- O instalador separa a primeira instalação da atualização e verifica modelo, origem e integridade. Faça backup. Instalações FACTORY substituem os dados. Faça backup e prefira o instalador web. No M-Flasher, os UPDATE antigos das Betas 2 e 3 podem apagar timbres. Use somente os [novos MFLASHER-UPDATE da Beta 3](https://4t59m4f784-creator.github.io/AMBER37/install/?lang=pt&v=beta3-mf1#mflasher). Se já perdeu timbres, preserve o backup anterior à atualização em Backups no M-Flasher. Evite novas gravações.
 
 Se a conexão cair durante a gravação, mantenha o aparelho alimentado e reabra o site no mesmo computador, navegador e perfil. Identifique o instrumento novamente. A retomada exige o registro local do pacote correspondente. Mantenha os dados do site e não troque de aparelho. Se o instrumento já indicar Beta 3, não reinstale. Se a retomada falhar, guarde o log e abra um chamado.
 
@@ -57,3 +57,14 @@ Nas simulações em computador, cada imagem SMK foi confrontada com os dados de 
 4. Gravar áudio via USB enquanto chegam notas, CC 19, CC 21 e relógio. Testar ARP a 170 BPM e SEQ a 190 BPM, com dois osciladores e efeitos. Guardar BLOCK, PEAK, DEADLINE e INVALID. Testar também sem USB de dados.
 5. No SMK, conferir a alternância para controlador, os mapas, MIDI por USB, Bluetooth e Wi-Fi e o retorno à síntese. Registrar falhas com o modelo do [relato de teste](../.github/ISSUE_TEMPLATE/beta.md).
 6. Revisar permissões de mídia, licenças, identificações, hashes e as limitações conhecidas antes de decidir sobre a publicação.
+
+## Atualização manual da Beta 1 ou 2
+
+O M-Flasher pode indicar uma mudança no mapa de memória porque o arquivo termina antes dos bancos. Se tiver dúvida, cancele e use o instalador web. Os novos pacotes foram validados em simulação com o código do M-Flasher, sem gravação física. Se você já perdeu timbres, preserve o backup anterior em **Backups**. Reinstalar não recupera dados apagados.
+
+### Verificação do pacote
+
+- Os UPDATE originais são consumidos pelo instalador web. O carregador do Amber ignora o preenchimento após o programa. O M-Flasher copia a imagem diretamente, inclusive esse preenchimento. Use somente os pacotes específicos da pasta [mflasher](../web/downloads/mflasher/).
+- A imagem manual termina em 0x41000 no SMK e 0x78000 no FM-1 (limites exclusivos). O descritor PRCT acompanha o tamanho. A área de boot é preservada pelo M-Flasher. Aplicativo, DSP e dados de configuração do aplicativo são idênticos aos do instalador web.
+- Para reproduzir, execute `python3 -B tools/mflasher.py` na raiz e confira os hashes em `web/downloads/mflasher/SHA256SUMS`. O script exige as entradas exatas da Beta 3.
+- Em laboratório, testamos as rotinas de planejamento [0.12.1](https://github.com/jvitkauskas/m-flasher/blob/v0.12.1/src/ops.rs#L360-L404) e [0.13.0](https://github.com/jvitkauskas/m-flasher/blob/v0.13.0/src/ops.rs#L406-L528) em Rust e JavaScript. As simulações combinaram imagens das Betas 1 e 2 com setores de teste nos três modelos, além de cópias reais da Beta 3 no Pro e no FM-1. Todos os planos mantiveram intactas as áreas externas à janela do programa. O Elite foi simulado. Os testes não validam a gravação, a reinicialização nem falhas de energia em hardware.

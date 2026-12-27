@@ -5,7 +5,7 @@
 - Para USB MIDI, use um computador ou host compatível. Desative o retorno de clock para o Amber e evite enviar dois fluxos ao mesmo receptor.
 - O FM-1 limpa as bordas do osciloscópio ao trocar de tema. Os limiares do indicador de bateria seguem a referência do [fm1-base](https://github.com/charlesvestal/fm1-base/blob/1842e0b8ba8210474712ef7a00f8c50e0c84411a/device/plat_fm1.c#L45-L64), de Charles Vestal e colaboradores.
 - O SMK-37 Elite passa a ter o mesmo suporte do Pro após os testes da comunidade.
-- Os seis arquivos do M-Flasher estão separados por modelo e finalidade. **FACTORY** exige o firmware original V016 no SMK ou V015 no FM-1 e apaga os dados. **UPDATE** aceita as Betas 1 e 2 e preserva timbres e favoritos. Faça backup antes.
+- **Aviso de atualização.** Faça backup e prefira o instalador web. No M-Flasher, os UPDATE antigos das Betas 2 e 3 podem apagar timbres. Use somente os [novos MFLASHER-UPDATE da Beta 3](https://4t59m4f784-creator.github.io/AMBER37/install/?lang=pt&v=beta3-mf1#mflasher). FACTORY é exclusivo para primeira instalação com SMK V016 ou FM-1 V015 e apaga os dados.
 - Síntese, efeitos, 64 timbres e oito favoritos de fábrica permanecem iguais aos da Beta 2.
 
 # Beta 2 · SMK-37 Pro e Elite R92 · FM-1 F25
@@ -24,7 +24,7 @@
 
 ## Instalação
 
-- O instalador identifica o instrumento e separa primeira instalação de atualização. FACTORY apaga os dados e exige SMK original V016 ou FM-1 original V015. UPDATE mantém os timbres, favoritos e ajustes gravados da Beta 1. Faça backup e salve edições antes de começar.
+- O instalador identifica o instrumento e separa primeira instalação de atualização. FACTORY apaga os dados e exige SMK original V016 ou FM-1 original V015. Use a atualização automática pelo navegador. Faça backup e prefira o instalador web. No M-Flasher, os UPDATE antigos das Betas 2 e 3 podem apagar timbres. Use somente os [novos MFLASHER-UPDATE da Beta 3](https://4t59m4f784-creator.github.io/AMBER37/install/?lang=pt&v=beta3-mf1#mflasher). Faça backup e salve edições antes de começar.
 - A tela de gravação exibe AMBER 37, MARCUS PADRINI e o andamento. O firmware de origem pode exibir UPDATING antes da entrada do carregador. Aguarde a confirmação no navegador.
 - A coleção de 64 timbres e oito favoritos permanece a mesma.
 

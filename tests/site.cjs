@@ -59,6 +59,10 @@ const {chromium} = require('playwright')
    }else if(path.startsWith('manual'))assert.ok((await page.locator('article').innerText()).length>1100)
    else{
     assert.doesNotMatch(await page.innerText('body'),/experimental/i)
+    assert.match(await page.innerText('#manual'),/MFLASHER-UPDATE/)
+    assert.match(await page.innerText('#recovery'),/Backups/)
+    assert.equal(await page.locator('#manualSums').getAttribute('href'),'../downloads/mflasher/SHA256SUMS')
+    assert.equal(await page.locator('a[href$="-UPDATE.fwsc"]').count(),3)
     const rows=page.locator('#links tr')
     assert.deepEqual(await rows.locator('td:first-of-type').allTextContents(),['016','016','015'])
     for(const [id,kind] of [['links','FACTORY'],['updates','UPDATE']]){
@@ -67,7 +71,9 @@ const {chromium} = require('playwright')
      assert.doesNotMatch(await group.evaluateAll(rs=>rs.map(r=>r.innerText).join(' ')),/\b\d{5}\b/)
      for(const [i,key] of ['pro','elite','fm1'].entries()){
       const link=group.nth(i).locator('a')
-      assert.equal(await link.getAttribute('href'),'../downloads/Amber37-Beta3-'+key+'-'+kind+'.fwsc')
+      const target=kind==='FACTORY'?'Amber37-Beta3-'+key+'-FACTORY.fwsc':'mflasher/Amber37-Beta3-'+key+'-MFLASHER-UPDATE.fwsc'
+      assert.equal(await link.getAttribute('href'),'../downloads/'+target)
+      assert.equal(await link.getAttribute('download'),target.split('/').pop())
       assert.ok((await link.innerText()).includes(kind))
      }
     }
