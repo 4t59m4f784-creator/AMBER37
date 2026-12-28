@@ -34,7 +34,8 @@ function stockFit(deviceModel, product) {
 // Amber 37: group cables only within one named device. Private is preferred,
 // but the driver may number the working cable differently. Never pair by order.
 const EXCLUDED = /moog|sub[ -]?37/i;
-const PORT_RE = /amber[ -]?37|smk|\bfm-?1\b|felucca|mke-p37|starrykey|\belite\b|\bota[- ]|composite|sinco/i;
+const PORT_RE = /amber[ -]?37|smk|\bfm-?1\b|felucca|mke-p37|starrykey|\belite\b|\bota[- ]/i;
+const GENERIC_LOADER = /composite|sinco/i;
 const connected = list => [...list.values()].filter(p => p.state !== 'disconnected' && p.name?.trim());
 function portInfo(port) {
   const name = port.name.trim().toLowerCase().replace(/\s+/g,' ')
@@ -63,22 +64,32 @@ function portPairs(access, manualKey) {
   const keys=[...new Set([...inputs.keys(),...outputs.keys()])];
   const known=keys.filter(k=>PORT_RE.test(k));
   const ambiguous=key=>fail('ambiguous','Ambiguous MIDI ports: '+key);
-  if (known.length>1) throw ambiguous(known.join(', '));
-  const pairs=[];
-  for (const key of keys) {
-    if (known.length && key!==known[0]) continue;
-    if (manualKey!==undefined && key!==manualKey) continue;
+  // Windows may number only the extra endpoints. Compare the model names
+  // for ambiguity, but never use a stripped name to pair inputs with outputs.
+  const family=k=>k.replace(/^\d+-\s*/, '').replace(/ [123]$/, '');
+  if (new Set(known.map(family)).size>1) throw ambiguous(known.join(', '));
+  const seen=new Set(), pairs=[];
+  let manual=known.length!==1;
+  for (const key of known.length ? known : keys) {
     const ins=inputs.get(key), outs=outputs.get(key);
     const groups=[ins,outs].filter(Boolean);
-    if (groups.some(g=>[...g.values()].includes(null)) ||
-        (groups.some(g=>g.has('private')) && groups.some(g=>g.has('1')))) {
-      if (known.length || manualKey!==undefined) throw ambiguous(key);
+    if (groups.some(g=>[...g.values()].includes(null))) {
+      if (known.length || manualKey===key) throw ambiguous(key);
       continue;
     }
-    if (!ins || !outs) continue;
+    if (known.length) {
+      const cables=new Set(groups.flatMap(g=>[...g.keys()]));
+      for (const cable of cables) {
+        const label=cable==='1' ? / ([123])$/.exec(key)?.[1] || cable : cable;
+        if (seen.has(label)) throw ambiguous(key);
+        seen.add(label);
+      }
+      if (seen.has('private') && seen.has('1')) manual=true;
+    }
+    if (!ins || !outs || (manualKey!==undefined && key!==manualKey)) continue;
     for (const cable of ['private','1','2','3','master','mcp']) {
       if (!ins.has(cable) || !outs.has(cable)) continue;
-      pairs.push({key,cable,input:ins.get(cable),output:outs.get(cable),auto:known.length===1});
+      pairs.push({key,cable,input:ins.get(cable),output:outs.get(cable),auto:!manual});
     }
   }
   return pairs;
@@ -185,15 +196,33 @@ class Updater {
     this.access = access;
     this.log = log || (() => {});
     this.selected = opts.selected;
+    this.origin = opts.selected;
+    this.initialPorts = new Set([...connected(access.inputs),...connected(access.outputs)]);
     this.guard = opts.guard || (() => {});
     this.said = new Set();
   }
 
   say(t) { if (!this.said.has(t)) { this.said.add(t); this.log(t); } }   // each port line once
 
-  async find(filter) {
+  async find(filter, reconnect=false) {
     const selected=this.selected;
-    const routes=()=>portPairs(this.access,selected?.key).filter(p=>selected ? samePair(p,selected) : p.auto);
+    const routes=()=>{
+      const all=portPairs(this.access,selected?.key);
+      if (selected) return all.filter(p=>samePair(p,selected));
+      if (reconnect && this.origin) {
+        // The same instrument can reappear with new Web MIDI objects.
+        const original=all.find(p=>p.key===this.origin.key && p.cable===this.origin.cable);
+        if (original && !original.auto) return [original];
+        // Some loaders enumerate as a new USB Composite / Sinco device.
+        // Never probe an unrelated generic port present before the reboot.
+        if (!all.some(p=>PORT_RE.test(p.key))) {
+          const loaders=all.filter(p=>GENERIC_LOADER.test(p.key) &&
+            !this.initialPorts.has(p.input) && !this.initialPorts.has(p.output));
+          if (loaders.length===1) return loaders;
+        }
+      }
+      return all.filter(p=>p.auto);
+    };
     const pairs=routes();
     this.reason='ports';
     for (const pair of pairs) {
@@ -206,6 +235,7 @@ class Updater {
         if (this.reason==='ports') this.reason='busy';
         continue;
       }
+      if (!routes().some(p=>samePair(p,pair))) continue;
       const link=new Link(input,output);
       let keep=false;
       try {
@@ -229,7 +259,7 @@ class Updater {
   async waitFor(filter, ms) {
     const end = Date.now() + ms;
     while (Date.now() < end) {
-      const dev = await this.find(filter);
+      const dev = await this.find(filter,true);
       if (dev) return dev;
       await sleep(1000);
     }
@@ -537,6 +567,7 @@ function exclusive(fn){
  }
 }
 const help={
+ choose:t('Selecione a porta do instrumento para confirmar o modelo.','Choose the instrument’s MIDI port to confirm the model.','Elige el puerto MIDI del instrumento para confirmar el modelo.'),
  missing:t('O navegador não encontrou portas MIDI. Confira a conexão USB de dados e tente novamente.','No MIDI ports found. Check the USB data connection and try again.','El navegador no encontró puertos MIDI. Revisa la conexión USB de datos y vuelve a intentarlo.'),
  ports:t('Não encontrei um par MIDI compatível. Confira as entradas e saídas no log.','No matching MIDI pair. Check the inputs and outputs in the log.','No se encontró un par MIDI compatible. Revisa las entradas y salidas en el registro.'),
  busy:t('Não foi possível abrir a porta MIDI. Feche outros aplicativos e abas que usam MIDI e tente novamente.','Could not open the MIDI port. Close other MIDI apps and tabs and try again.','No se pudo abrir el puerto MIDI. Cierra otras aplicaciones y pestañas MIDI y vuelve a intentarlo.'),
@@ -563,14 +594,18 @@ async function identify(selected){
  }
  const api=new Updater(access,log,{selected})
  // Some drivers register the input and output at different times.
- if(!selected)for(let i=0;i<5&&!portPairs(access).some(p=>p.auto);i++)await sleep(160)
+ if(!selected)for(let i=0;i<5;i++){
+  try{if(portPairs(access).some(p=>p.auto))break}
+  catch(e){if(e.code!=='ambiguous')throw e}
+  await sleep(160)
+ }
  const ins=connected(access.inputs),outs=connected(access.outputs)
  log('IN: '+(ins.map(p=>p.name).join(' | ')||'—'))
  log('OUT: '+(outs.map(p=>p.name).join(' | ')||'—'))
  const dev=await api.find()
  if(!dev){
   choices=portPairs(access)
-  status(help[!ins.length&&!outs.length?'missing':api.reason])
+  status(help[!ins.length&&!outs.length?'missing':choices.length&&api.reason==='ports'?'choose':api.reason])
   $('details').open=true
   if(choices.length){
    $('ports').replaceChildren(new Option(t('Escolha a porta MIDI','Choose MIDI port','Elige el puerto MIDI'),''))
