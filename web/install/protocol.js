@@ -32,7 +32,8 @@ function stockFit(deviceModel, product) {
 // Amber 37: group cables only within one named device. Private is preferred,
 // but the driver may number the working cable differently. Never pair by order.
 const EXCLUDED = /moog|sub[ -]?37/i;
-const PORT_RE = /amber[ -]?37|smk|\bfm-?1\b|felucca|mke-p37|starrykey|\belite\b|\bota[- ]|composite|sinco/i;
+const PORT_RE = /amber[ -]?37|smk|\bfm-?1\b|felucca|mke-p37|starrykey|\belite\b|\bota[- ]/i;
+const GENERIC_LOADER = /composite|sinco/i;
 const connected = list => [...list.values()].filter(p => p.state !== 'disconnected' && p.name?.trim());
 function portInfo(port) {
   const name = port.name.trim().toLowerCase().replace(/\s+/g,' ')
@@ -61,22 +62,32 @@ function portPairs(access, manualKey) {
   const keys=[...new Set([...inputs.keys(),...outputs.keys()])];
   const known=keys.filter(k=>PORT_RE.test(k));
   const ambiguous=key=>fail('ambiguous','Ambiguous MIDI ports: '+key);
-  if (known.length>1) throw ambiguous(known.join(', '));
-  const pairs=[];
-  for (const key of keys) {
-    if (known.length && key!==known[0]) continue;
-    if (manualKey!==undefined && key!==manualKey) continue;
+  // Windows may number only the extra endpoints. Compare the model names
+  // for ambiguity, but never use a stripped name to pair inputs with outputs.
+  const family=k=>k.replace(/^\d+-\s*/, '').replace(/ [123]$/, '');
+  if (new Set(known.map(family)).size>1) throw ambiguous(known.join(', '));
+  const seen=new Set(), pairs=[];
+  let manual=known.length!==1;
+  for (const key of known.length ? known : keys) {
     const ins=inputs.get(key), outs=outputs.get(key);
     const groups=[ins,outs].filter(Boolean);
-    if (groups.some(g=>[...g.values()].includes(null)) ||
-        (groups.some(g=>g.has('private')) && groups.some(g=>g.has('1')))) {
-      if (known.length || manualKey!==undefined) throw ambiguous(key);
+    if (groups.some(g=>[...g.values()].includes(null))) {
+      if (known.length || manualKey===key) throw ambiguous(key);
       continue;
     }
-    if (!ins || !outs) continue;
+    if (known.length) {
+      const cables=new Set(groups.flatMap(g=>[...g.keys()]));
+      for (const cable of cables) {
+        const label=cable==='1' ? / ([123])$/.exec(key)?.[1] || cable : cable;
+        if (seen.has(label)) throw ambiguous(key);
+        seen.add(label);
+      }
+      if (seen.has('private') && seen.has('1')) manual=true;
+    }
+    if (!ins || !outs || (manualKey!==undefined && key!==manualKey)) continue;
     for (const cable of ['private','1','2','3','master','mcp']) {
       if (!ins.has(cable) || !outs.has(cable)) continue;
-      pairs.push({key,cable,input:ins.get(cable),output:outs.get(cable),auto:known.length===1});
+      pairs.push({key,cable,input:ins.get(cable),output:outs.get(cable),auto:!manual});
     }
   }
   return pairs;
@@ -183,15 +194,33 @@ class Updater {
     this.access = access;
     this.log = log || (() => {});
     this.selected = opts.selected;
+    this.origin = opts.selected;
+    this.initialPorts = new Set([...connected(access.inputs),...connected(access.outputs)]);
     this.guard = opts.guard || (() => {});
     this.said = new Set();
   }
 
   say(t) { if (!this.said.has(t)) { this.said.add(t); this.log(t); } }   // each port line once
 
-  async find(filter) {
+  async find(filter, reconnect=false) {
     const selected=this.selected;
-    const routes=()=>portPairs(this.access,selected?.key).filter(p=>selected ? samePair(p,selected) : p.auto);
+    const routes=()=>{
+      const all=portPairs(this.access,selected?.key);
+      if (selected) return all.filter(p=>samePair(p,selected));
+      if (reconnect && this.origin) {
+        // The same instrument can reappear with new Web MIDI objects.
+        const original=all.find(p=>p.key===this.origin.key && p.cable===this.origin.cable);
+        if (original && !original.auto) return [original];
+        // Some loaders enumerate as a new USB Composite / Sinco device.
+        // Never probe an unrelated generic port present before the reboot.
+        if (!all.some(p=>PORT_RE.test(p.key))) {
+          const loaders=all.filter(p=>GENERIC_LOADER.test(p.key) &&
+            !this.initialPorts.has(p.input) && !this.initialPorts.has(p.output));
+          if (loaders.length===1) return loaders;
+        }
+      }
+      return all.filter(p=>p.auto);
+    };
     const pairs=routes();
     this.reason='ports';
     for (const pair of pairs) {
@@ -204,6 +233,7 @@ class Updater {
         if (this.reason==='ports') this.reason='busy';
         continue;
       }
+      if (!routes().some(p=>samePair(p,pair))) continue;
       const link=new Link(input,output);
       let keep=false;
       try {
@@ -227,7 +257,7 @@ class Updater {
   async waitFor(filter, ms) {
     const end = Date.now() + ms;
     while (Date.now() < end) {
-      const dev = await this.find(filter);
+      const dev = await this.find(filter,true);
       if (dev) return dev;
       await sleep(1000);
     }

@@ -107,9 +107,19 @@ const {chromium} = require('playwright')
    check(win.map(p=>p.cable).join()==='1,2,3'&&win[0].input.name===model&&win[1].output.name==='MIDIOUT2 ('+model+')','Windows stock')
    const linux=[3,1,2].map(i=>({name:model+' MIDI '+i}))
    check(paired(linux)[0].input===linux[1],'Linux MIDI 1')
-   for(const extra of [mac[2],{name:'FM-1'},{name:model},{name:'2- '+model+' -Private'}]){
+   for(const extra of [mac[2],{name:'FM-1'},{name:'2- '+model+' -Private'}]){
     check(fails(()=>paired([...mac,extra])),'second device')
    }
+   for(const mixed of [[{name:model},...mac],[model,model+' 2',model+' 3'].map(name=>({name}))]){
+    const manual=paired(mixed)
+    check(manual.length===mixed.length&&manual.every(p=>!p.auto),'ambiguous labels require choice')
+   }
+   const alias=portPairs({inputs:[{name:model},{name:'MIDIIN2 (2- '+model+')'}],
+     outputs:[{name:'MIDIOUT2 (2- '+model+')'},{name:model}]})
+   check(alias.length===2&&!alias.some(p=>p.auto)&&alias[1].output.name.startsWith('MIDIOUT2'),'Windows aliases')
+   check(fails(()=>portPairs({inputs:[{name:model}],outputs:[{name:'2- '+model}]})),'never pair across aliases')
+   const extra={name:'USB Composite Device'}
+   check(paired([...mac,extra]).length===3 && portPairs({inputs:mac,outputs:[...mac,extra]})[0].auto,'ignore unrelated composite')
    const sent=[]
    const inputs=names.map(name=>({name,open:async()=>{}}))
    const outputs=names.map(name=>({name,open:async()=>{},send:bytes=>{
@@ -150,6 +160,41 @@ const {chromium} = require('playwright')
   check(fallback?.link.input===inputs[1],'busy first cable')
   fallback.link.close()
   check(!portPairs({inputs:[inputs[0]],outputs:[outputs[1]]}).length,'no cross pairing')
+  const probes=[]
+  function midiPair(name,identity){
+   const input=openPort(name)
+   const output={...openPort(name),send(bytes){
+    probes.push([name,bytes])
+    input.onmidimessage(query(identity))
+   }}
+   return {input,output}
+  }
+  const base=midiPair(port.name),priv=midiPair(port.name+' -Private'),generic=midiPair('USB Composite Device')
+  const accessFor=(...ports)=>({inputs:ports.map(p=>p.input),outputs:ports.map(p=>p.output)})
+  const mixed=accessFor(base,priv,generic)
+  Object.defineProperty(navigator,'requestMIDIAccess',{value:async()=>mixed,configurable:true})
+  await $('find').onclick()
+  check(!$('picker').hidden&&$('ports').options.length===3&&$('ports').options[1].text===priv.input.name&&!probes.length,'choose Private first')
+  $('ports').value='0';$('ports').onchange()
+  await $('probe').onclick()
+  check(!$('review').hidden&&$('write').disabled&&probes.length===1&&probes[0][0]===priv.input.name,'mixed driver identified safely')
+  const pinned=new Updater(mixed,null,{selected:device.pair})
+  const first=await pinned.find()
+  check(first?.link.input===priv.input,'mixed pinned')
+  first.link.close()
+  const ota=midiPair('Sinco USB Composite','ota-'+port.name+'_900')
+  Object.assign(mixed,accessFor(generic,ota))
+  const loader=await pinned.waitFor(IS_OTA,100)
+  check(loader?.link.input===ota.input,'new loader only')
+  loader.link.close()
+  const back=midiPair(priv.input.name)
+  Object.assign(mixed,accessFor(generic,base,back))
+  const returned=await pinned.waitFor(id=>!IS_OTA(id),100)
+  check(returned?.link.input===back.input&&probes.length===4&&probes.every(([name,bytes])=>bytes===HS_QUERY&&name!==generic.input.name),'reconnect on selected cable')
+  returned.link.close()
+  Object.assign(mixed,accessFor(base,priv,midiPair('FM-1')))
+  await $('find').onclick()
+  check($('picker').hidden&&$('review').hidden&&$('write').disabled&&$('log').textContent.includes('IN: SMK')&&probes.length===4,'two models blocked with log')
   const unnamed={inputs:[openPort('USB-MIDI In')],outputs:[openPort('USB-MIDI Out')]}
   let queries=0
   unnamed.outputs[0].send=bytes=>{queries++;if(bytes===HS_QUERY)unnamed.inputs[0].onmidimessage(query())}

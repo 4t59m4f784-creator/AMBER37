@@ -91,6 +91,7 @@ function exclusive(fn){
  }
 }
 const help={
+ choose:t('Selecione a porta do instrumento para confirmar o modelo.','Choose the instrument’s MIDI port to confirm the model.','Elige el puerto MIDI del instrumento para confirmar el modelo.'),
  missing:t('O navegador não encontrou portas MIDI. Confira a conexão USB de dados e tente novamente.','No MIDI ports found. Check the USB data connection and try again.','El navegador no encontró puertos MIDI. Revisa la conexión USB de datos y vuelve a intentarlo.'),
  ports:t('Não encontrei um par MIDI compatível. Confira as entradas e saídas no log.','No matching MIDI pair. Check the inputs and outputs in the log.','No se encontró un par MIDI compatible. Revisa las entradas y salidas en el registro.'),
  busy:t('Não foi possível abrir a porta MIDI. Feche outros aplicativos e abas que usam MIDI e tente novamente.','Could not open the MIDI port. Close other MIDI apps and tabs and try again.','No se pudo abrir el puerto MIDI. Cierra otras aplicaciones y pestañas MIDI y vuelve a intentarlo.'),
@@ -117,14 +118,18 @@ async function identify(selected){
  }
  const api=new Updater(access,log,{selected})
  // Some drivers register the input and output at different times.
- if(!selected)for(let i=0;i<5&&!portPairs(access).some(p=>p.auto);i++)await sleep(160)
+ if(!selected)for(let i=0;i<5;i++){
+  try{if(portPairs(access).some(p=>p.auto))break}
+  catch(e){if(e.code!=='ambiguous')throw e}
+  await sleep(160)
+ }
  const ins=connected(access.inputs),outs=connected(access.outputs)
  log('IN: '+(ins.map(p=>p.name).join(' | ')||'—'))
  log('OUT: '+(outs.map(p=>p.name).join(' | ')||'—'))
  const dev=await api.find()
  if(!dev){
   choices=portPairs(access)
-  status(help[!ins.length&&!outs.length?'missing':api.reason])
+  status(help[!ins.length&&!outs.length?'missing':choices.length&&api.reason==='ports'?'choose':api.reason])
   $('details').open=true
   if(choices.length){
    $('ports').replaceChildren(new Option(t('Escolha a porta MIDI','Choose MIDI port','Elige el puerto MIDI'),''))
