@@ -10,7 +10,7 @@ const copy={
  portHelp:t('Selecione apenas a porta do seu SMK ou FM-1. No SMK, prefira Private quando disponível. A consulta não grava dados.','Select only your SMK or FM-1 port. For SMK, prefer Private when available. This check does not write data.','Selecciona solo el puerto de tu SMK o FM-1. En el SMK, elige Private si está disponible. La consulta no graba datos.'),
  probe:t('Consultar porta selecionada','Check selected port','Consultar puerto seleccionado'),
  title:t('Instalar ou atualizar','Install or update','Instalar o actualizar'),
- requires:t('Use Chrome ou Edge no computador e conecte um instrumento por USB de dados. Para a primeira instalação, use o firmware original V016 no SMK ou V015 no FM-1. Se já usa a Beta 1 ou 2, o instalador seleciona a atualização.','Use desktop Chrome or Edge and connect one instrument over USB data. First installation requires stock V016 on SMK or V015 on FM-1. For Beta 1 or 2, the installer selects the update.','Usa Chrome o Edge en un ordenador y conecta un instrumento por USB de datos. La primera instalación requiere el firmware original V016 en SMK o V015 en FM-1. Si usas la Beta 1 o 2, el instalador selecciona la actualización.'),
+ requires:t('Desligue o USB Host no Amber. Use Chrome ou Edge no computador e conecte um instrumento por USB de dados. Para a primeira instalação, use o firmware original V016 no SMK ou V015 no FM-1. Se já usa a Beta 1, 2 ou 3, o instalador seleciona a atualização.','Turn off USB Host on Amber. Use desktop Chrome or Edge and connect one instrument over USB data. First installation requires stock V016 on SMK or V015 on FM-1. For Beta 1, 2 or 3, the installer selects the update.','Desactiva USB Host en Amber. Usa Chrome o Edge en un ordenador y conecta un instrumento por USB de datos. La primera instalación requiere el firmware original V016 en SMK o V015 en FM-1. Si usas la Beta 1, 2 o 3, el instalador selecciona la actualización.'),
  warning:t("Faça backup antes. A primeira instalação apaga os dados. Para atualizar, prefira este instalador web.","Back up first. First installation erases data. We recommend this web installer for updates.","Haz una copia de seguridad. La primera instalación borra los datos. Para actualizar, recomendamos este instalador web."),
  before:t('Feche a DAW e outros aplicativos MIDI. Desligue a monitoração. Mantenha cabo e energia estáveis.','Close MIDI apps and mute monitoring. Keep power and USB stable.','Cierra las aplicaciones MIDI y silencia el monitoreo. Mantén la alimentación y el USB estables.'),
  guide:t('Consultar o manual','Read the manual','Consultar el manual'),
@@ -20,12 +20,13 @@ const copy={
  consent:t('Fiz backup e aceito apagar os dados.','I have a backup and accept data loss.','Hice una copia y acepto borrar los datos.'),
  manual:t("Para atualizar pelo M-Flasher, use somente o arquivo com MFLASHER-UPDATE no nome. Os arquivos UPDATE antigos das Betas 2 e 3 podem apagar seus timbres.","For M-Flasher updates, use only the file with MFLASHER-UPDATE in its name. Earlier Beta 2 and 3 UPDATE files can erase your presets.","Para actualizar con M-Flasher, usa solo el archivo que lleva MFLASHER-UPDATE en el nombre. Los archivos UPDATE anteriores de las betas 2 y 3 pueden borrar tus presets."),
  layout:t("O M-Flasher pode avisar que o mapa de memória mudou. O arquivo ficou menor. Se houver dúvida sobre o aviso ou o modelo, cancele e use o instalador web.","M-Flasher may flag a change in memory layout because the image is shorter. If unsure about the warning or model, cancel and use the web installer.","M-Flasher puede avisar de un cambio en el mapa de memoria porque la imagen es más corta. Si dudas del aviso o del modelo, cancela y usa el instalador web."),
+ flashHelp:t('Se o FM-1 já mostra FLASH UNAVAILABLE, a versão anterior pode bloquear a atualização USB. Não use FACTORY para tentar corrigir o erro. Anote a versão e a mensagem e procure suporte.','If FM-1 already shows FLASH UNAVAILABLE, the previous version may block USB updates. Do not use FACTORY as a fix. Note the version and message and contact support.','Si el FM-1 ya muestra FLASH UNAVAILABLE, la versión anterior puede impedir la actualización USB. No uses FACTORY para corregir el error. Anota la versión y el mensaje y solicita ayuda.'),
  recovery:t("Se os timbres já sumiram, não reinstale. Guarde a cópia anterior à atualização em Backups no M-Flasher. O novo arquivo não recupera dados apagados.","If presets are missing, do not reinstall. Keep the pre-update copy in M-Flasher’s Backups. The new file cannot restore erased data.","Si ya faltan presets, no reinstales. Conserva la copia anterior en Backups de M-Flasher. El archivo nuevo no recupera los datos borrados."),
  manualLink:t("Downloads para M-Flasher","M-Flasher downloads","Descargas para M-Flasher"),
  manualSums:t("↓ SHA-256 das atualizações manuais","↓ Manual update checksums (SHA-256)","↓ SHA-256 de actualizaciones manuales"),
  firstTitle:t('Primeira instalação','First installation','Primera instalación'),
  firstNote:t('FACTORY apaga os timbres e ajustes. Use apenas com o firmware original indicado.','FACTORY erases presets and settings. Use only with the stock firmware listed below.','FACTORY borra los presets y ajustes. Úsalo solo con el firmware original indicado.'),
- updateTitle:t("Atualizar para a Beta 3","Update to Beta 3","Actualizar a la Beta 3"),
+ updateTitle:t("Atualizar para a Beta 4","Update to Beta 4","Actualizar a la Beta 4"),
  updateNote:t("Faça backup e confira o modelo. Estes pacotes terminam antes dos bancos. A gravação foi simulada com o código do M-Flasher e ainda não foi testada no aparelho.","Back up and check the model. These packages stop before the preset banks. Writes were simulated with M-Flasher code and have yet to be tested on hardware.","Haz una copia y comprueba el modelo. Los paquetes terminan antes de los bancos. Se simuló la escritura con el código de M-Flasher. Falta probarla en el equipo físico."),
  updateModel:t('Modelo','Model','Modelo'),
  updateSource:t('Versão instalada','Installed version','Versión instalada'),
@@ -53,13 +54,13 @@ for(const m of packages){
  row.append(model)
  const stock=row.insertCell()
  stock.dataset.label=first?copy.stockHeading:copy.updateSource
- stock.textContent=first?m.origins[0].split('_').pop():t('Beta 1 ou 2','Beta 1 or 2','Beta 1 o 2')
+ stock.textContent=first?m.origins[0].split('_').pop():t('Beta 1, 2 ou 3','Beta 1, 2 or 3','Beta 1, 2 o 3')
  const a=document.createElement('a')
- const filename=first?m.file:'Amber37-Beta3-'+m.key+'-MFLASHER-UPDATE.fwsc'
+ const filename=first?m.file:'Amber37-Beta4-'+m.key+'-MFLASHER-UPDATE.fwsc'
  a.download=filename
  a.href='../downloads/'+(first?'':'mflasher/')+filename
- a.textContent='↓ '+(first?m.kind:'MFLASHER-UPDATE')+' · '+(m.key==='fm1'?'F26':'R93')
- a.setAttribute('aria-label',t('Baixar','Download','Descargar')+' Amber 37 Beta 3 · '+m.name+' · '+(first?m.kind:'MFLASHER-UPDATE')+' (.fwsc)')
+ a.textContent='↓ '+(first?m.kind:'MFLASHER-UPDATE')+' · '+(m.key==='fm1'?'F30':'R99')
+ a.setAttribute('aria-label',t('Baixar','Download','Descargar')+' Amber 37 Beta 4 · '+m.name+' · '+(first?m.kind:'MFLASHER-UPDATE')+' (.fwsc)')
  row.insertCell().append(a)
 }
 async function digest(bytes){
@@ -146,7 +147,7 @@ async function identify(selected){
  const m=await detect(id,localStorage.getItem(pending))
  const installed=packages.some(x=>x.product===id)
  if(!m){
-  status((installed?packages.find(x=>x.product===id).name:id)+' · '+(installed?t('Beta 3 instalado.','Beta 3 installed.','Beta 3 instalada.'):t('Esta origem não permite instalação.','Unsupported starting version.','Versión de origen no admitida.')))
+  status((installed?packages.find(x=>x.product===id).name:id)+' · '+(installed?t('Beta 4 instalado.','Beta 4 installed.','Beta 4 instalada.'):t('Esta origem não permite instalação.','Unsupported starting version.','Versión de origen no admitida.')))
   return
  }
  device={id,m,pair:dev.pair}
@@ -210,5 +211,5 @@ $('write').onclick=exclusive(async()=>{
   await api.install(image,m.product,step)
  }
  localStorage.removeItem(pending)
- status('✓ '+m.name+' · '+(legacy.includes(m)?'Beta '+m.release:'Beta 3'))
+ status('✓ '+m.name+' · '+(legacy.includes(m)?'Beta '+m.release:'Beta 4'))
 })

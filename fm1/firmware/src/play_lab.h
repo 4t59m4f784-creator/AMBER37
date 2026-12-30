@@ -87,10 +87,10 @@ static void play_trace(void){
     cv_rect(0,0,1,52,KC_LINE);cv_rect(227,0,1,52,KC_LINE);
     draw_scope(8,26,44);
     if(seq_strip_active()){
-        char tempo[12];numeric(tempo,ext_clock?ext_bpm:bpm);
+        char tempo[12];tempo_label(tempo);
         cv_rect(2,2,58,16,0x0841);
-        cv_label(4,2,ext_clock?"EXT":"BPM",KC_DIM);
-        cv_label(31,2,tempo,KC_INK);
+        cv_label(4,2,"BPM",KC_DIM);
+        cv_label(31,2,tempo,ext_clock?KC_ACCENT:KC_INK);
     }
     panel_region(6,56);
     }else{
@@ -104,7 +104,7 @@ static void play_trace(void){
 static void draw_ui(void){
     static unsigned last_theme;
     if(last_theme!=bronze){play_valid=0;last_theme=bronze;}
-    if(bronze && edit_active()){ play_valid=0;bronze_edit();return; }
+    if(bronze && edit_active() && !(page==PG_GLOBAL && host_page)){ play_valid=0;bronze_edit();return; }
     edit_valid=0;
     if(page!=PG_PLAY){
         play_valid=0;
@@ -113,10 +113,10 @@ static void draw_ui(void){
     }
     unsigned now=fm1_ms,seq=seq_strip_active();
     play_title_t a={pr_current,favorite,edited(),panel.p[P_DUO]>.5f,panel.mask,fx_dry,
-        seq,seq?ext_clock:0,seq?(ext_clock?ext_bpm:bpm):0,local_octave,{0}};
+        seq,seq?ext_clock:0,seq&&!ext_clock?bpm:0,local_octave,{0}};
     memcpy(a.name,panel.name,sizeof a.name);
     play_status_t b={fault_muted,load_guard==2u,seq,midi_ch,fm_master,
-        fm_received && now-fm_activity<180u,ext_clock?ext_bpm:bpm,ext_clock,
+        fm_received && now-fm_activity<180u,ext_clock?0:bpm,ext_clock,
         perf_visible(),bat_level,message && now-notice_start<2000u?message:0};
     int title=!play_valid || changed_bytes(&a,&old_title,sizeof a);
     int status=!play_valid || b.perf || changed_bytes(&b,&old_status,sizeof b);

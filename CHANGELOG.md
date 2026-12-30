@@ -1,3 +1,19 @@
+# Beta 4 · SMK-37 Pro e Elite R99 · FM-1 F30
+
+**USB MIDI Host** · Toque o Amber com um controlador USB ou sincronize uma bateria eletrônica sem computador. Use um periférico USB MIDI 1.0 full speed com alimentação própria. Desconecte o computador antes de ligar o Host. O Amber não alimenta a porta e o Host volta a OFF a cada partida.
+
+- **Página 1** · K3 define o canal MIDI de entrada e saída. OMNI recebe em todos e envia no canal 1. Em K4, NOTES OUT seleciona OFF, KEYS ou KEYS+SEQ. Ao tocar ARP ou SEQ, KEYS+SEQ envia a frase gerada sem duplicar a nota de disparo.
+- **Página 2** · A partir de PLAY, pressione GLOBE duas vezes no SMK ou GLO duas vezes no FM-1. K1 liga o Host. K2 filtra clock e transporte. K3 filtra as notas recebidas. K4 HOST OUT restringe o que pode voltar ao periférico. Para tocar sem eco, deixe OFF. Para enviar apenas sincronismo, use CLOCK e habilite o clock USB também na página 1.
+- **Sincronismo** · EXT substitui o BPM ao seguir clock externo. O tempo interno volta após mais de meio segundo sem pulsos. O comando Stop sozinho pode manter o clock externo.
+- **Oitavas** · Em zero, os dois botões ficam apagados. Na direção escolhida, a luz é fixa na primeira oitava, pisca na segunda e pisca mais rápido na terceira.
+- **SMK-37 Pro e Elite R99** · Segure OCT− e OCT+ por um segundo para alternar entre sintetizador e controlador MIDI. Solte os dois antes de repetir. O menu MODE passou para GLOBE 3/3. Desligue o Host antes da troca. A roda de modulação em modo controlador ganhou ajuste de extremos e estabilidade. K2 em GLOBE 1/3 seleciona o tema e K5 na segunda página ajusta o brilho dos pads.
+- **FM-1 F30** · Compatibilidade de gravação ampliada para o chip de flash UC25HQ80 (B36014). SELECT muda o tema em GLO 1/2 e controla os LEDs de passo em GLO 2/2.
+- **Som** · Mantidos os algoritmos de síntese e efeitos, os 64 timbres e os oito favoritos de fábrica.
+
+Faça backup antes. Para atualizar a Beta 1, 2 ou 3, prefira o instalador web. No M-Flasher use apenas **MFLASHER-UPDATE** do modelo correto. Um UPDATE do instalador web usado no M-Flasher pode apagar os bancos. **FACTORY** apaga os dados e serve somente para primeira instalação com SMK V016 ou FM-1 V015. Desligue o USB Host para usar a Librarian ou o instalador.
+
+[Manual PT](https://4t59m4f784-creator.github.io/AMBER37/manual/?lang=pt#host) · [Manual EN](https://4t59m4f784-creator.github.io/AMBER37/manual/?lang=en#host) · [Manual ES](https://4t59m4f784-creator.github.io/AMBER37/manual/?lang=es#host)
+
 # Beta 3 · SMK-37 Pro e Elite R93 · FM-1 F26
 
 - **SMK-37 Pro e Elite · R93** — Em GLOBAL, K7 escolhe TRS, USB ou BOTH para enviar MIDI Clock pelas duas saídas. K5 em ARP acompanha o arpejador e o sequenciador. ON envia pulsos contínuos. K6 habilita Start e Stop. PLAY salva o tema escolhido em K2. SAVE grava também as opções de clock e o timbre de partida.
@@ -5,7 +21,7 @@
 - Para USB MIDI, use um computador ou host compatível. Desative o retorno de clock para o Amber e evite enviar dois fluxos ao mesmo receptor.
 - O FM-1 limpa as bordas do osciloscópio ao trocar de tema. Os limiares do indicador de bateria seguem a referência do [fm1-base](https://github.com/charlesvestal/fm1-base/blob/1842e0b8ba8210474712ef7a00f8c50e0c84411a/device/plat_fm1.c#L45-L64), de Charles Vestal e colaboradores.
 - O SMK-37 Elite passa a ter o mesmo suporte do Pro após os testes da comunidade.
-- **Aviso de atualização.** Faça backup e prefira o instalador web. No M-Flasher, os UPDATE antigos das Betas 2 e 3 podem apagar timbres. Use somente os [novos MFLASHER-UPDATE da Beta 3](https://4t59m4f784-creator.github.io/AMBER37/install/?lang=pt&v=beta3-mf1#mflasher). FACTORY é exclusivo para primeira instalação com SMK V016 ou FM-1 V015 e apaga os dados.
+- **Aviso de atualização.** Faça backup e prefira o instalador web. No M-Flasher, os UPDATE antigos das Betas 2 e 3 podem apagar timbres. Use os [MFLASHER-UPDATE da versão atual](https://4t59m4f784-creator.github.io/AMBER37/install/?lang=pt&v=beta4#mflasher). FACTORY é exclusivo para primeira instalação com SMK V016 ou FM-1 V015 e apaga os dados.
 - Síntese, efeitos, 64 timbres e oito favoritos de fábrica permanecem iguais aos da Beta 2.
 
 # Beta 2 · SMK-37 Pro e Elite R92 · FM-1 F25
@@ -24,7 +40,7 @@
 
 ## Instalação
 
-- O instalador identifica o instrumento e separa primeira instalação de atualização. FACTORY apaga os dados e exige SMK original V016 ou FM-1 original V015. Use a atualização automática pelo navegador. Faça backup e prefira o instalador web. No M-Flasher, os UPDATE antigos das Betas 2 e 3 podem apagar timbres. Use somente os [novos MFLASHER-UPDATE da Beta 3](https://4t59m4f784-creator.github.io/AMBER37/install/?lang=pt&v=beta3-mf1#mflasher). Faça backup e salve edições antes de começar.
+- O instalador identifica o instrumento e separa primeira instalação de atualização. FACTORY apaga os dados e exige SMK original V016 ou FM-1 original V015. Use a atualização automática pelo navegador. Faça backup e prefira o instalador web. No M-Flasher, os UPDATE antigos das Betas 2 e 3 podem apagar timbres. Use os [MFLASHER-UPDATE da versão atual](https://4t59m4f784-creator.github.io/AMBER37/install/?lang=pt&v=beta4#mflasher). Faça backup e salve edições antes de começar.
 - A tela de gravação exibe AMBER 37, MARCUS PADRINI e o andamento. O firmware de origem pode exibir UPDATING antes da entrada do carregador. Aguarde a confirmação no navegador.
 - A coleção de 64 timbres e oito favoritos permanece a mesma.
 

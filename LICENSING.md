@@ -12,3 +12,7 @@ O firmware combinado e as ferramentas GPL seguem a [GPL-3.0-only](LICENSE). Perm
 Marcus Padrini criou e selecionou os 64 timbres e os oito favoritos. Os dados da coleção acompanham o firmware e o simulador desta distribuição. O projeto não incorpora o banco de fábrica do instrumento de referência. O firmware é distribuído sob a GPL-3.0-only, sem restrições adicionais de uso comercial.
 
 A marca Amber 37, as imagens conceituais e as gravações de comparação têm finalidade editorial. A licença do código não concede autorização para representar o projeto ou sugerir endosso. Para a reutilização separada de timbres, imagens, gravações ou marca, consulte os créditos e o autor. Veja os [créditos](CREDITS.md).
+
+## USB MIDI Host · Beta 4
+
+Em smk/firmware e fm1/firmware, src/usb_host.c, src/usb_host_desc.h e hal/host_phy.h preservam MPL-2.0, os créditos e a identificação das adaptações. O [NOTICE](NOTICE) registra a origem e a permissão para o port do BSP. A licença dos fontes originais do Melodee permanece inalterada. [Texto MPL-2.0](web/credits/notices/LICENSE-MPL-2.0.txt).

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * The synth still owns the display and audio until PLAY commits MIDI.
+ * Third GLOBE page. PLAY confirms K1, the OCT chord is direct.
  * Integer pixels on the Amber LCD grid. No extra frame or audio state. */
 static void amber_mode_draw(void){
     cv_begin(240,56,KC_BG);
@@ -7,7 +7,7 @@ static void amber_mode_draw(void){
     smk_battery_icon(201,10);
     cv_rect(14,30,212,1,KC_LINE);
     cv_rect(12,33,216,18,KC_ACCENT);
-    cv_lcd_text_on(14,35,"MODE",KC_BG,KC_ACCENT);
+    cv_lcd_text_on(14,35,"3/3 MODE",KC_BG,KC_ACCENT);
     cv_lcd_text_on(130,35,"ACTIVE SYNTH",KC_BG,KC_ACCENT);
     panel_blit(0);
     cv_begin(240,120,KC_BG);
@@ -33,8 +33,8 @@ static void amber_mode_draw(void){
     cv_begin(240,64,KC_BG);
     cv_rect(14,0,212,1,KC_LINE);
     cv_label(14,9,"K1  SELECT",KC_INK);
-    cv_label(154,9,"HOME EXIT",KC_DIM);
-    const char *action=mm_mode_target?"PLAY  ENTER MIDI":"GLOBE  GLOBAL";
+    cv_label(146,9,"PATCH EXIT",KC_DIM);
+    const char *action=(uh.on||uh.want)?"USB HOST OFF FIRST":mm_mode_target?"PLAY  ENTER MIDI":"HOLD OCT- + OCT+  1S";
     cv_label(120-lcd_text_width(action)/2,37,action,KC_ACCENT);
     panel_blit(176);
 }

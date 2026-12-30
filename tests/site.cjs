@@ -71,7 +71,7 @@ const {chromium} = require('playwright')
      assert.doesNotMatch(await group.evaluateAll(rs=>rs.map(r=>r.innerText).join(' ')),/\b\d{5}\b/)
      for(const [i,key] of ['pro','elite','fm1'].entries()){
       const link=group.nth(i).locator('a')
-      const target=kind==='FACTORY'?'Amber37-Beta3-'+key+'-FACTORY.fwsc':'mflasher/Amber37-Beta3-'+key+'-MFLASHER-UPDATE.fwsc'
+      const target=kind==='FACTORY'?'Amber37-Beta4-'+key+'-FACTORY.fwsc':'mflasher/Amber37-Beta4-'+key+'-MFLASHER-UPDATE.fwsc'
       assert.equal(await link.getAttribute('href'),'../downloads/'+target)
       assert.equal(await link.getAttribute('download'),target.split('/').pop())
       assert.ok((await link.innerText()).includes(kind))
@@ -257,7 +257,7 @@ const {chromium} = require('playwright')
    $('model').value=m.key;checkUI()
    check(!$('write').disabled,'ready')
    await $('write').onclick()
-   check($('status').textContent==='✓ '+m.name+' · Beta 3'&&steps.join()===[0xe0000000,0xf0000000].join()&&!localStorage.getItem(pending),$('log').textContent)
+   check($('status').textContent==='✓ '+m.name+' · Beta 4'&&steps.join()===[0xe0000000,0xf0000000].join()&&!localStorage.getItem(pending),$('log').textContent)
    localStorage.setItem(pending,m.sha)
    Updater.prototype.find=async()=>({id:ids(m.loader),link})
    await $('find').onclick()

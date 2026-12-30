@@ -53,10 +53,10 @@ if __name__ == '__main__':
     manual.mkdir(exist_ok=True)
     hashes = []
     for model, product, sha in [
-        ('pro','SMK-37 Pro_19867','25ea0b17bc5a9eec7d5ac19b0a3beb493b5770492a3c2f53c27f49a5df3328fb'),
-        ('elite','SMK-37 Elite_19867','c6f1d6bafc9953545e4bd618a45331c13f5ac67ee23fc22a79ce1bbee0c6fb6b'),
-        ('fm1','FM-1_19868','0f9212dda4d46b003e0de3582ed8913161dc38b4847358adce8f20cda144c9b4')]:
-        stem = f'Amber37-Beta3-{model}'
+        ('pro','SMK-37 Pro_19877','a28b09b51f533f59c532cd995f2a415d755d95a8c4ff225ca41cca7a9685aeb6'),
+        ('elite','SMK-37 Elite_19877','26967b9a182533211082166d6f11f807a8d9b07a5f298455712a1ccf264f5840'),
+        ('fm1','FM-1_19878','3b8451c517b60d8ea75d7734d7c77bb6736f9df6a7f941fcb3a4c7b581923833')]:
+        stem = f'Amber37-Beta4-{model}'
         data = build(downloads/(stem+'-UPDATE.fwsc'),model,product,sha)
         f = manual/(stem+'-MFLASHER-UPDATE.fwsc')
         f.write_bytes(data)

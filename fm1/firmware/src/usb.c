@@ -179,19 +179,25 @@ static unsigned fm_usb_word;
 #define USB_TRS_ISOLATION 1
 static volatile uint8_t mo_overflow, mo_recover;
 #endif
+#ifdef AMBER_USB_INPUT
+static unsigned host_music_enabled(void);
+#define AM_MUSIC_PORT (usb.config || host_music_enabled())
+#else
+#define AM_MUSIC_PORT usb.config
+#endif
 static void midi_out_event(uint32_t pkt)            /* main-loop producer */
 {
 #if USB_TRS_ISOLATION
     if (mo_overflow || mo_recover)
         return;
 #endif
-    if (usb.config && mo_w - mo_r < MQ) {
+    if (AM_MUSIC_PORT && mo_w - mo_r < MQ) {
         midi_out_q[mo_w % MQ] = pkt;
         RING_PUBLISH();
         mo_w++;
     }
 #if USB_TRS_ISOLATION
-    else if (usb.config) {
+    else if (AM_MUSIC_PORT) {
         /* Dropping just a Note Off would leave the USB receiver sounding.
          * On resume discard stale events. FM-1 releases only exported notes.
          * The TRS stream continues; USB resumes with subsequent new gestures. */
@@ -1314,9 +1320,19 @@ static void uac_service(void)
 }
 #endif
 
+#ifdef AMBER_USB_INPUT
+#include "../hal/host_phy.h"
+#define FELUCCA_USB_HOST 1
+static void usb_start(void);
+#include "usb_host.c"
+#endif
+
 static void usb_poll(void)                              /* TIMER5 ISR, 2 kHz */
 {
     uint32_t iu, it, ir;
+#ifdef AMBER_USB_INPUT
+    if (uh.on) { if (uh.run) uh_poll(); return; }
+#endif
     if (!usb.up)
         return;
     if (fm1_usb_sof_take()) {                           /* SOF pending: not a reliable "host is there", */

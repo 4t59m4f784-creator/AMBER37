@@ -53,6 +53,6 @@ Os testes web abrem páginas locais, simulam as portas MIDI e silenciam o áudio
 
 ## GitHub Pages
 
-O [site da Beta 3](https://4t59m4f784-creator.github.io/AMBER37/) usa a raiz da branch `gh-pages`. A árvore dessa branch deve coincidir com a pasta `web` da revisão aprovada. Mantenha o arquivo `.nojekyll`. As alterações em `main` não são publicadas automaticamente.
+O [site da Beta 4](https://4t59m4f784-creator.github.io/AMBER37/) usa a raiz da branch `gh-pages`. A árvore dessa branch deve coincidir com a pasta `web` da revisão aprovada. Mantenha o arquivo `.nojekyll`. As alterações em `main` não são publicadas automaticamente.
 
-Para uma nova versão, confira `PUBLIC_BASE` e `SOURCE_URL` em `web/credits/generate.py`, gere as páginas com `python3 web/credits/generate.py` e confira os destinos e as licenças nos três idiomas. A branch `beta-3` identifica os fontes da distribuição R93 e F26. Compare os downloads servidos pelo site com `web/downloads/SHA256SUMS` e com o manifesto incorporado ao instalador.
+Para uma nova versão, confira `PUBLIC_BASE` e `SOURCE_URL` em `web/credits/generate.py`, gere as páginas com `python3 web/credits/generate.py` e confira os destinos e as licenças nos três idiomas. A branch `beta-4` identifica os fontes da distribuição R99 e F30. Compare os downloads servidos pelo site com `web/downloads/SHA256SUMS` e com o manifesto incorporado ao instalador.

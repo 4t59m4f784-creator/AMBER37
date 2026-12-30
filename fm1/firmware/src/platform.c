@@ -159,6 +159,9 @@ static volatile uint32_t fm1_ms;                /* milliseconds since power-on (
 #include "fm1_flash.h"
 _Static_assert(KONSEQUENT_STORE_AT >= FL_DATA_LO && AMBER_BANK_HI <= FL_DATA_HI,"FM1 Amber data");
 static uint8_t flash_ok;
+#if !BOARD_SMK37
+static uint32_t amber_flash_id;
+#endif
 #include "obv_store_read.h"
 
 static uint8_t recovery_active;
@@ -446,8 +449,13 @@ void fm1_timer5_irq(void)
     return;
 #endif
     if (in_audio) {
-        if (usb_due)
+        if (usb_due) {
+#ifdef AMBER_USB_INPUT
+            if(uh.on && uh.run && uh.out_mps && !uh.line_idle) uh_tx_poll();
+            else
+#endif
             UAC_ONLY(uac_service());
+        }
 #if OBV_DUAL_CORE
         dp_nested+=fm1_ticks()-t0;
 #endif
@@ -530,7 +538,7 @@ static void platform_poll(void)
     static int32_t knob_avg;
     int32_t a;
     fm1_wdt_feed();
-    usb_retry(fm1_ms);
+    if(uh.on||uh.want)usb_host_task(fm1_ms);else usb_retry(fm1_ms);
 #if OBV_VOICE_HW
     if(b2_reboot_at&&(int32_t)(fm1_ms-b2_reboot_at)>=0)fm1_reboot();
 #endif
@@ -636,7 +644,8 @@ void fm1_cstart(void)
     smk_jedec = FL_FAR(fl_jedec_ram)();         /* (the panel check shows it: units may carry another part) */
     flash_ok = FL_JEDEC_OK(smk_jedec);
 #else
-    flash_ok = FL_JEDEC_OK(FL_FAR(fl_jedec_ram)());
+    amber_flash_id = FL_FAR(fl_jedec_ram)();
+    flash_ok = FL_JEDEC_OK(amber_flash_id);
 #endif
 #if OBV_VOICE_HW
     if(flash_ok)b2_scan();

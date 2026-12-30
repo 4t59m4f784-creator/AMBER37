@@ -83,11 +83,10 @@ static void edit_fx(edit_cell_t *c,unsigned k){
 static void edit_cell(edit_cell_t *c,unsigned k,const uint8_t *ids,unsigned count){
     if(page==PG_GLOBAL){
         if(!k){
-            unsigned t=ext_clock?ext_bpm:bpm;
-            edit_set(c,ext_clock?"EXT BPM":"BPM",limitu((int)t-40,200),200,0); numeric(c->text,t);
+            edit_set(c,"BPM",limitu((int)bpm-40,200),200,0); tempo_label(c->text);
         }else if(k==1)edit_set(c,"USB CLK",am_send_clock,2,!am_send_clock?"OFF":ext_clock?"EXT HOLD":am_send_clock==2?"CLK+ST":"ARP+SEQ");
         else if(k==2)edit_set(c,"MIDI",midi_ch,16,midi_ch?0:"OMNI");
-        else edit_on(c,"LED",pad_level);
+        else edit_set(c,"NOTES",notes_out,2,notes_name());
     }else if(page==PG_CAL){
         if(!k){
             unsigned n=learning?(unsigned)(travel_count<0?-travel_count:travel_count):arc_edit;
@@ -175,7 +174,7 @@ static int edit_foot_dirty(void){
     static foot_key previous;
     if(fault_muted || (message && fm1_ms-notice_start<2000u)){previous.pg=0;return 1;}
     foot_key key={page,row,fm_master,midi_ch,fm_received && fm1_ms-fm_activity<180u,
-                  ext_clock,ext_clock?ext_bpm:bpm,panel.p[P_AR_LATCH]>.5f,learning,
+                  ext_clock,ext_clock?0:bpm,panel.p[P_AR_LATCH]>.5f,learning,
                   panel.echo.analog*2u+panel.echo.free_time,{0}};
     if(page==PG_ENV)memcpy(key.detail,panel.p+(edit_amp()?P_AEG:P_FEG),4*sizeof(float));
     if(page==PG_FILTER){key.detail[0]=panel.p[P_KBTRACK];key.detail[1]=panel.p[P_SLOPE];}
@@ -220,7 +219,7 @@ static void edit_foot(void){
         }
     }else if(page==PG_GLOBAL){
         cv_label(10,10,"SEL THEME",KC_DIM);cv_label(178,10,"BRONZE",KC_ACCENT);
-        cv_label(10,37,"PLAY PREFS   SAVE BOOT",KC_INK);
+        cv_label(10,37,"1/2 GLO USB   PLAY SAVE",KC_INK);
     }else if(page==PG_DELAY){
         cv_label(10,10,panel.echo.analog?"ALG ANALOG":"ALG PING PONG",KC_INK);
         cv_label(153,10,row?"PRE MOD":panel.echo.free_time?"PRE FREE":"PRE SYNC",KC_ACCENT);

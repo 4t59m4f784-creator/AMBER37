@@ -269,7 +269,7 @@ static void edit_tile(int x,unsigned k,const edit_cell_t *c){
         char key[]="K1";key[1]+=k;
         cv_label(x+22,3,key,KC_DIM);
         bronze_face(c->pos,0,x,21);
-        cv_label(x+30-lcd_text_width(c->name)/2,71,c->name,KC_INK);
+        if(page==PG_GLOBAL && k==3)stage_text(x+4,71,"NOTES OUT",1,2,KC_INK);else cv_label(x+30-lcd_text_width(c->name)/2,71,c->name,KC_INK);
         edit_value(x,c->text);
     }else if(page==PG_CAL){
         char v[8];numeric(v,travel);
@@ -287,10 +287,10 @@ static void knobs88(unsigned full){
     for(unsigned k=0;k<4;k++){
         edit_cell_t c={0};
         if(page==PG_GLOBAL){
-            if(!k){edit_set(&c,"BPM",limitu((int)bpm-40,200),200,0);numeric(c.text,bpm);}
+            if(!k){edit_set(&c,"BPM",limitu((int)bpm-40,200),200,0);tempo_label(c.text);}
             if(k==1)edit_set(&c,"THEME",1,1,"BRONZE");
             if(k==2)edit_set(&c,"MIDI",midi_ch,16,midi_ch?0:"OMNI");
-            if(k==3)edit_set(&c,"PADS",pad_level,100,0);
+            if(k==3)edit_set(&c,"NOTES",notes_out,2,notes_name());
         }else if(page==PG_CAL){
             if(!k){
                 unsigned n=learning?(unsigned)(travel_count<0?-travel_count:travel_count):arc_edit;
@@ -317,10 +317,11 @@ static void bronze_top(unsigned seq){
     plate();
     if(xp_available())cv_label(118,6,xp_view?"XP":"FAV",KC_ACCENT);
     if(fx_dry)cv_label(150,6,"FX DRY",KC_ALERT);
-    else if(seq){
-        char v[10]; numeric(v,ext_clock?ext_bpm:bpm);
-        cv_label(144,6,ext_clock?"E":"B",KC_DIM);cv_label(153,6,v,KC_INK);
-    }else if(page==PG_PLAY)cv_label(144,6,panel.p[P_DUO]>.5f?"DUO":"MONO",KC_INK);
+    if(seq && ext_clock)cv_label(fx_dry?207:148,6,"EXT",KC_ACCENT);
+    else if(!fx_dry && seq){
+        char v[10]; numeric(v,bpm);
+        cv_label(144,6,"B",KC_DIM);cv_label(153,6,v,KC_INK);
+    }else if(!fx_dry && page==PG_PLAY)cv_label(144,6,panel.p[P_DUO]>.5f?"DUO":"MONO",KC_INK);
     if(page!=PG_PLAY)smk_battery_icon(208,8);
     else if(!fx_dry){
         cv_label(180,6,"CH",panel.mask&KF_CHORUS?KC_ACCENT:KC_LINE);
@@ -402,7 +403,7 @@ static void bronze_bottom(void){
         cv_label(6,9,"K5 CLK",KC_DIM);cv_label(65,9,send_clock==2?"ON":send_clock?"ARP":"OFF",KC_INK);
         cv_label(106,9,"K6 ST/STP",KC_DIM);cv_label(198,9,send_st?"ON":"OFF",KC_INK);
         cv_label(6,35,"K7 OUT",KC_DIM);cv_label(65,35,route_name(),KC_INK);
-        cv_label(106,35,"PLAY THEME",KC_ACCENT);
+        cv_label(108,35,"1/3 GLOBE USB",KC_ACCENT);
     }else if(page==PG_OSC){
         cv_label(8,10,"K1 SEMITONES",KC_DIM);cv_label(8,36,"K6 CENTS    K7 VAR",KC_INK);
     }

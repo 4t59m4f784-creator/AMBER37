@@ -6,6 +6,7 @@ static void app_idle(void);
 #define LCD_IDLE() app_idle()
 static int lab_route(void);
 #define AMBER_USB_CLOCK 1
+#define AMBER_USB_INPUT 1
 #include "platform.c"
 #include "konsequent/konsequent.h"
 #include "konsequent/presets.h"
@@ -75,6 +76,7 @@ typedef struct {
     uint32_t magic, serial;
     uint8_t used, have_boot, volume, bpm, midi, pad_level;
     saved_sound_t favorites[8], boot;
+    uint8_t route_tag,route_check; /* former tail padding */
 } storage_t;
 
 typedef struct { uint8_t status, a, b, velocity; } event_t;
@@ -113,7 +115,8 @@ static volatile unsigned patch_late_base,patch_bad_base,patch_guard,patch_mask;
 static unsigned probe_result[10],shadow_stats[10],dual_request,dual_live,dual_locked,dual_stats[12]; /* host panel/USB fixture */
 #endif
 static volatile unsigned last_late[26];
-static unsigned diag_detail;
+static unsigned diag_detail,host_page;
+static void host_toggle(void);
 static volatile int16_t wave[64];
 static unsigned sound_seen, reload_seen, recover_seen;
 static volatile unsigned actual_quality;
@@ -238,6 +241,15 @@ static void publish(unsigned reload)
     fm1__unlock(irq);
     if(reload)clean_edit();
     ui_dirty = 1;
+}
+
+/* Use the boot reading, never interrupt playback for a diagnostic. */
+static const char *flash_label(void)
+{
+    static char label[] = "FLASH 000000";
+    for (unsigned i = 0; i < 6; ++i)
+        label[11-i] = "0123456789ABCDEF"[(amber_flash_id >> (4*i)) & 15u];
+    return label;
 }
 
 static void say(const char *text)
@@ -517,9 +529,9 @@ static void app_audio(int32_t *out, uint32_t n)
         gain_q12 = 0;
         arp_export();
     }
-    if (fault_muted || (save_mute && gain_flat)){am_clock_block(0,n);return;}
+    if (fault_muted || (save_mute && gain_flat)){am_clock_block(0,n,0,0);return;}
     if (reload_seen != reload_epoch && gain_q12 == 0) {
-        am_clock_block(0,n);
+        am_clock_block(0,n,0,0);
         /* The DMA half is already zeroed. Give the preset its own silent half
            rather than charging the preset copy and the new voice to one deadline. */
         /* F15: the old voice is already faded out. Leave the epoch and
@@ -558,7 +570,7 @@ static void app_audio(int32_t *out, uint32_t n)
     unsigned tempo = ext_clock ? ext_bpm : bpm;
     ks_transport(engine, sync_audio(started,n), 0.0, 0);
     am_clock_block(am_send_clock && !ext_clock && !sync_pending && !save_mute &&
-        reload_seen==reload_epoch ? ks_usb_clock_rate(engine) : 0,n);
+        reload_seen==reload_epoch ? ks_usb_clock_rate(engine) : 0,n,started,uh.on);
     int target = save_mute || reload_seen != reload_epoch || actual_quality != quality ? 0 : (int)(volume * volume * 34u / 100u);
     gain_flat = 0;
     int wet=load_guard!=2u && !flushing && !dual_locked;
@@ -847,6 +859,14 @@ static storage_t store_probe;
 static seq_bank_t store_patterns;
 static uint32_t store_previous;
 static unsigned store_fault;
+static unsigned route_pref(void){
+    return 0x40u|notes_out|(host_out<<2)|(ignore_clock<<4)|(ignore_notes<<5);
+}
+static void restore_route(unsigned r){
+    if((r&0xc0)!=0x40 || (r&3)==3)r=2;
+    notes_out=r&3;host_out=(r>>2)&3;ignore_clock=(r>>4)&1;ignore_notes=(r>>5)&1;
+}
+static const char *notes_name(void){return !notes_out?"OFF":notes_out==1?"KEYS":"KEYS+SEQ";}
 static void storage_read(void)
 {
     pr_scan();
@@ -893,6 +913,7 @@ static void storage_read(void)
     /* The legacy FM-1 never reads its saved volume. Preserve the R43
        layout and use a tag outside 0..100 for global preferences. */
     unsigned pref=(storage.volume&0xf8u)==0xd0u && (storage.volume&6u)!=6u ? storage.volume : 1u;
+    restore_route((storage.route_tag^storage.route_check)==255u?storage.route_tag:0);
     bronze=pref&1u;am_send_clock=(pref>>1)&3u;
     bpm = storage.bpm >= 40 && storage.bpm <= 240 ? storage.bpm : 120;
     midi_ch = limitu(storage.midi, 16);
@@ -928,7 +949,7 @@ static unsigned pref_byte(void){return 0xd0u | bronze | (am_send_clock<<1);}
 static void storage_write(unsigned mode)
 {
     unsigned boot=mode==SAVE_BOOT, arc=mode==SAVE_ARC, pref=mode==SAVE_PREF;
-    if(pref && storage.volume==pref_byte()){say("PREFS SAVED");return;}
+    if(pref && storage.volume==pref_byte() && storage.route_tag==route_pref() && storage.route_check==(route_pref()^255u) && storage.midi==midi_ch && storage.pad_level==pad_level){say("PREFS SAVED");return;}
     unsigned arc_value=page==PG_CAL?arc_edit:travel;
     if (arc && learning) { say("SEL LEFT  SET ARC"); return; }
     if (arc && arc_value==saved_arc(&storage)) { say("ARC UNCHANGED"); return; }
@@ -958,19 +979,22 @@ static void storage_write(unsigned mode)
     next_state=storage;
     pending_songs=songs;
     if(!arc && !pref) song_pack(&pending_songs.slot[boot?8u:save_slot],engine);
-    if(pref) next_state.volume=(uint8_t)pref_byte();
-    else if (arc) {
+    if(pref || boot){
+        next_state.route_tag=route_pref();next_state.route_check=next_state.route_tag^255u;
+        next_state.volume=pref_byte();next_state.midi=midi_ch;next_state.pad_level=pad_level;
+    }
+    if (arc) {
         next_state.boot.arc_byte=(uint8_t)(arc_value-12u);
         next_state.favorites[0].arc_byte=0xA7;
         next_state.favorites[1].arc_byte=next_state.boot.arc_byte^255u;
-    } else {
+    } else if(!pref) {
     if (boot) { pack_sound(&next_state.boot); next_state.have_boot = 1; }
     else {
         pack_sound(&next_state.favorites[save_slot]);
         copy_name(next_state.favorites[save_slot].name, draft_name);
         next_state.used |= (uint8_t)(1u << save_slot);
     }
-    if(boot)next_state.volume = (uint8_t)pref_byte();
+
     next_state.bpm = (uint8_t)bpm;
     next_state.midi = (uint8_t)midi_ch;
     next_state.pad_level = (uint8_t)pad_level;
@@ -998,8 +1022,31 @@ static unsigned out_ch(void) { return midi_ch ? midi_ch-1u : 0; }
 /* Main loop only. Retry the current position if MIDI is busy. */
 /* Local keybed only. Pending release is flushed before external events. */
 static unsigned pending_off;
+#include "host_notes.h"
+/* Only locally generated notes enter this ledger, never received notes. */
+static uint8_t route_notes[128];
+static void route_note(unsigned st,unsigned n,unsigned v){
+    route_notes[n&127]=(st==0x90 && v);
+    midi_send(st|out_ch(),n,v);
+}
+static void route_release(unsigned host_only){
+    if(host_only && !host_music_enabled())return;
+    unsigned ch=out_ch();
+    for(unsigned n=0;n<129;n++){
+        if(n<128 && !route_notes[n])continue;
+        unsigned a=n<128?n:64,st=(n<128?0x80:0xb0)|ch;
+        if(host_only)midi_out_event((st>>4)|(st<<8)|(a<<16));
+        else midi_send(st,a,0);
+    }
+    if(!host_only){
+        memset(route_notes,0,sizeof route_notes);
+        memset(local_sent,0,sizeof local_sent);
+        arp_r=arp_w;
+    }
+}
 static void send_panic(void)
 {
+    memset(host_note,0,sizeof host_note);
     pending_off = 0;
     recover_epoch++;
     quality = Q_ECO;
@@ -1053,13 +1100,13 @@ static void fm_key(unsigned key,int down)
         }
     }
     local_key[key]=down?note:0;
-    queue_event(down?0x90:0x80,note,down?100:0);
+    if(down || !host_note[note])queue_event(down?0x90:0x80,note,down?100:0);
     if(down){
-        if(panel.p[P_AR_ON]<.5f || panel.p[P_AR_PATTERN]==AP_REC){
-            local_sent[key]=out_ch()+1u;midi_send(0x90|out_ch(),note,100);
+        if(notes_out && (notes_out==1 || panel.p[P_AR_ON]<.5f || panel.p[P_AR_PATTERN]==AP_REC)){
+            local_sent[key]=out_ch()+1u;route_note(0x90,note,100);
         }
     }else if(local_sent[key]){
-        midi_send(0x80|(local_sent[key]-1u),note,0);local_sent[key]=0;
+        route_note(0x80,note,0);local_sent[key]=0;
     }
 }
 #include "amber_midi.h"
@@ -1080,9 +1127,12 @@ static void poll_notes(void)
     previous=keys;
     uint8_t st,a,b;
     unsigned count = 0;
+    if(host_drain){host_release_notes();if(host_drain)return;}
     while (count++ < 64 && midi_get(&st,&a,&b)) {
         if (st == 0xF8u) {
+            unsigned was_external=ext_clock;
             sync_receive(AM_RX_STAMP);
+            if(was_external!=ext_clock)ui_dirty=1;
             if (sync_pending) {
                 queue_event(0xF5u,sync_pending,0);
                 sync_pending=0;
@@ -1097,6 +1147,7 @@ static void poll_notes(void)
         if ((st & 0xF0u) != 0xF0u) flush_local_off();
         unsigned type = st & 0xF0u;
         fm_received=1;fm_activity=fm1_ms;
+        if(host_track(type,a,b))continue;
         if(pr_midi(st,a,b))continue;
         if (type == 0xB0u && am_input(st & 15u,a,b)) continue;
         if (type == 0xB0u && a == 64) {
@@ -1107,7 +1158,7 @@ static void poll_notes(void)
             queue_event(type,a,b);
 
     }
-    if (ext_clock && fm1_ms-ext_stamp > 500u) { ext_clock=0; sync_count=0; }
+    if (ext_clock && fm1_ms-ext_stamp > 500u) { ext_clock=0; sync_count=0; ui_dirty=1; }
     if (sync_pending && fm1_ms-sync_armed_at>500u) sync_pending=0;
     /* The audio sequencer must not depend on the presence or speed
        of an external USB consumer. A real export overrun is TX-only. */
@@ -1115,7 +1166,7 @@ static void poll_notes(void)
         unsigned saved=fm1__lock();
         arp_lost=0; arp_r=arp_w;
 #ifdef FM_USB_NOTES
-        if (usb.config) mo_overflow=1;
+        if (AM_MUSIC_PORT) mo_overflow=1;
 #endif
         fm1__unlock(saved);
     }
@@ -1125,11 +1176,11 @@ static void poll_notes(void)
         ++arp_r;
 #ifdef FM_USB_NOTES
         /* midi_out_event drops offline data and recovers a full USB FIFO. */
-        if (!usb.config) continue;
+        if (!AM_MUSIC_PORT) continue;
 #else
         if (!midi_send_ready()) continue;
 #endif
-        midi_send(ev.status|out_ch(), ev.a, ev.b);
+        if(notes_out==2)route_note(ev.status,ev.a,ev.b);
     }
 }
 
@@ -1288,6 +1339,20 @@ static void confirm_save(void){
     storage_write(pr_save?SAVE_PRESET:SAVE_FAV);
 }
 
+static void host_toggle(void);
+static void host_release(void);
+static void host_close_clock(void){
+    if(!uh.on)return;
+    unsigned irq=fm1__lock();
+#if BOARD_SMK37
+    if(am_usb.run)uh_stop=1;
+    am_usb=(am_reader){0};
+#else
+    if(am_usb_sent)uh_stop=1;
+    am_usb_sent=am_usb_pending=0;
+#endif
+    fm1__unlock(irq);
+}
 static void turn(unsigned knob, int step, int edges)
 {
     if(page==PG_DIAG && knob==0){
@@ -1340,14 +1405,42 @@ static void turn(unsigned knob, int step, int edges)
         ui_dirty=1;return;
     }
     if (page == PG_GLOBAL) {
+        if(!step)return;
+        int dir=step>0?1:-1;
+        if(host_page){
+            if(!knob && (step>0)!=uh.want && uh.want==uh.on){
+                if(uh.on){route_release(1);host_close_clock();uh_closing=fm1_ms?fm1_ms:1u;}
+                host_toggle();
+            }
+            if(knob==1){
+                ignore_clock=step>0;
+                if(ignore_clock && uh.on){sync_pending=sync_count=ext_clock=0;}
+            }
+            if(knob==2){
+                ignore_notes=step<0;
+                if(ignore_notes && uh.on){host_drain=128;host_release_notes();}
+            }
+            if(knob==3){
+                unsigned dest=limitu((int)host_out+dir,3);
+                if(!(dest&2) && (host_out&2))route_release(1);
+                if(!(dest&1) && (host_out&1))host_close_clock();
+                host_out=dest;
+            }
+            if(knob==4)pad_level=step>0?100:0;
+            ui_dirty=1;return;
+        }
+        if(knob==3){
+            unsigned mode=limitu((int)notes_out+dir,2);
+            if(mode!=notes_out){route_release(0);notes_out=mode;}
+        }
         if (knob == 0) bpm = 40 + limitu((int)bpm-40+step,200);
         if (knob == 1 && step){am_send_clock=limitu((int)am_send_clock+(step>0?1:-1),2);message=0;}
         if (knob == 4){bronze=step>0;message=0;}
         if (knob == 2) {
             unsigned next = limitu((int)midi_ch+step,16);
-            if (next != midi_ch) { send_panic(); midi_ch = next; }
+            if (next != midi_ch) { route_release(0);host_release();queue_event(0xFFu,0,0);midi_ch=next; }
         }
-        if (knob == 3) pad_level = step>0 ? 100u : 0u;
+
         ui_dirty = 1;
         return;
     }
@@ -1453,6 +1546,7 @@ static void fx_button(unsigned pressed,unsigned released)
     }
 }
 
+#include "host94.h"
 static void panel_buttons(unsigned pressed, unsigned released)
 {
     unsigned held = fm1_in.buttons;
@@ -1485,7 +1579,7 @@ static void panel_buttons(unsigned pressed, unsigned released)
     }
     if (pressed & (1u<<BTN_ENV)) { enc_bank=0; goto_page(PG_ENV); }
     if (pressed & (1u<<BTN_LFO)) goto_page(page == PG_MOD1 ? PG_MOD2 : PG_MOD1);
-    if (pressed & (1u<<BTN_GLO)) goto_page(PG_GLOBAL);
+    if (pressed & (1u<<BTN_GLO)){host_page=page==PG_GLOBAL && !host_page;goto_page(PG_GLOBAL);}
     if (pressed & (1u<<BTN_SEQ)) show_steps();
     if (pressed & (1u<<BTN_ARP)) arp_button();
     if (pressed & (1u<<BTN_PLAY)) {
@@ -1641,6 +1735,12 @@ static void numeric(char *b, unsigned value)
     fmt_int(b,(int32_t)value);
 }
 
+/* Display only. Hide clock jitter and preserve the local tempo for fallback. */
+static void tempo_label(char *v){
+    if(ext_clock)memcpy(v,"EXT",4);
+    else numeric(v,bpm);
+}
+
 /* Performance overlay uses the footer only. Values are from panel state,
  * including pickup targets, never the unlatched physical position. */
 /* Foreground only. The audio callback already publishes cursor, hint and
@@ -1693,6 +1793,7 @@ static void seq_strip_draw(int y,unsigned state){
 /* Foreground only. SPI1 is shared. Do not switch pins during LCD DMA.
  * Measure actual service gaps AFTER waiting for the previous DMA. No
  * phase catch-up bursts: a delayed refresh starts a fresh interval. */
+#include "amber_octave_leds.h"
 static void panel_leds(unsigned elapsed_ms);
 static void panel_service(void)
 {
@@ -1866,11 +1967,14 @@ static void draw_top(void)
     char v[24];
     cv_begin(240,56,KC_BG);
     cv_label(14,8,APP_NAME,KC_ACCENT);
-    if(fx_dry)cv_label(119,8,"FX DRY",KC_ALERT);
-    else if(seq_strip_active()){
-        numeric(v,ext_clock?ext_bpm:bpm);
-        cv_label(151-lcd_text_width(v),8,v,KC_INK);
-        cv_label(158,8,ext_clock?"EXT":"BPM",KC_DIM);
+    if(fx_dry)cv_label(seq_strip_active() && ext_clock?115:119,8,"FX DRY",KC_ALERT);
+    if(seq_strip_active()){
+        if(ext_clock)cv_label(fx_dry?168:148,8,"EXT",KC_ACCENT);
+        else if(!fx_dry){
+            numeric(v,bpm);
+            cv_label(151-lcd_text_width(v),8,v,KC_INK);
+            cv_label(158,8,"BPM",KC_DIM);
+        }
     }
     cv_label(196,8,"FM-1",KC_DIM);
     cv_rect(14,30,212,1,KC_LINE);
@@ -1946,11 +2050,17 @@ static void draw_body(void){
             else cv_label(14,y+4,v,KC_DIM);
             stage_text(lcd_text_width(name)>120?45:51,y+4,name,2,2,focus?KC_BG:KC_INK);
         }
+    } else if (page==PG_GLOBAL && host_page) {
+        draw_value(0,"K1 USB HOST",host_label(),1);
+        draw_value(1,"K2 CLOCK IN",ignore_clock?"IGNORE":"AUTO",1);
+        draw_value(2,"K3 NOTES IN",ignore_notes?"OFF":"ON",1);
+        draw_value(3,"K4 HOST OUT",host_out==3?"ALL":host_out==2?"NOTES":host_out?"CLOCK":"OFF",1);
+        cv_label(14,105,"SEL STEP LED",KC_DIM);cv_label(184,105,pad_level?"ON":"OFF",KC_ACCENT);
     } else if (page == PG_GLOBAL) {
-        numeric(v,ext_clock?ext_bpm:bpm);draw_value(0,ext_clock?"EXT BPM":"K1  BPM",v,1);
-        draw_value(1,"K2 USB CLOCK",!am_send_clock?"OFF":ext_clock?"EXT HOLD":am_send_clock==2?"CLK+ST":"ARP+SEQ",1);
+        tempo_label(v);draw_value(0,"K1  BPM",v,1);
+        draw_value(1,"K2 USB CLOCK",uh.on&&!uh.out_mps?"HOST IN":!am_send_clock?"OFF":ext_clock?"EXT HOLD":am_send_clock==2?"CLK+ST":"ARP+SEQ",1);
         numeric(v,midi_ch);draw_value(2,"K3  MIDI",midi_ch?v:"OMNI",1);
-        draw_value(3,"K4  STEP LED",pad_level?"ON":"OFF",1);
+        draw_value(3,"K4 NOTES OUT",notes_name(),1);
         cv_label(14,103,"SEL THEME",KC_DIM);
         cv_label(225-lcd_text_width(bronze?"BRONZE":"CLASSIC"),103,bronze?"BRONZE":"CLASSIC",KC_ACCENT);
     } else if (page == PG_CAL) {
@@ -1973,7 +2083,7 @@ static void draw_body(void){
         numeric(v,invalid_samples); draw_value(3,"INVALID",v,1);
         }
         cv_label(133,104,dual_locked?"C1 STOP":load_guard==2u?"FX BYPASS":dual_live?"DUAL FX":shadow_stats[0]==1?"C1 TEST":shadow_stats[0]==2?"C1 OK":shadow_stats[0]?"C1 STOP":probe_result[0]==1?"C1 PASS":probe_result[0]?"C1 FAIL":"CAL >",(dual_locked || load_guard==2u)?KC_ALERT:KC_DIM);
-        cv_label(14,104,APP_VER,KC_DIM);
+        cv_label(14,104,diag_detail ? flash_label() : APP_VER,diag_detail && !flash_ok ? KC_ALERT : KC_DIM);
     } else if (page == PG_SAVE) {
         cv_label(14,4,pr_save?"K1 DEST  K4 BANK  SEL FAV":"K1 DEST   SEL PRESET",KC_DIM);
         stage_text(24,24,draft_name,2,3,KC_INK);
@@ -2066,7 +2176,7 @@ static void draw_footer(void){
             cv_label(185,38,"/4",KC_ACCENT);
         } else cv_label(14,38,lat?"SEL  LATCH ON":"SEL  LATCH OFF",KC_DIM);
     } else if (page == PG_GLOBAL) {
-        cv_label(14,38,"PLAY PREFS   SAVE BOOT",KC_DIM);
+        cv_label(14,38,host_page?"2/2 GLO BACK   PLAY SAVE":"1/2 GLO USB   PLAY SAVE",KC_DIM);
     }
     else if (page == PG_CAL) cv_label(14,38,learning?"SEL LEFT  SET ARC":"SEL LEARN  PLAY SAVE ARC",KC_DIM);
     else if (page == PG_DIAG) {
@@ -2090,9 +2200,9 @@ static void draw_footer(void){
     }
     else if (page == PG_SAVE) cv_label(14,38,replace_armed?"SAVE TO CANCEL":"K2 MOVE  K3 LETTER",KC_DIM);
     else {
-        numeric(v,ext_clock ? ext_bpm : bpm);
-        cv_label(14,38,ext_clock ? "EXT BPM" : "BPM",KC_DIM);
-        cv_label(84,38,v,KC_INK);
+        tempo_label(v);
+        cv_label(14,38,"BPM",KC_DIM);
+        cv_label(84,38,v,ext_clock?KC_ACCENT:KC_INK);
         if(page==PG_PLAY)cv_label(139,38,"HOME FAV",KC_DIM);
         else cv_label(156,38,enc_bank ? "KNOB A" : "KNOBS",KC_DIM);
     }
@@ -2121,8 +2231,7 @@ static void panel_leds(unsigned elapsed_ms)
 {
     (void)elapsed_ms;
     fm_background();
-    fm1_led_key(BTN_OCT_DOWN,local_octave<0);
-    fm1_led_key(BTN_OCT_UP,local_octave>0);
+    amber_octave_leds(local_octave);
     fm1_led_key(BTN_HOME,page==PG_PLAY);
     fm1_led_key(BTN_GLO,page>=PG_GLOBAL && page!=PG_SAVE);
     fm1_led_key(BTN_SAVE,page==PG_SAVE);
@@ -2197,7 +2306,7 @@ static void app_main(void)
     for (;;) {
         uint32_t released, pressed;
         input_paused = 1;
-        platform_poll();
+        platform_poll();if(uh.msg)host_notice();
         /* Only the foreground uses the shared ADC. Leave MASTER untouched. */
         if(fm1_ms-bat_at>=500u){
             bat_at=fm1_ms;

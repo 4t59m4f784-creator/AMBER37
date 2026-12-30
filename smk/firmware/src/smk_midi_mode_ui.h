@@ -13,13 +13,15 @@ static void mm_pedal_event(unsigned down){
  mm_touch(108,down?127:0);
 }
 static void mm_discard_midi(void){uint8_t s,a,b;while(midi_get(&s,&a,&b)){}}
+#include "amber_mod_cc.h"
+static am_mod_cc_t mm_mod_cc;
 static void mm_enter(void){
  if(mm_on)return;
  mm_mode_select=mm_mode_target=0;
 #ifdef OBV_WIRELESS_MIDI
  mm_radio_view=MM_RADIO_CLOSED;
 #endif
- controller_suspend();
+ controller_suspend();mm_mod_cc.hi=0;
  for(unsigned e=0;e<8;e++)fm1_enc_take(e);
 
  mm_edit=mm_settings=mm_pick=mm_reset_ask=0;mm_oct=0;mm_kbank=mm_fbank=mm_pbank=0;
@@ -84,7 +86,11 @@ static void mm_leds(void){
  for(unsigned b=0;b<18;b++)fm1_led_key(b,0);
  fm1_led_key(BTN_KNOB_BANK,mm_kbank);fm1_led_key(BTN_FADER_BANK,mm_fbank);
  fm1_led_key(BTN_GLO,mm_settings);fm1_led_key(BTN_EDIT,mm_edit);fm1_led_key(BTN_SAVE,mm_dirty&&((fm1_ms/350u)&1u));
+#ifdef KONSEQUENT_BOARD
+ amber_octave_leds(mm_oct);
+#else
  fm1_led_key(BTN_OCT_DOWN,mm_oct<0);fm1_led_key(BTN_OCT_UP,mm_oct>0);
+#endif
  for(unsigned b=0;b<13;b++)if(!mm_reserved(MM_BTN+b))fm1_led_key(MM_BUTTON[b],mm_toggle[MM_BTN+b]||((mm_buttons_prev>>MM_BUTTON[b])&1u));
 #ifdef OBV_WIRELESS_MIDI
  if(mm_radio_view){
@@ -220,6 +226,7 @@ static void mm_input(void){
  static unsigned panic_pair;
  if((cur&pair)==pair&&!panic_pair){mm_safety();smk_pedal.blocked=1;smk_pedal.down=0;mm_status="MIDI PANIC";panic_pair=1;}
  if(panic_pair){b&=~pair;rel&=~pair;if(!(cur&pair))panic_pair=0;}
+ if(mode_oct(&b,rel)){mm_leave();return;}
  mm_buttons_blocked&=cur;b&=~mm_buttons_blocked;rel&=~mm_buttons_blocked;
 #ifdef OBV_WIRELESS_MIDI
  if((b>>BTN_HOME&1u)&&!mm_settings&&!mm_edit&&!mm_reset_ask) {
@@ -309,8 +316,7 @@ static void mm_input(void){
 static void mm_wheels_poll(void){
  if(fm1_in.frames<300u)return;
  int bend=clampi(smk_pw_bend(&smk_pitch_calibration,fm1_in.wheel[0],fm1_ms)+8192,0,16383);
- static int lo=485,hi=615;int raw=fm1_in.wheel[1];if(raw<lo)lo=raw;if(raw>hi)hi=raw;
- int mod=clampi((hi-raw-12)*127/(hi-lo-12>1?hi-lo-12:1),0,127);
+ int mod=am_mod_step(&mm_mod_cc,*(volatile int32_t *)&smk_wheel_q[1],fm1_ms);
  int value[2]={bend,mod};
  for(unsigned w=0;w<2;w++){
   if(mm_edit&&mm_wheel_prev[w]<0){mm_wheel_prev[w]=value[w];continue;}

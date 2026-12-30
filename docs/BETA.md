@@ -1,4 +1,15 @@
-# Beta 3 · Validação e recuperação
+# Beta 4 · Validação e recuperação
+
+Faça backup antes. Para atualizar a Beta 1, 2 ou 3, prefira o instalador web. No M-Flasher use apenas **MFLASHER-UPDATE** do modelo correto. Um UPDATE do instalador web usado no M-Flasher pode apagar os bancos. **FACTORY** apaga os dados e serve somente para primeira instalação com SMK V016 ou FM-1 V015. Desligue o USB Host para usar a Librarian ou o instalador.
+
+- SMK-37 Pro R99 e FM-1 F30 passaram pela bancada física via USB. Nos dois aparelhos, a conferência depois da atualização encontrou as mesmas 128 posições e os mesmos oito favoritos do backup. O teste de recepção acompanhou 120, 160 e 80 BPM e o retorno ao tempo local. A R99 Elite teve validação por software nesta rodada.
+- Os executáveis aprovados ocupam 244.604 de 245.760 bytes em cada SMK e 200.172 de 466.944 bytes no FM-1. A versão de primeira instalação e a atualização usam a mesma aplicação por modelo.
+- Os ensaios de software cobriram primeira instalação e atualização das Betas 1, 2 e 3, escrita interrompida, integridade dos bancos e favoritos nos SMK e regiões protegidas no FM-1. A nova identificação de flash do FM-1 foi verificada em software. A compatibilidade com periféricos USB depende da classe, da velocidade e da alimentação.
+- Se a gravação for interrompida, preserve a alimentação, o log e o perfil do navegador. Retome pelo mesmo instalador com o mesmo instrumento. Não use FACTORY para tentar recuperar timbres. Em caso de erro de flash, anote a mensagem e a identificação do dispositivo antes de tentar de novo.
+
+**FM-1** · Se o FM-1 já mostra FLASH UNAVAILABLE, a versão anterior pode bloquear a atualização USB. Não use FACTORY para tentar corrigir o erro. Anote a versão e a mensagem e procure suporte.
+
+## Histórico da Beta 3
 
 A comunidade testou o Amber 37 no SMK-37 Elite e confirmou o funcionamento do modelo. Os resultados quantitativos abaixo são simulações da R93 e da F26. A precisão da leitura de bateria, o tempo de resposta em USB e o consumo de CPU destas compilações ainda precisam de medição física.
 
@@ -58,7 +69,7 @@ Nas simulações em computador, cada imagem SMK foi confrontada com os dados de 
 5. No SMK, conferir a alternância para controlador, os mapas, MIDI por USB, Bluetooth e Wi-Fi e o retorno à síntese. Registrar falhas com o modelo do [relato de teste](../.github/ISSUE_TEMPLATE/beta.md).
 6. Revisar permissões de mídia, licenças, identificações, hashes e as limitações conhecidas antes de decidir sobre a publicação.
 
-## Atualização manual da Beta 1 ou 2
+## Atualização manual da Beta 1, 2 ou 3
 
 O M-Flasher pode indicar uma mudança no mapa de memória porque o arquivo termina antes dos bancos. Se tiver dúvida, cancele e use o instalador web. Os novos pacotes foram validados em simulação com o código do M-Flasher, sem gravação física. Se você já perdeu timbres, preserve o backup anterior em **Backups**. Reinstalar não recupera dados apagados.
 
@@ -66,5 +77,5 @@ O M-Flasher pode indicar uma mudança no mapa de memória porque o arquivo termi
 
 - Os UPDATE originais são consumidos pelo instalador web. O carregador do Amber ignora o preenchimento após o programa. O M-Flasher copia a imagem diretamente, inclusive esse preenchimento. Use somente os pacotes específicos da pasta [mflasher](../web/downloads/mflasher/).
 - A imagem manual termina em 0x41000 no SMK e 0x78000 no FM-1 (limites exclusivos). O descritor PRCT acompanha o tamanho. A área de boot é preservada pelo M-Flasher. Aplicativo, DSP e dados de configuração do aplicativo são idênticos aos do instalador web.
-- Para reproduzir, execute `python3 -B tools/mflasher.py` na raiz e confira os hashes em `web/downloads/mflasher/SHA256SUMS`. O script exige as entradas exatas da Beta 3.
-- Em laboratório, testamos as rotinas de planejamento [0.12.1](https://github.com/jvitkauskas/m-flasher/blob/v0.12.1/src/ops.rs#L360-L404) e [0.13.0](https://github.com/jvitkauskas/m-flasher/blob/v0.13.0/src/ops.rs#L406-L528) em Rust e JavaScript. As simulações combinaram imagens das Betas 1 e 2 com setores de teste nos três modelos, além de cópias reais da Beta 3 no Pro e no FM-1. Todos os planos mantiveram intactas as áreas externas à janela do programa. O Elite foi simulado. Os testes não validam a gravação, a reinicialização nem falhas de energia em hardware.
+- Para reproduzir, execute `python3 -B tools/mflasher.py` na raiz e confira os hashes em `web/downloads/mflasher/SHA256SUMS`. O script exige as entradas exatas da Beta 4.
+- Na Beta 3, testamos as rotinas de planejamento [0.12.1](https://github.com/jvitkauskas/m-flasher/blob/v0.12.1/src/ops.rs#L360-L404) e [0.13.0](https://github.com/jvitkauskas/m-flasher/blob/v0.13.0/src/ops.rs#L406-L528) em Rust e JavaScript. As simulações combinaram imagens das Betas 1 e 2 com setores de teste nos três modelos, além de cópias reais da Beta 3 no Pro e no FM-1. Todos os planos mantiveram intactas as áreas externas à janela do programa. O Elite foi simulado. Os testes não validam a gravação, a reinicialização nem falhas de energia em hardware.

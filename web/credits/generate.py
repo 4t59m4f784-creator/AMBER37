@@ -9,7 +9,7 @@ import re
 HERE = Path(__file__).resolve().parent
 WEB = HERE.parent
 PUBLIC_BASE = 'https://4t59m4f784-creator.github.io/AMBER37/'
-SOURCE_URL = 'https://github.com/4t59m4f784-creator/AMBER37/tree/beta-3'
+SOURCE_URL = 'https://github.com/4t59m4f784-creator/AMBER37/tree/beta-4'
 for url in (PUBLIC_BASE, SOURCE_URL):
     if url and (urlsplit(url).scheme != 'https' or not urlsplit(url).netloc):
         raise ValueError(url)
@@ -68,6 +68,7 @@ def shared():
         ('Felucca + felucca-bsp','Leo Kuroshita / Hügelton Instruments '+team,t('Suporte ao hardware e drivers de rádio dos SMK.','Hardware support and SMK radio drivers.','Soporte de hardware y controladores de radio de los SMK.')),
         ('GenkiGenki','M. Geisler '+team,t('Suporte ao SMK-37 e adaptações do leitor de pacotes e do protocolo MIDI de Leo Kuroshita.','SMK-37 support and adaptations of Leo Kuroshita’s package reader and MIDI protocol.','Soporte para SMK-37 y adaptaciones del lector de paquetes y del protocolo MIDI de Leo Kuroshita.'))]),
       (t('Conectividade e infraestrutura','Connectivity and infrastructure','Conectividad e infraestructura'),[
+        ('Melodee','Adrien Tibi / Kerem Kilic',t('Entrada e saída USB MIDI Host via felucca-bsp.','USB MIDI Host input and output via felucca-bsp.','Entrada y salida USB MIDI Host a través de felucca-bsp.')),
         ('fm1-base','Charles Vestal '+team,t('Rádio no modo controlador dos SMK e referência para os níveis da bateria do FM-1.','Radio stacks for SMK controller mode and reference thresholds for the FM-1 battery meter.','Radio para el modo controlador de los SMK y referencia para los niveles de batería del FM-1.')),
         ('Optimist','Henri David',t('Base do Bluetooth MIDI e do Wi-Fi dos SMK.','Foundation for Bluetooth MIDI and Wi-Fi on the SMK models.','Base del Bluetooth MIDI y del Wi-Fi de los SMK.')),
         ('SLOOP','isod89 '+team,t('Infraestrutura herdada de USB e atualização.','Inherited USB and update infrastructure.','Infraestructura heredada de USB y actualización.'))])]
@@ -177,13 +178,18 @@ def detailed():
         'The build uses external pi32v2 tools. Packaging uses SDK components from Zhuhai JieLi Technology. The BSP notices also document the origin of M-VAVE radio tables ('+project('fm1_open')+'). Display glyphs come from ter-u16n.bdf, repacked for Amber.',
         'La compilación usa las herramientas externas pi32v2. Los paquetes usan componentes del SDK de Zhuhai JieLi Technology. Los avisos del BSP también documentan el origen de las tablas de radio de M-VAVE ('+project('fm1_open')+'). Los glifos de pantalla proceden de ter-u16n.bdf, reempaquetados para Amber.'),
         'Apache-2.0 · SDK AC79 / SIL OFL 1.1 · Terminus'))
+    text.append(row(project('Melodee')+' · Adrien Tibi / Recursive Field Instruments · Kerem Kilic / Ellic Studio',t(
+        'USB MIDI Host nos dois instrumentos, adaptado do felucca-bsp. Adrien desenvolveu a enumeração e a entrada, Kerem trabalhou na saída e recuperação. A camada física inclui código de Leo Kuroshita. As revisões estão no NOTICE.',
+        'USB MIDI Host on both instruments, adapted from felucca-bsp. Adrien developed enumeration and input. Kerem contributed output and recovery. The physical layer includes code by Leo Kuroshita. See NOTICE for revisions.',
+        'USB MIDI Host en ambos instrumentos, adaptado de felucca-bsp. Adrien desarrolló la enumeración y la entrada. Kerem contribuyó a la salida y la recuperación. La capa física incluye código de Leo Kuroshita. Las revisiones figuran en NOTICE.'),
+        'MPL-2.0 · usb_host.c, usb_host_desc.h, host_phy.h'))
     text.append(row(t('Antecedentes e escopo','Background and scope','Antecedentes y alcance'),t(
-        'Os avisos preservam também a história de outros firmwares. O suporte USB de Kerem Kilic e Adrien Tibi no BSP e o instalador de Chris Farrell (@seajaysec) em ',
-        'The notices also preserve the history of other firmware projects. The BSP USB work by Kerem Kilic and Adrien Tibi and the installer by Chris Farrell (@seajaysec) in ',
-        'Los avisos conservan también la historia de otros firmwares. El soporte USB de Kerem Kilic y Adrien Tibi en el BSP y el instalador de Chris Farrell (@seajaysec) en ')+project('fm-static')+t(
-        ' fazem parte dessa história. Nesta beta, o USB vem da plataforma Felucca e o instalador deriva de smk37. Preservamos o aviso BSD de Kenneth MacKay para ',
-        ' are part of that history. In this beta, USB comes from the Felucca platform and the installer derives from smk37. We retain Kenneth MacKay’s BSD notice for ',
-        ' forman parte de esa historia. En esta beta, el USB procede de la plataforma Felucca y el instalador deriva de smk37. Conservamos el aviso BSD de Kenneth MacKay para ')+project('micro-ecc')+t(
+        'Os avisos preservam também a história de outros firmwares. O instalador de Chris Farrell (@seajaysec) em ',
+        'The notices also preserve the history of other firmware projects. The installer by Chris Farrell (@seajaysec) in ',
+        'Los avisos conservan también la historia de otros firmwares. El instalador de Chris Farrell (@seajaysec) en ')+project('fm-static')+t(
+        ' faz parte dessa história. Nesta beta, o USB Device vem da plataforma Felucca e o instalador deriva de smk37. Preservamos o aviso BSD de Kenneth MacKay para ',
+        ' is part of that history. In this beta, USB Device comes from the Felucca platform and the installer derives from smk37. We retain Kenneth MacKay’s BSD notice for ',
+        ' forma parte de esa historia. En esta beta, USB Device procede de la plataforma Felucca y el instalador deriva de smk37. Conservamos el aviso BSD de Kenneth MacKay para ')+project('micro-ecc')+t(
         ' por constar nos avisos do fm1-base. A configuração MIDI não habilita o áudio Bluetooth clássico.',
         ' as included in the fm1-base notices. The MIDI configuration does not enable classic Bluetooth audio.',
         ' por figurar en los avisos de fm1-base. La configuración MIDI no activa el audio Bluetooth clásico.')))
@@ -199,7 +205,7 @@ def documents():
       ('GPL-3.0-only','LICENSE'),('MPL-2.0','LICENSE-MPL-2.0'),
       ('Apache-2.0','fm1-base-LICENSES-Apache-2.0'),('SIL OFL 1.1 · Terminus','Terminus-LICENSE'),
       ('BSD-2-Clause · micro-ecc','fm1-base-LICENSES-BSD-2-Clause-micro-ecc'),
-      ('Amber 37',['CREDITS','LICENSING']),('KONSEQUENT DSP LAB',['lab-credits','lab-licensing']),
+      ('Amber 37',['CREDITS','LICENSING','USB-Host-NOTICE']),('KONSEQUENT DSP LAB',['lab-credits','lab-licensing']),
       ('SMKSYNTH',['SMKSYNTH-CREDITS','SMKSYNTH-LICENSING']),
       ('fm1-base',['fm1-base-CREDITS','fm1-base-LICENSING','fm1-base-NOTICE']),
       ('felucca-bsp',['fm1-base-bsp-LICENSING','fm1-base-bsp-NOTICE'])]
@@ -233,12 +239,12 @@ def metadata(section=''):
 
 def details_page(main):
     statement=main.split('<!-- /credit-nav -->')[-1].split('</div></footer>')[0].strip()
-    summary=t('Autoria, fontes e licenças do Amber 37 Beta 3.','Contributors, sources and licenses for Amber 37 Beta 3.','Autoría, fuentes y licencias de Amber 37 Beta 3.')
+    summary=t('Autoria, fontes e licenças do Amber 37 Beta 4.','Contributors, sources and licenses for Amber 37 Beta 4.','Autoría, fuentes y licencias de Amber 37 Beta 4.')
     policy=t('O conjunto do firmware e as ferramentas GPL seguem a GPL-3.0-only. Cada arquivo conserva sua licença e seus avisos. Os timbres, favoritos, gravações, imagens e a marca são materiais distintos do código. Esta página não altera suas condições de uso. Os documentos abaixo preservam os textos originais.',
              'The combined firmware and GPL tools are licensed under GPL-3.0-only. Individual files retain their licenses and notices. Presets, favorites, recordings, images and branding are separate from the code. This page does not change their terms of use. The documents below preserve the original texts.',
              'El firmware en su conjunto y las herramientas GPL se distribuyen bajo GPL-3.0-only. Cada archivo conserva su licencia y sus avisos. Sonidos, favoritos, grabaciones, imágenes y marca son materiales distintos del código. Esta página no modifica sus condiciones de uso. Los documentos conservan los textos originales.')
     alt=main.split('property="og:image:alt" content="')[1].split('"')[0]
-    status=link(SOURCE_URL,source+' · Beta 3') if SOURCE_URL else t(
+    status=link(SOURCE_URL,source+' · Beta 4') if SOURCE_URL else t(
         'O repositório AMBER37 é privado. O código-fonte correspondente aos três pacotes FACTORY ainda não está disponível ao público.',
         'The AMBER37 repository is private. Corresponding source for the three FACTORY packages is not yet publicly available.',
         'El repositorio AMBER37 es privado. El código fuente correspondiente a los tres paquetes FACTORY aún no está disponible para el público.')
@@ -259,12 +265,12 @@ def details_page(main):
 </head><body class="ledger">
 <header class="page"><a class="brand" href="../{page}"><img src="../assets/amber37.svg" alt="Amber 37"></a>
 <nav class="langs" aria-label="{t('Idioma','Language','Idioma')}">{switch}</nav></header>
-<main class="page"><div class="cap"><i class="bands"></i> Amber 37 / Beta 3</div>
+<main class="page"><div class="cap"><i class="bands"></i> Amber 37 / Beta 4</div>
 <h1>{full}</h1>{credits_nav('')}
 <div class="entries">{detailed()}</div>
 <section id="licencas"><h2>{licenses}</h2><p>{policy}</p><ul>{documents()}</ul></section>
 <section id="codigo"><h2>{source}</h2><p>{status}</p>
-<p>Beta 3 · SMK-37 Pro / Elite R93 · FM-1 F26<br><code>AMBER37 · R93 / F26 · 19867 / 19868</code></p></section>
+<p>Beta 4 · SMK-37 Pro / Elite R99 · FM-1 F30<br><code>AMBER37 · R99 / F30 · 19877 / 19878</code></p></section>
 {back}</main>
 <footer class="page"><div class="credits">{credits_nav('')}{statement}</div></footer>
 <script src="language.js"></script></body></html>
@@ -302,7 +308,7 @@ p.write_text(replace_block(p.read_text(),'credit-nav','\n'.join(installer)))
 
 # Link previews are fetched without JavaScript. Keep shared tool URLs language-neutral.
 for route,title in {
-    'install/':'Amber 37 · Beta 3 · Web Installer',
+    'install/':'Amber 37 · Beta 4 · Web Installer',
     'manual/':'Amber 37 · Manual',
     'manual/midi.html':'Amber 37 · Mapa MIDI',
     'manual/midi-en.html':'Amber 37 · MIDI chart',

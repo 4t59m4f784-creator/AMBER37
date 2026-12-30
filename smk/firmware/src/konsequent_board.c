@@ -9,6 +9,7 @@ static int lab_route(void);
 static volatile unsigned smk_controller_active;
 #define SMK_CONTROLLER_ACTIVE smk_controller_active
 #endif
+#define AMBER_USB_INPUT 1
 #include "platform.c"
 #include "konsequent/konsequent.h"
 #include "konsequent/presets.h"
@@ -27,7 +28,7 @@ static volatile unsigned smk_controller_active;
 #include "amber_program.h"
 enum { PG_PLAY, PG_OSC, PG_MIX, PG_FILTER, PG_ENV, PG_MOD1, PG_MOD2, PG_VOICE, PG_PRESET,
        PG_CHORUS, PG_DELAY, PG_REVERB, PG_ARP, PG_GLOBAL, PG_DIAG, PG_SAVE, PG_CAL, PG_COUNT };
-static unsigned bronze;
+static unsigned bronze,host_page,ui_valid;
 enum { CL_BG=KC_BG, CL_INK=KC_INK, CL_DIM=KC_DIM, CL_LINE=KC_LINE, CL_ACCENT=KC_ACCENT, CL_ALERT=KC_ALERT };
 #undef KC_BG
 #define KC_BG (bronze?0x10a2u:CL_BG)
@@ -866,9 +867,17 @@ static unsigned saved_arc(const storage_t *s)
         ? v+12u : ARC_DEFAULT;
 }
 static int valid_clock(unsigned v){
-    return (v&0x88u)==0x88u && (v&0xe0u)!=0xa0u && (v&3u)!=3u && storage.clock_check==(v^255u);
+    return (v&0x88u)==0x88u && (v&0xe0u)!=0xa0u && (v&3u)!=3u && ((storage.clock_check^(v^255u))==0 || ((storage.clock_check^(v^255u))&0xc0)==0x40);
 }
 static const char *route_name(void){return am_dest==2?"BOTH":am_dest?"USB":"TRS";}
+static unsigned route_pref(void){
+    return 0x40u|notes_out|(host_out<<2)|(ignore_clock<<4)|(ignore_notes<<5);
+}
+static void restore_route(unsigned r){
+    if((r&0xc0)!=0x40 || (r&3)==3)r=2;
+    notes_out=r&3;host_out=(r>>2)&3;ignore_clock=(r>>4)&1;ignore_notes=(r>>5)&1;
+}
+static const char *notes_name(void){return !notes_out?"OFF":notes_out==1?"KEYS":"KEYS+SEQ";}
 static void storage_read(void)
 {
     pr_scan();
@@ -891,6 +900,9 @@ static void storage_read(void)
     unsigned opts=storage.clock_opts;
     /* R92 used 0xc8. Keep its tag as TRS and encode the other routes
        in the tag itself. Do not change the record size or CRC span. */
+    /* Legacy complement means KEYS+SEQ with Host OUT disabled. Settings,
+       including the new tagged bits, remain covered by the sector CRC. */
+    restore_route(valid_clock(opts)?storage.clock_check^opts^255u:0);
     if(!valid_clock(opts))opts=0xc8u;
     am_dest=(opts^0xc8u)>>5;
     bronze=(opts>>4)&1u;send_clock=opts&3u;send_st=(opts>>2)&1u;
@@ -928,9 +940,10 @@ enum { SAVE_FAV, SAVE_BOOT, SAVE_ARC, SAVE_PRESET, SAVE_THEME };
 static void storage_write(unsigned mode)
 {
     unsigned boot=mode==SAVE_BOOT, arc=mode==SAVE_ARC,theme=mode==SAVE_THEME;
-    unsigned saved=storage.clock_opts;
-    if(!valid_clock(saved))saved=0xc8u;
-    if(theme && ((saved>>4)&1)==bronze){say("THEME UNCHANGED");return;}
+    unsigned opts=(0xc8u^(am_dest<<5))|send_clock|(send_st<<2)|(bronze<<4);
+    unsigned guard=opts^255u^route_pref();
+    if(theme && storage.clock_opts==opts && storage.clock_check==guard &&
+       storage.midi==midi_ch && storage.pad_level==pad_level){say("PREFS SAVED");return;}
     unsigned arc_value=page==PG_CAL?arc_edit:travel;
     if (arc && learning) { say("K5 LEFT  SET ARC"); return; }
     if (arc && arc_value==saved_arc(&storage)) { say("ARC UNCHANGED"); return; }
@@ -956,14 +969,15 @@ static void storage_write(unsigned mode)
     next_state=storage;
     pending_songs=songs;
     if(!arc && !theme) song_pack(&pending_songs.slot[boot?8u:save_slot],engine);
-    if(theme){
-        next_state.clock_opts=(saved&0xefu)|(bronze<<4);
-        next_state.clock_check=next_state.clock_opts^255u;
-    }else if (arc) {
+    if(boot || theme){
+        next_state.clock_opts=opts;next_state.clock_check=guard;
+        next_state.midi=midi_ch;next_state.pad_level=pad_level;
+    }
+    if(arc) {
         next_state.boot.arc_byte=(uint8_t)(arc_value-12u);
         next_state.favorites[0].arc_byte=0xA7;
         next_state.favorites[1].arc_byte=next_state.boot.arc_byte^255u;
-    } else {
+    } else if(!theme) {
     if (boot) { pack_sound(&next_state.boot); next_state.have_boot = 1; }
     else {
         pack_sound(&next_state.favorites[save_slot]);
@@ -974,16 +988,12 @@ static void storage_write(unsigned mode)
     next_state.bpm = (uint8_t)bpm;
     next_state.midi = (uint8_t)midi_ch;
     next_state.pad_level = (uint8_t)pad_level;
-    if(boot){
-        next_state.clock_opts=(0xc8u^(am_dest<<5))|send_clock|(send_st<<2)|(bronze<<4);
-        next_state.clock_check=next_state.clock_opts^255u;
-    }
     }
     next_state.serial++;
     int err = song_commit(at,&next_state,&pending_songs);
     if (!err) { storage = next_state; songs=pending_songs; save_side = next; if(!arc && !theme)active_recall=recall_song=boot?8u:save_slot; }
     save_mute = 0;
-    if(theme){say(err?"SAVE FAILED":"THEME SAVED");return;}
+    if(theme){say(err?"SAVE FAILED":"PREFS SAVED");return;}
     if (arc) { if(!err)travel=arc_value; say(err ? "SAVE FAILED" : "ARC SAVED"); return; }
     if (!err && !boot) { pr_current=PR_NONE; favorite = save_slot; copy_name(panel.name, draft_name); clean_edit(); }
     goto_page(boot ? PG_GLOBAL : PG_PLAY);
@@ -1011,8 +1021,31 @@ static void send_local_wheels(void)
 
 /* Local keybed only. Pending release is flushed before external events. */
 static unsigned pending_off, pending_start;
+#include "host_notes.h"
+/* Only locally generated notes enter this ledger, never received notes. */
+static uint8_t route_notes[128];
+static void route_note(unsigned st,unsigned n,unsigned v){
+    route_notes[n&127]=(st==0x90 && v);
+    midi_send(st|out_ch(),n,v);
+}
+static void route_release(unsigned host_only){
+    if(host_only && !host_music_enabled())return;
+    unsigned ch=out_ch();
+    for(unsigned n=0;n<129;n++){
+        if(n<128 && !route_notes[n])continue;
+        unsigned a=n<128?n:64,st=(n<128?0x80:0xb0)|ch;
+        if(host_only)midi_out_event((st>>4)|(st<<8)|(a<<16));
+        else midi_send(st,a,0);
+    }
+    if(!host_only){
+        memset(route_notes,0,sizeof route_notes);
+        memset(local_sent,0,sizeof local_sent);
+        arp_r=arp_w;
+    }
+}
 static void send_panic(void)
 {
+    memset(host_note,0,sizeof host_note);
     pending_off = 0;
     recover_epoch++;
     quality = Q_ECO;
@@ -1071,7 +1104,8 @@ static void poll_notes(void)
         local_key[key] = (uint8_t)(vel ? note : 0);
         unsigned st = vel ? 0x90u : 0x80u;
         if (pending_off && (!vel || pending_off == note+1u)) flush_local_off();
-        if (!vel && panel.p[P_AR_PATTERN]!=AP_REC && panel.p[P_AR_ON] <= .5f &&
+        if (!vel && host_note[note]) { /* still held on the USB controller */ }
+        else if (!vel && panel.p[P_AR_PATTERN]!=AP_REC && panel.p[P_AR_ON] <= .5f &&
             panel.p[P_DUO] <= .5f && panel.p[EA(E_MULTI)] <= .5f &&
             panel.p[EF(E_MULTI)] <= .5f && !physical_pedal && !incoming_pedal &&
             contact_pending(key)) {
@@ -1082,19 +1116,22 @@ static void poll_notes(void)
             if (vel) flush_local_off();
         }
         if (vel) {
-            local_sent[key] = panel.p[P_AR_ON] < 0.5f || panel.p[P_AR_PATTERN] == AP_REC;
-            if (local_sent[key]) midi_send(st | out_ch(), note, vel);
+            local_sent[key] = notes_out && (notes_out==1 || panel.p[P_AR_ON] < 0.5f || panel.p[P_AR_PATTERN] == AP_REC);
+            if (local_sent[key]) route_note(st,note,vel);
         } else if (local_sent[key]) {
-            midi_send(st | out_ch(), note, 0);
+            route_note(st,note,0);
             local_sent[key] = 0;
         }
     }
     uint8_t st,a,b;
     unsigned count = 0;
+    if(host_drain){host_release_notes();if(host_drain)return;}
     while (count++ < 64 && midi_get(&st,&a,&b)) {
         if (st == 0xF8u) {
             trs_stamp=fm1_ms;trs_external=1;
+            unsigned was_external=ext_clock;
             sync_receive(AM_RX_STAMP);
+            if(was_external!=ext_clock)ui_dirty=1;
             if (sync_pending) {
                 queue_event(0xF5u,sync_pending,0);
                 sync_pending=0;
@@ -1108,6 +1145,7 @@ static void poll_notes(void)
         a &= 127u; b &= 127u;
         if ((st & 0xF0u) != 0xF0u) flush_local_off();
         unsigned type = st & 0xF0u;
+        if(host_track(type,a,b))continue;
         if(pr_midi(st,a,b))continue;
         if (type == 0xB0u && am_input(st & 15u,a,b)) continue;
         if (type == 0xB0u && a == 64) {
@@ -1119,12 +1157,12 @@ static void poll_notes(void)
 
     }
     if (trs_external && fm1_ms-trs_stamp>500u) trs_external=0;
-    if (ext_clock && fm1_ms-ext_stamp > 500u) { ext_clock=0; sync_count=0; }
+    if (ext_clock && fm1_ms-ext_stamp > 500u) { ext_clock=0; sync_count=0; ui_dirty=1; }
     if (sync_pending && fm1_ms-sync_armed_at>500u) sync_pending=0;
     if (arp_lost) { arp_lost = 0; send_panic(); }
     while (arp_r != arp_w && midi_send_ready()) {
         event_t ev = arp_out[arp_r++ % KQH];
-        midi_send(ev.status|out_ch(), ev.a, ev.b);
+        if(notes_out==2)route_note(ev.status,ev.a,ev.b);
     }
 }
 
@@ -1360,6 +1398,20 @@ static void confirm_save(void){
     storage_write(SAVE_PRESET);
 }
 
+static void host_toggle(void);
+static void host_release(void);
+static void host_close_clock(void){
+    if(!uh.on)return;
+    unsigned irq=fm1__lock();
+#if BOARD_SMK37
+    if(am_usb.run)uh_stop=1;
+    am_usb=(am_reader){0};
+#else
+    if(am_usb_sent)uh_stop=1;
+    am_usb_sent=am_usb_pending=0;
+#endif
+    fm1__unlock(irq);
+}
 static void turn(unsigned knob, int step, int edges)
 {
     if(page==PG_SAVE && !pr_save)return;
@@ -1413,13 +1465,41 @@ static void turn(unsigned knob, int step, int edges)
         ui_dirty=1;return;
     }
     if (page == PG_GLOBAL) {
-        if(knob==1 && step){bronze=step>0;message=0;}
+        if(!step)return;
+        int dir=step>0?1:-1;
+        if(host_page){
+            if(!knob && (step>0)!=uh.want && uh.want==uh.on){
+                if(uh.on){route_release(1);host_close_clock();uh_closing=fm1_ms?fm1_ms:1u;}
+                host_toggle();
+            }
+            if(knob==1){
+                ignore_clock=step>0;
+                if(ignore_clock && uh.on){sync_pending=sync_count=ext_clock=0;trs_external=0;}
+            }
+            if(knob==2){
+                ignore_notes=step<0;
+                if(ignore_notes && uh.on){host_drain=128;host_release_notes();}
+            }
+            if(knob==3){
+                unsigned dest=limitu((int)host_out+dir,3);
+                if(!(dest&2) && (host_out&2))route_release(1);
+                if(!(dest&1) && (host_out&1))host_close_clock();
+                host_out=dest;
+            }
+            if(knob==4)pad_level=limitu((int)pad_level+step*3,100);
+            ui_dirty=1;return;
+        }
+        if(knob==3){
+            unsigned mode=limitu((int)notes_out+dir,2);
+            if(mode!=notes_out){route_release(0);notes_out=mode;}
+        }
         if (knob == 0) bpm = 40 + limitu((int)bpm-40+step,200);
+        if (knob == 1) { bronze=step>0; message=0; }
         if (knob == 2) {
             unsigned next = limitu((int)midi_ch+step,16);
-            if (next != midi_ch) { send_panic(); midi_ch = next; }
+            if (next != midi_ch) { route_release(0);host_release();queue_event(0xFFu,0,0);midi_ch=next; }
         }
-        if (knob == 3) pad_level = limitu((int)pad_level+step*3,100);
+
         if (knob == 4) send_clock=limitu((int)send_clock+(step>0)-(step<0),2);
         if (knob == 5) send_st=limitu((int)send_st+step,1);
         if (knob == 6) am_dest=limitu((int)am_dest+(step>0)-(step<0),2);
@@ -1546,6 +1626,7 @@ static void play_next(int inc){
     }
     message=0;card_on=1;card_at=fm1_ms;xp_notice=0;
 }
+#include "host94.h"
 static void panel_buttons(unsigned pressed, unsigned released)
 {
     unsigned held = fm1_in.buttons;
@@ -1576,7 +1657,7 @@ static void panel_buttons(unsigned pressed, unsigned released)
     if (pressed & (1u<<BTN_EDIT)) goto_page(PG_OSC);
     if (pressed & (1u<<BTN_ENV)) { enc_bank=0; goto_page(PG_ENV); }
     if (pressed & (1u<<BTN_LFO)) goto_page(page == PG_MOD1 ? PG_MOD2 : PG_MOD1);
-    if (pressed & (1u<<BTN_GLO)) goto_page(PG_GLOBAL);
+    if (pressed & (1u<<BTN_GLO)){host_page=page==PG_GLOBAL && !host_page;goto_page(PG_GLOBAL);ui_valid=0;}
     if (pressed & (1u<<BTN_SEQ)) show_steps();
     if (pressed & (1u<<BTN_ARP)) arp_button();
     if (pressed & (1u<<BTN_PLAY)) {
@@ -1626,7 +1707,10 @@ static void panel_buttons(unsigned pressed, unsigned released)
         if(fm1_ms-sel_at>=800u){factory_load(0);goto_page(PG_PLAY);say("INIT");}
         else if(released&(1u<<BTN_SEL))goto_page(PG_PLAY);
     }
-    if (pressed & (1u<<BTN_KNOB_BANK)) { enc_bank ^= 1u; ui_dirty = 1; }
+    if (pressed & (1u<<BTN_KNOB_BANK)) {
+        if(page==PG_GLOBAL)return;
+        enc_bank ^= 1u; ui_dirty = 1;
+    }
     if (pressed & (1u<<BTN_FADER_BANK)) {
         perf_active=0;bank = (bank+1u)%4u;
         memset(pickup,0,sizeof pickup);
@@ -1777,6 +1861,12 @@ static void numeric(char *b, unsigned value)
     fmt_int(b,(int32_t)value);
 }
 
+/* Display only. Hide clock jitter and preserve the local tempo for fallback. */
+static void tempo_label(char *v){
+    if(ext_clock)memcpy(v,"EXT",4);
+    else numeric(v,bpm);
+}
+
 /* Performance overlay uses the footer only. Values are from panel state,
  * including pickup targets, never the unlatched physical position. */
 /* Foreground only. The audio callback already publishes cursor, hint and
@@ -1829,6 +1919,7 @@ static void seq_strip_draw(int y,unsigned state){
 /* Foreground only. SPI1 is shared. Do not switch pins during LCD DMA.
  * Measure actual service gaps AFTER waiting for the previous DMA. No
  * phase catch-up bursts: a delayed refresh starts a fresh interval. */
+#include "amber_octave_leds.h"
 static void panel_leds(unsigned elapsed_ms);
 static void panel_service(void)
 {
@@ -2017,7 +2108,7 @@ static void stage_text(int x,int y,const char *s,int w,int h,unsigned c){
 /* R88: only the foreground owns this cache. Always repaint transient views.
  * No framebuffer, no checksums, and no drawing from either audio core. */
 #include "bronze88.h"
-static unsigned ui_valid,trace_at;
+static unsigned trace_at;
 static void draw_ui(void)
 {
     char v[24],slot[8];
@@ -2027,7 +2118,7 @@ static void draw_ui(void)
     unsigned ordinary=play || (page>=PG_OSC && page<=PG_VOICE) ||
         (page>=PG_CHORUS && page<=PG_GLOBAL && !seq_grid_active());
     if(play && card && bronze)card=0;
-    unsigned gold_view=bronze && (ordinary || page==PG_CAL) && !card;
+    unsigned gold_view=!(page==PG_GLOBAL && host_page) && bronze && (ordinary || page==PG_CAL) && !card;
     const char *mode=panel.p[P_DUO]>.5f?"DUO":"MONO";
     if(pr_current<PR_NONE)pr_label(slot,pr_current);
     else if(favorite<8)fav_label(slot,favorite);
@@ -2039,19 +2130,19 @@ static void draw_ui(void)
     } heading;
     static heading prev;
     heading h={bronze,enc_bank,page==PG_REVERB?panel.fx[KF_REV_MIX]:page==PG_DELAY?panel.fx[KF_DLY_MIX]:0,page,row,smk_battery_level,card,pr_current,favorite,edited(),panel.p[P_DUO]>.5f,
-        xp_available()?1+xp_view:0,fx_dry,seq,seq?ext_clock:0,seq?(ext_clock?ext_bpm:bpm):0,panel.mask,local_octave,{0}};
+        xp_available()?1+xp_view:0,fx_dry,seq,seq?ext_clock:0,seq&&!ext_clock?bpm:0,panel.mask,local_octave,{0}};
     memcpy(h.name,panel.name,sizeof h.name);
     int full=!ordinary || !ui_valid || prev.theme!=bronze || prev.card!=card || prev.fastbank!=enc_bank || prev.pg!=page || prev.sub!=row;
     int title=full || memcmp(&prev,&h,sizeof h);
     prev=h;
     ui_valid=ordinary;
     static sound_t previous;
-    static unsigned setup[10];
-    unsigned values[]={bpm,ext_bpm,ext_clock,midi_ch,pad_level,send_clock,send_st,am_dest,enc_bank,seq_record};
+    static unsigned setup[11];
+    unsigned values[]={bpm,ext_clock,midi_ch,pad_level,send_clock,send_st,am_dest,enc_bank,seq_record,host_state,route_pref()|(host_page<<8)};
     int body=title || (!play && (memcmp(&panel,&previous,sizeof panel) || memcmp(values,setup,sizeof values)));
     if(!play && body){previous=panel;memcpy(setup,values,sizeof values);}
     static unsigned footer[10];
-    unsigned f[]={volume,bank,enc_bank,ext_clock,ext_clock?ext_bpm:bpm,seq,load_guard,fault_muted,transient,midi_ch};
+    unsigned f[]={volume,bank,enc_bank,ext_clock,ext_clock?0:bpm,seq,load_guard,fault_muted,transient,midi_ch};
     static const char *notice;
     const char *msg=message && now-notice_start<2000u?message:0;
     int bottom=full || (bronze && play && title) || transient || notice!=msg || memcmp(footer,f,sizeof f) || (!play && body);
@@ -2070,11 +2161,14 @@ static void draw_ui(void)
     }else{
     cv_label(14,8,APP_NAME,KC_ACCENT);
     if(xp_available())cv_label(86,8,xp_view?"XP":"FAV",KC_ACCENT);
-    if(fx_dry)cv_label(119,8,"FX DRY",KC_ALERT);
-    else if(seq_strip_active()){
-        numeric(v,ext_clock?ext_bpm:bpm);
-        cv_label(151-lcd_text_width(v),8,v,KC_INK);
-        cv_label(158,8,ext_clock?"EXT":"BPM",KC_DIM);
+    if(fx_dry)cv_label(seq_strip_active() && ext_clock?115:119,8,"FX DRY",KC_ALERT);
+    if(seq_strip_active()){
+        if(ext_clock)cv_label(fx_dry?168:148,8,"EXT",KC_ACCENT);
+        else if(!fx_dry){
+            numeric(v,bpm);
+            cv_label(151-lcd_text_width(v),8,v,KC_INK);
+            cv_label(158,8,"BPM",KC_DIM);
+        }
     }
     smk_battery_icon(201,10);
     cv_rect(14,30,212,1,KC_LINE);
@@ -2151,11 +2245,18 @@ static void draw_ui(void)
             else cv_label(17,y+4,v,KC_DIM);
             stage_text(lcd_text_width(name)>120?43:51,y+4,name,2,2,focus?KC_BG:KC_INK);
         }
+    } else if (page==PG_GLOBAL && host_page) {
+        draw_value(0,"K1 USB HOST",host_label(),1);
+        draw_value(1,"K2 CLOCK IN",ignore_clock?"IGNORE":"AUTO",1);
+        draw_value(2,"K3 NOTES IN",ignore_notes?"OFF":"ON",1);
+        draw_value(3,"K4 HOST OUT",host_out==3?"ALL":host_out==2?"NOTES":host_out?"CLOCK":"OFF",1);
+        numeric(v,pad_level);draw_value(4,"K5 PAD LEVEL",v,1);
+        draw_value(5,"CLOCK",ext_clock?"EXTERNAL":"INTERNAL",0);
     } else if (page == PG_GLOBAL) {
-        numeric(v,bpm);draw_value(0,"K1  BPM",v,1);
+        tempo_label(v);draw_value(0,"K1  BPM",v,1);
         draw_value(1,"K2  THEME","CLASSIC",1);
         numeric(v,midi_ch);draw_value(2,"K3  MIDI",midi_ch?v:"OMNI",1);
-        numeric(v,pad_level);draw_value(3,"K4  PAD LEVEL",v,1);
+        draw_value(3,"K4 NOTES OUT",notes_name(),1);
         draw_value(4,"K5 SEND CLOCK",send_clock==2?"ON":send_clock?"ARP":"OFF",1);
         draw_value(5,"K6 SEND ST/STP",send_st?"ON":"OFF",1);
     } else if (page == PG_CAL) {
@@ -2252,7 +2353,7 @@ static void draw_ui(void)
         bronze_bottom();panel_blit(176);return;
     }
     if(page==PG_GLOBAL){
-        cv_label(14,9,"K7 CLOCK OUT",KC_DIM);cv_label(119,9,route_name(),KC_INK);
+        if(host_page)cv_label(14,9,"PLAY PREFS",KC_DIM);else {cv_label(14,9,"K7 CLOCK OUT",KC_DIM);cv_label(119,9,route_name(),KC_INK);}
     }else cv_label(14,9,bank_name[bank],KC_INK);
     numeric(v,volume);
     cv_label(166,9,"VOL",KC_DIM);
@@ -2280,13 +2381,10 @@ static void draw_ui(void)
             numeric(v,seq_page+1u);cv_label(167,38,v,KC_ACCENT);
             cv_label(185,38,"/4",KC_ACCENT);
         } else cv_label(14,38,lat?"SCALE LATCH ON":"SCALE LATCH OFF",KC_DIM);
-    } else if (page == PG_GLOBAL) cv_label(14,38,ext_clock?"EXT CLOCK ACTIVE":
-#ifdef AMBER_CONTROLLER
-        "PLAY THEME    SAVE BOOT"
-#else
-        "SAVE FOR BOOT"
-#endif
-        ,KC_DIM);
+    }     else if (page == PG_GLOBAL) {
+        cv_label(10,38,host_page?"2/3 GLOBE MODE":"1/3 GLOBE USB",KC_DIM);
+        cv_label(176,38,host_label(),uh.on?KC_ACCENT:KC_INK);
+    }
     else if (page == PG_CAL) cv_label(14,38,learning?"K5 LEFT  SET ARC":"K5 LEARN  PLAY SAVE ARC",KC_DIM);
     else if (page == PG_DIAG) {
         if(diag_detail){
@@ -2308,10 +2406,10 @@ static void draw_ui(void)
         cv_line(d,h,r,h,KC_ACCENT); cv_line(r,h,218,55,KC_ACCENT);
     }
     else {
-        numeric(v,ext_clock ? ext_bpm : bpm);
+        tempo_label(v);
         if(bronze && play){
-            cv_label(8,38,ext_clock?"EXT":"BPM",KC_DIM);
-            cv_label(39,38,v,KC_INK);
+            cv_label(8,38,"BPM",KC_DIM);
+            cv_label(39,38,v,ext_clock?KC_ACCENT:KC_INK);
             cv_label(73,38,"MIDI",KC_DIM);
             numeric(v,midi_ch);
             cv_label(111,38,midi_ch?v:"OMNI",KC_ACCENT);
@@ -2319,8 +2417,8 @@ static void draw_ui(void)
             cv_label(154,38,oct,KC_INK);
             cv_label(182,38,enc_bank?"KNOB A":"KNOBS",KC_DIM);
         }else{
-            cv_label(14,38,ext_clock ? "EXT BPM" : "BPM",KC_DIM);
-            cv_label(84,38,v,KC_INK);
+            cv_label(14,38,"BPM",KC_DIM);
+            cv_label(84,38,v,ext_clock?KC_ACCENT:KC_INK);
             cv_label(156,38,enc_bank ? "KNOB A" : "KNOBS",KC_DIM);
         }
     }
@@ -2420,6 +2518,7 @@ static void panel_leds(unsigned elapsed_ms)
         if(fav_flash && p==fav_flash+7u){padled_set(p,0,255u*pad_level/100u,0);continue;}
         padled_set(p,(uint8_t)(255u*level/10000u),(uint8_t)(g*level/10000u),(uint8_t)(b*level/10000u));
     }
+    amber_octave_leds(local_octave);
     fm1_led_key(BTN_FADER_BANK,bank != 0);
     fm1_led_key(BTN_KNOB_BANK,enc_bank != 0);
     fm1_led_key(BTN_PLAY,seq_on());
@@ -2530,6 +2629,7 @@ static void app_main(void)
         input_paused = 1;
         platform_poll();
         input_paused = 0;
+        if(uh.msg)host_notice();
 #ifdef AMBER_CONTROLLER
         if (controller_service()){ui_valid=0;continue;}
 #endif
@@ -2543,7 +2643,7 @@ static void app_main(void)
 #endif
         if (pressed) splash_active = 0;
 #ifdef AMBER_CONTROLLER
-        if(controller_entry(pressed)){ui_valid=0;continue;}
+        if(controller_entry(&pressed,released)){ui_valid=0;continue;}
 #endif
         panel_buttons(pressed,released);
         if(!xp_live())xp_down=0;

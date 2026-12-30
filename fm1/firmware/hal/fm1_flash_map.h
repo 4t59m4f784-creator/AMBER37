@@ -17,7 +17,14 @@
  * ID: 0xeb6014"). The driver uses only generic SPI NOR commands (9F, 05/35, 06, 20, 02, 0B). */
 #define FL_JEDEC_OK(id) ((id) == 0xEB6014u || (id) == 0x856014u)
 #else
-#define FL_JEDEC_OK(id) ((id) == 0x856014u)
+/* FM-1 only. The two documented 1 MiB parts use the same layout.
+ * Puya P25Q80 and UC25HQ80 (charlesvestal/fm1-base#35).
+ * Some callers pass a live SPI read. Evaluate it exactly once. */
+FM1_INLINE int fm1_flash_known(uint32_t id)
+{
+    return id == 0x856014u || id == 0xB36014u;
+}
+#define FL_JEDEC_OK(id) fm1_flash_known(id)
 #endif
 
 #if BOARD_SMK37

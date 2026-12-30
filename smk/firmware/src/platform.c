@@ -456,8 +456,13 @@ void fm1_timer5_irq(void)
     return;
 #endif
     if (in_audio) {
-        if (usb_due)
+        if (usb_due) {
+#ifdef AMBER_USB_INPUT
+            if(uh.on && uh.run && uh.out_mps && !uh.line_idle) uh_tx_poll();
+            else
+#endif
             UAC_ONLY(uac_service());
+        }
 #if OBV_DUAL_CORE
         dp_nested+=fm1_ticks()-t0;
 #endif
@@ -542,6 +547,10 @@ static void platform_poll(void)
     static int32_t knob_avg = 512 * 16;
     int32_t a;
     fm1_wdt_feed();
+#ifdef AMBER_USB_INPUT
+    if (uh.want || uh.on) usb_host_task(fm1_ms);
+    else
+#endif
     usb_retry(fm1_ms);
 #if OBV_VOICE_HW
     if(b2_reboot_at&&(int32_t)(fm1_ms-b2_reboot_at)>=0)fm1_reboot();

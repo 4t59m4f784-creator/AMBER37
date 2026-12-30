@@ -10,9 +10,9 @@ for target in smk fm1; do
 done
 cmp smk/scratch/update-screen.ppm fm1/scratch/update-screen.ppm
 for model in "$@"; do
-  img="../web/downloads/Amber37-Beta3-$model-FACTORY.fwsc"
-  old="../web/downloads/Amber37-Beta${FROM_BETA:-2}-$model-FACTORY.fwsc"
-  new="../web/downloads/Amber37-Beta3-$model-UPDATE.fwsc"
+  img="../web/downloads/Amber37-Beta4-$model-FACTORY.fwsc"
+  old="../web/downloads/Amber37-Beta${FROM_BETA:-3}-$model-FACTORY.fwsc"
+  new="../web/downloads/Amber37-Beta4-$model-UPDATE.fwsc"
   flags="-std=c11 -O2 -UNDEBUG -DAMBER_UPDATE=1 -Ifirmware/hal -Ifirmware/src"
   if [ "$model" = fm1 ]; then
     (cd fm1 && clang -std=c11 -O2 -UNDEBUG -Ifirmware/hal -Ifirmware/src ../tests/fm_loader.c -o scratch/fm && scratch/fm "$img" "$img")

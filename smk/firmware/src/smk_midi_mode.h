@@ -241,7 +241,7 @@ static void mm_service(void){
   if(mm_prime_service())continue;
   if(mm_keyboard_on_service())continue;
   if(mm_bend_pending){if(!mm_bend_channels)mm_bend_channels=mm_key_channels;unsigned ch=mm_first_channel(mm_bend_channels);mm_output_send(0xE0u|ch,mm_bend_value&127u,mm_bend_value>>7);mm_bend_channels&=(uint16_t)~(1u<<ch);if(!mm_bend_channels)mm_bend_pending=0;continue;}
-  unsigned i;for(i=0;i<MM_N;i++)if((mm_cv_pending[i>>5]>>(i&31)&1u)&&fm1_ms-mm_cv_t[i]>=8)break;
+  unsigned i;for(i=0;i<MM_N;i++)if((mm_cv_pending[i>>5]>>(i&31)&1u)&&fm1_ms-mm_cv_t[i]>=(i==MM_MOD?4u:8u))break;
   if(i==MM_N)break;
   mm_entry_t e=mm_profile()->map[i];unsigned v=mm_cv_value[i];int rel=i<16&&mm_relative();
   if(rel){int d=clampi(mm_cv_delta[i],-63,63);v=(unsigned)(64+d);mm_cv_delta[i]-=(int16_t)d;}
