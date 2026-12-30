@@ -1,0 +1,19 @@
+{
+  "displayname": "Amber 37",
+  "author": "Marcus Padrini",
+  "what": "Inspired by the Moog Sub 37, Amber 37 is a virtual analog synth with Mono and Duo modes. Connect a USB keyboard, shape two morphing oscillators with the ladder filter and sync the arpeggiator or 64-step sequencer via MIDI. Explore 64 presets and eight favorites.",
+  "kinds": ["synth"],
+  "devices": ["m-vave-fm-1", "m-vave-smk-37-pro", "m-vave-smk-37-elite"],
+  "play": "https://4t59m4f784-creator.github.io/AMBER37/simulator/?lang=en",
+  "editor": "https://4t59m4f784-creator.github.io/AMBER37/librarian/?lang=en",
+  "cheat": "https://4t59m4f784-creator.github.io/AMBER37/en.html#quick-guides",
+  "image": "docs/fmhub/fm1.png",
+  "color": "#FFB344",
+  "sounds": "own: 64 synthesized presets and eight favorites by Marcus Padrini. The website includes his comparison recordings of Amber 37 and his own Sub 37. No sampled audio or third-party factory bank is included in the firmware.",
+  "smk37": {
+    "what": "Inspired by the Moog Sub 37, Amber 37 brings virtual analog synthesis to the SMK-37 Pro and Elite. Play in Mono or Duo, shape the ladder filter, use pad pressure for expression or connect a larger USB keyboard. Includes 64 presets and a 64-step sequencer.",
+    "image": "docs/fmhub/smk37.png",
+    "install": "https://4t59m4f784-creator.github.io/AMBER37/install/?lang=en",
+    "guide": "https://4t59m4f784-creator.github.io/AMBER37/manual/?lang=en"
+  }
+}

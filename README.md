@@ -110,7 +110,7 @@ No sintetizador, use CC 19 para cutoff, CC 21 para ressonância e CC 18 para dri
 
 ## Projeto
 
-O Amber nasceu no KONSEQUENT DSP LAB a partir da C10, uma adaptação local do KONSEQUENT 37. Marcus conduziu o desenvolvimento musical e os testes com assistência de ChatGPT e Codex. Mais de 70 protótipos ajudaram a ajustar o instrumento por escuta e medições. O site reúne gravações de Mophotribe, Lead Duo MP e Taurjam Bass e três comparações do comportamento dos osciladores e do filtro.
+O Amber nasceu no KONSEQUENT DSP LAB a partir da C10, uma adaptação local do [KONSEQUENT 37 de swtdr34mz](https://github.com/swtdr34mz-afk/Konsequent-37). Marcus conduziu o desenvolvimento musical e os testes com assistência de ChatGPT e Codex. Mais de 70 protótipos ajudaram a ajustar o instrumento por escuta e medições. O site reúne gravações de Mophotribe, Lead Duo MP e Taurjam Bass e três comparações do comportamento dos osciladores e do filtro.
 
 Projeto independente, sem vínculo, patrocínio ou endosso da Moog ou da M-VAVE. O Sub 37 foi usado como referência sonora. O desenvolvimento da síntese não envolveu engenharia reversa do circuito ou do firmware do Sub 37. As imagens são ilustrações conceituais. O firmware não muda o acabamento do aparelho.
 
