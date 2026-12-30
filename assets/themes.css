@@ -11,3 +11,14 @@
 #themes strong{color:var(--paper)}
 #themes a{display:inline-block;border-bottom:1px solid currentColor;margin-top:26px;color:var(--light);font-weight:600}
 @media(max-width:760px){.theme-strip{grid-template-columns:1fr 1fr;gap:24px 14px;margin:30px 0}#themes .theme-help{grid-template-columns:1fr;gap:16px}}
+
+#host{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:7%;border-top:1px solid var(--edge)}
+#host h2{font-size:clamp(40px,4.9vw,74px);line-height:1.02;letter-spacing:-.05em;margin:22px 0}
+#host p{font-size:clamp(17px,1.3vw,21px);line-height:1.5;margin:0 0 1em}
+#host a{color:var(--accent,#a73a0b);font-weight:600;border-bottom:1px solid}
+#host figure{margin:0;min-width:0}
+.host-display{overflow:hidden;aspect-ratio:2;background:#141412;border-radius:12px}
+.host-display img{display:block;width:200%;height:auto;max-width:none;transform:translateY(-50%);image-rendering:pixelated}
+#host figcaption{font:inherit;letter-spacing:normal;text-transform:none;margin-top:1.3em;color:var(--dim);line-height:1.5;font-size:16px}
+#host figcaption strong{font:600 14px/2 ui-monospace,monospace;color:var(--ink)}
+@media(max-width:820px){#host{grid-template-columns:1fr;gap:32px}#host figure{max-width:560px}}

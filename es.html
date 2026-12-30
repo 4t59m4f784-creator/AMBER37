@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="guides/links.css">
 <link rel="stylesheet" href="assets/escuta.css">
 <link rel="stylesheet" href="credits/community.css">
-<link rel="stylesheet" href="assets/themes.css">
+<link rel="stylesheet" href="assets/themes.css?v=beta4">
 </head><body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
@@ -48,7 +48,7 @@
 <nav aria-label="Navegación"><a href="#timbres">Sonidos</a><a href="#instrumento">Instrumento</a><a href="#lab">Comparaciones</a><a href="#ferramentas">Herramientas</a></nav>
 <nav class="guide-nav" aria-label="Guías rápidas (PDF)">
 <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg>Guías rápidas</span>
-<a href="guides/amber37-smk37-es.pdf" target="_blank" rel="noopener noreferrer" aria-label="SMK-37 Pro · PDF A3 (se abre en una pestaña nueva)">SMK-37 Pro<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+<a href="guides/amber37-smk37-es.pdf" target="_blank" rel="noopener noreferrer" aria-label="SMK-37 Pro / Elite · PDF A3 (se abre en una pestaña nueva)">SMK-37<svg aria-hidden="true"><use href="#arrow"/></svg></a>
 <a href="guides/amber37-fm1-es.pdf" target="_blank" rel="noopener noreferrer" aria-label="FM-1 · PDF A3 (se abre en una pestaña nueva)">FM-1<svg aria-hidden="true"><use href="#arrow"/></svg></a>
 </nav>
 <div class="links"><div class="langs"><a href="index.html">PT</a> <a href="en.html">EN</a> <a href="es.html">ES</a></div><a class="tools" href="install/index.html?lang=es">Instalar <svg><use href="#arrow"/></svg></a></div>
@@ -56,7 +56,7 @@
 <main id="inicio">
 <section class="hero">
 <div class="intro">
-<div class="cap"><i class="light"></i> <a href="#themes">Firmware Beta 3 ↘</a> &nbsp; / &nbsp; Proyecto independiente</div>
+<div class="cap"><i class="light"></i> <a href="#host">Firmware Beta 4 ↘</a> &nbsp; / &nbsp; Proyecto independiente</div>
 <h1><img src="assets/amber37.svg" alt="Amber 37"></h1>
 <p class="lead">Un sintetizador analógico virtual inspirado en el sonido y la expresividad del <span>Moog Sub 37</span>.</p>
 <p class="process">Más de 70 prototipos, miles de mediciones y comparaciones sonoras con el instrumento original guiaron el desarrollo de <span>Amber 37</span>, desde el comportamiento de los osciladores hasta la respuesta del filtro y la fluidez de las transiciones entre notas.</p>
@@ -154,8 +154,14 @@
 </section>
 </div></div>
 </section>
+<section class="page block" id="host" aria-labelledby="host-title">
+<div><div class="cap"><i class="bands"></i> Beta 4 &nbsp; / &nbsp; USB MIDI Host</div>
+<h2 id="host-title">Toca sin ordenador.</h2><p>Conecta un controlador USB al SMK-37 o al FM-1 para tocar Amber. También puedes usar el arpegiador para marcar el tempo de tu caja de ritmos. Cuando Amber sigue un reloj externo, la pantalla muestra EXT.</p><p>Con NOTES OUT puedes enviar las teclas que tocas, transmitir la frase del ARP o del SEQ o desactivar la salida de notas. En la segunda página, HOST OUT permite enviar solo el reloj sin devolver notas al controlador.</p>
+<a href="manual/index.html?lang=es#host">Cómo conectar y sincronizar →</a></div>
+<figure><div class="host-display"><img loading="lazy" src="assets/global-smk.png" width="960" height="480" alt="SMK-37 en Bronze. La primera página muestra NOTES OUT y la segunda los filtros USB Host."></div>
+<figcaption><strong>SMK-37 · GLOBE 1/3 + 2/3</strong><br>En el SMK, mantén pulsados OCT− y OCT+ a la vez durante un segundo para alternar entre sintetizador y controlador MIDI. Desactiva Host antes de cambiar.</figcaption></figure></section>
 <section class="page" id="themes" aria-labelledby="theme-title">
-<div class="cap"><i class="bands"></i> Beta 3 &nbsp; / &nbsp; Classic + Bronze</div>
+<div class="cap"><i class="bands"></i> AMBER 37 &nbsp; / &nbsp; Classic + Bronze</div>
 <h2 id="theme-title">Dos temas. El mismo sonido.</h2>
 <p>Con Bronze, sigue cada giro de los encoders en el panel oscuro. Classic conserva el fondo claro y la lectura directa del Amber original. Cambia el tema de todo el instrumento sin alterar tus sonidos.</p>
 <div class="theme-strip">
@@ -175,15 +181,15 @@
 </div>
 <p class="note">Imágenes conceptuales generadas con IA. El firmware no cambia el acabado físico.</p>
 </section>
-<section class="page block toolsarea" id="ferramentas"><div class="cap"><i class="bands"></i> Beta 3</div><h2>Herramientas</h2>
+<section class="page block toolsarea" id="ferramentas"><div class="cap"><i class="bands"></i> Beta 4</div><h2>Herramientas</h2>
 <a href="simulator/index.html?lang=es"><b>Simulador</b><span>Explora los 64 sonidos en el navegador, con o sin teclado MIDI.</span><svg><use href="#arrow"/></svg></a>
 <a href="librarian/index.html?lang=es"><b>Librarian</b><span>Organiza tus bancos, exporta sonidos y conecta el SMK-37 o FM-1 por USB.</span><svg><use href="#arrow"/></svg></a>
-<a href="install/index.html?lang=es"><b>Instalador Beta 3</b><span>Instalador web y nuevos archivos de actualización para M-Flasher.</span><svg><use href="#arrow"/></svg></a>
+<a href="install/index.html?lang=es"><b>Instalador Beta 4</b><span>Instalador web y nuevos archivos de actualización para M-Flasher.</span><svg><use href="#arrow"/></svg></a>
 <a href="manual/index.html?lang=es"><b>Manual</b><span>SMK, FM-1 y mapa MIDI.</span><svg><use href="#arrow"/></svg></a>
 <a href="https://4t59m4f784-creator.github.io/AMBER37-MPC/es.html"><b>Amber 37 para MPC</b><span>Plugin para MPC autónomos de primera generación.</span><svg><use href="#arrow"/></svg></a>
 <div class="quick-guides" id="quick-guides">
 <h3>Guías rápidas<small>Controles y atajos · A3</small></h3>
-<div class="guide-model"><strong>SMK-37 Pro</strong><a href="guides/amber37-smk37-es.pdf" target="_blank" rel="noopener noreferrer" aria-label="SMK-37 Pro · PDF A3 (se abre en una pestaña nueva)">PDF</a><a href="guides/amber37-smk37-es.png" aria-label="SMK-37 Pro · Imagen PNG">PNG</a></div>
+<div class="guide-model"><strong>SMK-37 Pro / Elite</strong><a href="guides/amber37-smk37-es.pdf" target="_blank" rel="noopener noreferrer" aria-label="SMK-37 Pro / Elite · PDF A3 (se abre en una pestaña nueva)">PDF</a><a href="guides/amber37-smk37-es.png" aria-label="SMK-37 Pro · Imagen PNG">PNG</a></div>
 <div class="guide-model"><strong>FM-1</strong><a href="guides/amber37-fm1-es.pdf" target="_blank" rel="noopener noreferrer" aria-label="FM-1 · PDF A3 (se abre en una pestaña nueva)">PDF</a><a href="guides/amber37-fm1-es.png" aria-label="FM-1 · Imagen PNG">PNG</a></div>
 </div>
 <a href="manual/midi-es.html"><b>MIDI</b><span>Controles, NRPN y calculadora.</span><svg><use href="#arrow"/></svg></a>
@@ -203,6 +209,7 @@
 <dt><a href="https://genkigenki.github.io/smk37/">GenkiGenki</a> <span>· M. Geisler y colaboradores</span></dt><dd>Soporte para SMK-37 y adaptaciones del lector de paquetes y del protocolo MIDI de Leo Kuroshita.</dd>
 </dl></div>
 <div class="credit-group"><h3>Conectividad e infraestructura</h3><dl>
+<dt><a href="https://github.com/keremimo/melodee">Melodee</a> <span>· Adrien Tibi / Kerem Kilic</span></dt><dd>Entrada y salida USB MIDI Host a través de felucca-bsp.</dd>
 <dt><a href="https://github.com/charlesvestal/fm1-base/tree/1842e0b8ba8210474712ef7a00f8c50e0c84411a">fm1-base</a> <span>· Charles Vestal y colaboradores</span></dt><dd>Radio para el modo controlador de los SMK y referencia para los niveles de batería del FM-1.</dd>
 <dt><a href="https://github.com/w0ts/optimist">Optimist</a> <span>· Henri David</span></dt><dd>Base del Bluetooth MIDI y del Wi-Fi de los SMK.</dd>
 <dt><a href="https://github.com/isod89/sloop-fm1">SLOOP</a> <span>· isod89 y colaboradores</span></dt><dd>Infraestructura heredada de USB y actualización.</dd>

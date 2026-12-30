@@ -13,3 +13,11 @@
 - A tabela MIDI usa como referência a [documentação pública do Sub 37](https://cdn.inmusicbrands.com/Moog/BackOffice/SUB_37_MANUAL_v1.1_0.pdf#page=52). Os dados de cada comando do Amber vêm das tabelas do firmware.
 
 As gravações comparam instrumentos físicos. Para os exemplos de escuta, os efeitos do Amber foram desativados, os níveis ajustados e a interferência de fundo da referência reduzida. Os gráficos usam as capturas originais. Não se reivindica equivalência integral entre instrumentos.
+
+## Indicador de bateria do FM-1
+
+Desde a F26, o FM-1 usa o canal de bateria da plataforma e os limiares de 531, 561 e 591 com margem de quatro unidades documentados no [fm1-base de Charles Vestal e colaboradores](https://github.com/charlesvestal/fm1-base/blob/1842e0b8ba8210474712ef7a00f8c50e0c84411a/device/plat_fm1.c#L45-L64). O nível exibido é aproximado.
+
+## USB MIDI Host · Beta 4
+
+O SMK-37 e o FM-1 usam uma adaptação do suporte USB Host do felucca-bsp, baseado no [Melodee](https://github.com/keremimo/melodee/tree/e9eab97a5bd93c7e2f38bca7aae5006e59f21148). Adrien Tibi (Recursive Field Instruments) desenvolveu a enumeração, a entrada e a análise de descritores. Kerem Kilic (Ellic Studio) contribuiu com a saída MIDI, validação dos endpoints e recuperação de conexão. A camada de hardware inclui trabalho de Leo Kuroshita (Hügelton Instruments). O Amber adapta esse código ao painel, ao transporte e aos filtros de notas dos dois modelos. Veja as revisões e os termos do port no [NOTICE](NOTICE).

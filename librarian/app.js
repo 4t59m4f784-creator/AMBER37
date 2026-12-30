@@ -23,7 +23,7 @@ function btn(id,cls=''){return '<button id="'+id+'" class="'+cls+'">'+(buttons[i
 const local=tr('Lista local','Local list','Lista local')
 const stored=tr('No instrumento','On device','En el instrumento')
 const bankText=tr('Banco','Bank','Banco')
-$('app').innerHTML='<div class="title"><div><div class="cap">Amber 37 / Beta 3</div><h1>Librarian</h1></div><div class="row"><span class="connection" id="connection"></span>'+btn('connect','primary')+'</div></div>'+
+$('app').innerHTML='<div class="title"><div><div class="cap">Amber 37 / Beta 4</div><h1>Librarian</h1></div><div class="row"><span class="connection" id="connection"></span>'+btn('connect','primary')+'</div></div>'+
  '<p class="intro">'+tr('Ao conectar, a Librarian lê as 128 posições do instrumento. Sem conexão, explore os 64 timbres de fábrica e 64 posições INIT. O asterisco indica uma alteração local.','Connecting reads all 128 slots from the instrument. Offline, explore 64 factory presets and 64 INIT slots. An asterisk marks a local change.','Al conectar, Librarian lee las 128 posiciones del instrumento. Sin conexión, explora 64 sonidos de fábrica y 64 posiciones INIT. El asterisco indica un cambio local.')+'</p>'+
  '<div id="views" class="row" hidden><button id="saved">'+stored+'</button><button id="draft">'+local+'</button></div><div class="bar row">'+btn('import')+'<input type="file" accept=".json" hidden id="file">'+btn('group')+btn('export')+btn('restore')+btn('undo')+'</div>'+
  '<div class="row info"><p role="status" id="msg"></p><strong id="count"></strong></div>'+
